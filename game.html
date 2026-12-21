@@ -798,50 +798,117 @@ button:focus-visible, select:focus-visible, input:focus-visible{ outline:2px sol
 .opp-stars{ font-size:11px; letter-spacing:1px; color:rgba(255,255,255,0.25); }
 .opp-stars i{ font-style:normal; color:var(--gold); }
 
-/* Terrain de duel */
-#duelScreen{ justify-content:flex-start; align-items:stretch; padding:8px 8px 10px; gap:6px; overflow:hidden; background:radial-gradient(ellipse at 50% 42%, rgba(120,70,200,0.28), transparent 62%); }
-.d-bar{ display:flex; align-items:center; gap:8px; flex-shrink:0; }
-.d-face{ width:36px; height:36px; border-radius:50%; background-size:cover; background-position:center 18%; border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+/* Terrain de duel (vue en perspective) */
+#duelScreen{ --slab:#8d8870; --slab2:#6f6b56; --edge:#4b4a3a; --ground:#2f4a2c; --engrave:rgba(40,36,22,.55);
+  justify-content:flex-start; align-items:stretch; padding:0; overflow:hidden; overflow:clip; background:radial-gradient(ellipse at 50% 45%, var(--ground), #0b1110 92%); }
+#duelScreen.t-gx{ --slab:#6f8fae; --slab2:#4e6c8b; --edge:#27405a; --ground:#1d4f77; --engrave:rgba(12,32,56,.6); }
+#duelScreen.t-5ds{ --slab:#3a3f5c; --slab2:#282c46; --edge:#12152a; --ground:#3a1650; --engrave:rgba(92,208,255,.5); }
+.d-bar{ position:relative; z-index:6; display:flex; align-items:center; gap:8px; height:46px; padding:0 8px; flex-shrink:0; background:linear-gradient(90deg,rgba(5,8,20,.95),rgba(5,8,20,.7)); }
+#barOp{ border-bottom:2px solid #d0463f; } #barMe{ border-top:2px solid #3f8fe0; }
+.d-face{ width:38px; height:38px; background-size:cover; background-position:center 18%; border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%); background-color:#23305a; }
 .d-who{ flex:1; min-width:0; }
-.d-line{ display:flex; justify-content:space-between; font-size:12px; font-weight:800; margin-bottom:3px; font-variant-numeric:tabular-nums; }
-.d-lpbar{ height:7px; border-radius:4px; background:rgba(255,255,255,0.1); overflow:hidden; }
+.d-line{ white-space:nowrap; display:flex; justify-content:space-between; align-items:baseline; font-size:12px; font-weight:800; }
+.d-line .lp{ font-size:21px; line-height:1.1; font-variant-numeric:tabular-nums; font-style:italic; text-shadow:0 2px 4px #000; }
+.d-line .lp::before{ content:"LP "; font-size:11px; color:var(--gold-2); }
+.d-lpbar{ height:5px; border-radius:3px; background:rgba(255,255,255,.14); overflow:hidden; margin-top:2px; }
 .d-lpfill{ height:100%; background:linear-gradient(90deg,#3fa87a,#4ade80); transition:width .5s; }
-.d-lpfill.low{ background:linear-gradient(90deg,#b91c1c,#ef4444); }
-.d-counts{ font-size:11px; color:#c9c4ee; white-space:nowrap; }
-.d-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; width:100%; max-width:400px; margin:0 auto; }
-.d-row.mon{ flex:1 1 0; min-height:0; max-height:205px; }
-.d-row.trap{ height:26px; flex-shrink:0; }
-.d-zone{ border:1px dashed rgba(255,255,255,0.16); border-radius:10px; min-height:0; min-width:0; position:relative; display:flex; align-items:center; justify-content:center; }
-.d-trap{ width:100%; height:100%; border-radius:8px; background:linear-gradient(135deg,#a15477,#5c2742); border:1px solid rgba(255,255,255,0.25); color:#fff; font-size:10px; font-weight:800; cursor:pointer; padding:0; font-family:inherit; }
-.d-card{ position:relative; height:100%; width:100%; border-radius:9px; overflow:hidden; border:2px solid #c47a3d; background:#1b1440; padding:0; color:#fff; cursor:pointer; display:flex; flex-direction:column; font-family:inherit; }
-.d-card.f-normal{ border-color:#dcbf5c; } .d-card.f-fusion{ border-color:#9a78b6; } .d-card.f-synchro{ border-color:#ddd; } .d-card.f-xyz{ border-color:#666; }
-.d-card.f-link{ border-color:#5a7db8; } .d-card.f-ritual{ border-color:#8aa6d0; } .d-card.f-spell{ border-color:#3fa88b; } .d-card.f-trap{ border-color:#c06f93; }
-.d-art{ flex:1; min-height:0; width:100%; background-size:cover; background-position:center; background-color:#2a2158; }
-.d-nm{ font-size:9.5px; line-height:1.15; font-weight:700; padding:2px 3px; height:26px; overflow:hidden; text-align:center; background:rgba(0,0,0,0.55); width:100%; }
-.d-st{ font-size:11px; font-weight:800; padding:2px 0 3px; text-align:center; background:rgba(0,0,0,0.8); width:100%; font-variant-numeric:tabular-nums; }
-.d-st.up{ color:#7ef0a6; } .d-st.down{ color:#ff9a9a; }
-.d-card.def .d-art{ filter:saturate(.45) brightness(.7); }
-.d-card.def{ border-style:double; border-width:4px; }
-.d-tag{ position:absolute; top:3px; left:3px; font-size:9px; font-weight:800; background:rgba(0,0,0,0.75); border-radius:6px; padding:2px 5px; }
-.d-card.can{ box-shadow:0 0 0 2px rgba(255,232,154,0.75), 0 0 14px rgba(240,193,75,0.55); }
-.d-card.target{ box-shadow:0 0 0 3px #ff5a5a, 0 0 18px rgba(255,80,80,0.8); }
-.d-card.src{ box-shadow:0 0 0 3px #5cd0ff; }
-.d-mid{ flex-shrink:0; min-height:36px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:12px; font-weight:700; color:var(--gold-2); padding:2px 6px; border-top:1px solid rgba(240,193,75,0.25); border-bottom:1px solid rgba(240,193,75,0.25); }
-.d-hand{ display:flex; gap:6px; overflow-x:auto; height:116px; flex-shrink:0; padding:4px 2px; scrollbar-width:none; }
-.d-hand::-webkit-scrollbar{ display:none; }
-.d-hand .d-card{ flex:0 0 74px; }
-.d-hand .d-card:first-child{ margin-left:auto; } .d-hand .d-card:last-child{ margin-right:auto; }
-.d-hand .d-card.no{ opacity:.6; }
-.d-btns{ display:flex; gap:8px; flex-shrink:0; }
-.d-btns .nav-btn{ flex:1; padding:12px 8px; }
-.d-btns .nav-btn.quit{ flex:0 0 48px; }
-.lunge-me{ animation:lunge-me .38s ease; z-index:4; } .lunge-op{ animation:lunge-op .38s ease; z-index:4; }
-@keyframes lunge-me{ 55%{ transform:translateY(-34px) scale(1.08); } }
-@keyframes lunge-op{ 55%{ transform:translateY(34px) scale(1.08); } }
-.summon-in{ animation:summon-in .4s ease-out; }
-@keyframes summon-in{ 0%{ transform:scale(1.35); opacity:0; filter:brightness(3); } }
+.d-lpfill.low{ background:#ef4444; }
+.d-pile{ position:relative; width:28px; height:38px; border-radius:3px; border:1px solid rgba(255,255,255,.35); padding:0; background:#111 center/cover; color:#fff; font:800 12px system-ui; cursor:pointer; flex-shrink:0; }
+.d-pile b{ position:absolute; inset:auto 0 0 0; background:rgba(0,0,0,.72); line-height:15px; font-size:11px; text-align:center; }
+.d-pile.deck{ background-image:url(IMG_0502.jpeg); box-shadow:2px 2px 0 #3b2014, 3px 3px 0 #b88a5b; }
+.d-pile.gy{ background-color:#1c2333; }
+.d-ophand{ position:relative; height:42px; flex-shrink:0; z-index:2; margin-top:-2px; }
+.d-ophand i{ position:absolute; bottom:0; width:46px; height:67px; border-radius:4px; background:url(IMG_0502.jpeg) center/cover; box-shadow:0 3px 8px rgba(0,0,0,.6); transition:left .3s; }
+.arena{ flex:1; min-height:0; position:relative; perspective:820px; perspective-origin:50% 35%; padding:0 6px; }
+.board{ position:absolute; inset:-15% 3px 0; transform:rotateX(17deg); transform-origin:50% 100%; display:grid; grid-template-rows:1fr 1.12fr 28px 1.12fr 1fr; gap:4px; padding:7px 6px; border-radius:8px;
+  border:5px solid var(--edge); box-shadow:0 14px 0 -2px #1a1912, 0 24px 40px rgba(0,0,0,.65), inset 0 0 40px rgba(0,0,0,.45);
+  background:
+   radial-gradient(ellipse at 50% 100%, transparent 40%, rgba(0,0,0,.28)),
+   url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><g fill='none' stroke='black' stroke-opacity='.28'><path d='M0 1H220M0 74H220M0 148H220M54 0V74M150 0V74M98 74V148M190 74V148M40 148V220M132 148V220'/><path stroke-opacity='.2' d='M60 20l14 12 6 18M170 90l-8 20 10 14-4 16M20 160l18 14 4 20M110 160l8 12'/></g><g fill='white' fill-opacity='.05'><path d='M54 0H150V74H54zM0 74H98V148H0zM132 148H220V220H132z'/></g></svg>"),
+   linear-gradient(180deg,var(--slab2),var(--slab)); }
+.board::after{ content:""; position:absolute; left:0; right:0; height:50%; pointer-events:none; opacity:0; transition:opacity .4s; }
+.board.turn-me::after{ bottom:0; opacity:1; background:linear-gradient(0deg,rgba(60,160,255,.38),transparent); box-shadow:inset 0 -2px 0 #6cc4ff; }
+.board.turn-op::after{ top:0; opacity:1; background:linear-gradient(180deg,rgba(255,70,60,.34),transparent); box-shadow:inset 0 2px 0 #ff8a80; }
+.d-row{ display:grid; grid-template-columns:repeat(5,1fr); gap:4px; min-height:0; position:relative; z-index:1; }
+.d-zone{ position:relative; min-width:0; min-height:0; container-type:size; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><g fill='none' stroke='black' stroke-opacity='.38' stroke-width='1.6'><path d='M20 4H40L56 20V40L40 56H20L4 40V20z' fill='white' fill-opacity='.07'/><circle cx='30' cy='30' r='13'/><path d='M30 17V43M17 30H43' stroke-opacity='.22'/></g></svg>") center/contain no-repeat; }
+.t-5ds .d-zone{ filter:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><g fill='none' stroke='%235cd0ff' stroke-opacity='.45' stroke-width='1.4'><path d='M20 4H40L56 20V40L40 56H20L4 40V20z'/><circle cx='30' cy='30' r='13'/></g></svg>"); }
+.fc{ position:relative; width:min(100cqw, calc((100cqh - 15px)*.686)); aspect-ratio:59/86; border:none; border-radius:3px; padding:0; cursor:pointer; color:#fff; font:700 8px/1.1 system-ui; background:#2a2158; box-shadow:0 3px 6px rgba(0,0,0,.6); flex-shrink:0; }
+.d-row.trap .fc{ width:min(100cqw, calc(100cqh*.686)); }
+.fc img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:3px; }
+.fc .nm{ position:absolute; inset:0; padding:4px 2px; overflow:hidden; display:flex; align-items:center; justify-content:center; text-align:center; }
+.fc.def{ transform:rotate(90deg) scale(.84); }
+.fc.back{ background:url(IMG_0502.jpeg) center/cover; }
+.fc.can{ box-shadow:0 0 0 2px #6cc4ff, 0 0 14px 3px rgba(80,180,255,.85); }
+.fc.target{ box-shadow:0 0 0 3px #ff5a5a, 0 0 18px 4px rgba(255,70,60,.95); animation:tgt .7s ease-in-out infinite alternate; }
+.fc.src{ box-shadow:0 0 0 3px #ffe89a, 0 0 18px 4px rgba(255,220,120,.9); }
+@keyframes tgt{ to{ filter:brightness(1.35); } }
+.d-stat{ height:15px; font-size:10px; line-height:15px; font-weight:700; white-space:nowrap; color:#e8e8e8; text-shadow:0 1px 2px #000,0 0 4px #000,0 0 2px #000; font-variant-numeric:tabular-nums; }
+.d-stat b{ font-size:12.5px; color:#fff; } .d-stat b.up{ color:#86ffb0; } .d-stat b.down{ color:#ffa3a3; }
+.d-mid{ display:flex; align-items:center; justify-content:center; text-align:center; font-size:11.5px; font-weight:700; color:#fff; padding:0 10px; background:rgba(5,8,20,.72); border-radius:12px; z-index:2; overflow:hidden; line-height:1.1; }
+.d-hand{ position:relative; height:112px; flex-shrink:0; z-index:5; margin-top:-14px; }
+.d-hand .hc{ position:absolute; bottom:4px; width:70px; aspect-ratio:59/86; border:none; padding:0; border-radius:4px; background:#2a2158; color:#fff; font:700 9px/1.1 system-ui; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.7); transition:left .25s, transform .18s; transform-origin:50% 130%; }
+.d-hand .hc img{ position:absolute; inset:0; width:100%; height:100%; border-radius:4px; object-fit:cover; }
+.d-hand .hc .nm{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:4px; text-align:center; }
+.d-hand .hc.ok{ box-shadow:0 0 0 2px #6cc4ff, 0 0 12px 2px rgba(80,180,255,.8); }
+.d-hand .hc.no{ filter:brightness(.62); }
+.d-hand .hc.sel{ z-index:30 !important; transform:translateY(-10px) scale(1.1) !important; filter:none; box-shadow:0 0 0 3px #ffe89a, 0 0 18px rgba(255,220,120,.9); }
+.d-acts{ position:absolute; left:8px; right:8px; bottom:212px; z-index:20; display:none; flex-direction:column; gap:8px; align-items:center; padding:10px 12px; background:rgba(6,10,26,.94); border:1px solid rgba(108,196,255,.55); border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.6); }
+.d-acts.show{ display:flex; }
+.d-acts p{ margin:0; font-size:12.5px; line-height:1.35; text-align:center; color:#dfe6ff; } .d-acts p b{ color:#fff; font-size:14px; }
+.act-row{ display:flex; gap:12px; justify-content:center; }
+.act{ min-width:64px; border:none; background:none; color:#fff; font:700 11.5px system-ui; cursor:pointer; padding:0; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.act span{ width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:21px; background:radial-gradient(circle at 35% 30%,#3d8fe8,#0d2c66); border:2px solid #8fd0ff; box-shadow:0 3px 10px rgba(0,0,0,.6); }
+.act.red span{ background:radial-gradient(circle at 35% 30%,#ef5a4c,#671313); border-color:#ffaaa0; }
+.act.gold span{ background:radial-gradient(circle at 35% 30%,#ffd86a,#8a5b0c); border-color:#fff0b8; }
+.act:active span{ transform:scale(.92); }
+.d-btns{ display:flex; gap:8px; flex-shrink:0; padding:6px 8px 8px; background:rgba(5,8,20,.85); z-index:6; }
+.d-btns .nav-btn{ flex:1; padding:11px 8px; } .d-btns .nav-btn.quit{ flex:0 0 46px; }
+.d-btns #fusionBtn{ background:linear-gradient(135deg,#8a4fd0,#4d2188); color:#fff; border:none; }
+.summon-in{ animation:summon-in .5s ease-out; }
+@keyframes summon-in{ 0%{ translate:0 -60px; scale:1.7; opacity:0; filter:brightness(3); } 60%{ filter:brightness(2); } }
+.boom{ position:absolute; inset:-25%; pointer-events:none; z-index:9; border-radius:50%; background:radial-gradient(circle,#fff 0 12%,#ffd36a 25%,#ff6a2a 45%,transparent 68%); animation:boom .5s ease-out forwards; }
+@keyframes boom{ 0%{ transform:scale(.2); opacity:1; } 100%{ transform:scale(1.5); opacity:0; } }
 .lp-hit{ animation:lp-hit .4s; }
 @keyframes lp-hit{ 25%{ transform:translateX(-7px); } 50%{ transform:translateX(7px); } 75%{ transform:translateX(-4px); } }
+.dmg{ position:absolute; left:50%; z-index:25; font:italic 900 42px Georgia,serif; color:#ff5a4c; -webkit-text-stroke:1.5px #fff; pointer-events:none; animation:dmg 1.1s ease-out forwards; }
+.dmg.op{ top:24%; } .dmg.me{ top:56%; }
+@keyframes dmg{ 0%{ transform:translate(-50%,10px) scale(.4); opacity:0; } 20%{ transform:translate(-50%,0) scale(1.25); opacity:1; } 70%{ transform:translate(-50%,0); opacity:1; } 100%{ transform:translate(-50%,-26px); opacity:0; } }
+.d-banner{ position:absolute; left:0; right:0; top:41%; z-index:24; text-align:center; font:italic 900 32px Georgia,serif; letter-spacing:2px; color:#fff; padding:10px 0; pointer-events:none; opacity:0; background:linear-gradient(90deg,transparent,rgba(20,90,190,.9) 25% 75%,transparent); }
+.d-banner.op{ background:linear-gradient(90deg,transparent,rgba(170,30,30,.9) 25% 75%,transparent); }
+.d-banner.show{ animation:banner 1s ease-out; }
+@keyframes banner{ 0%{ transform:translateX(-60%); opacity:0; } 25%,70%{ transform:none; opacity:1; } 100%{ transform:translateX(60%); opacity:0; } }
+.d-cutin{ position:absolute; inset:0; z-index:26; display:none; align-items:center; justify-content:center; flex-direction:column; gap:10px; pointer-events:none; background:radial-gradient(circle,rgba(255,220,120,.4),rgba(5,8,20,.88) 65%); }
+.d-cutin.show{ display:flex; animation:cut-bg 1.25s forwards; }
+.d-cutin img{ width:min(52vw,34vh); border-radius:8px; box-shadow:0 0 50px 10px rgba(255,220,120,.7); animation:cut-card 1.25s forwards; }
+.d-cutin div{ font:italic 900 22px Georgia,serif; text-align:center; padding:0 16px; text-shadow:0 2px 8px #000; }
+@keyframes cut-bg{ 0%,100%{ opacity:0; } 15%,80%{ opacity:1; } }
+@keyframes cut-card{ 0%{ transform:scale(2.2) rotate(-8deg); } 25%{ transform:none; } 100%{ transform:scale(1.06); } }
+@media (orientation:landscape) and (max-height:560px){
+  #duelScreen .d-bar{ position:absolute; width:240px; } #duelScreen #barOp{ right:0; top:0; } #duelScreen #barMe{ left:0; bottom:0; }
+  #duelScreen .d-ophand{ position:absolute; top:0; left:240px; right:240px; height:26px; }
+  #duelScreen .arena{ position:absolute; inset:16px 130px 44px; flex:none; } #duelScreen .board{ grid-template-rows:1fr 1.12fr 18px 1.12fr 1fr; padding:4px; gap:2px; }
+  #duelScreen .d-hand{ position:absolute; left:245px; right:200px; bottom:-32px; height:108px; }
+  #duelScreen .d-btns{ position:absolute; right:0; bottom:0; width:160px; flex-wrap:wrap; } #duelScreen .d-acts{ bottom:84px; left:20%; right:20%; }
+}
+
+/* Histoire, tournoi, brillantes, échange */
+.story-row{ display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px; border-radius:14px; border:1.5px solid rgba(255,255,255,.09); background:linear-gradient(100deg,color-mix(in srgb,var(--charColor) 26%,transparent),rgba(0,0,0,.35)); color:#f2f1fb; font-family:inherit; cursor:pointer; }
+.story-row .opp-face{ width:48px; height:48px; flex-shrink:0; }
+.story-row .st{ flex:1; min-width:0; font-size:11.5px; color:#c9c4ee; line-height:1.35; } .story-row .st b{ display:block; font:800 15px Georgia,serif; color:#fff; }
+.story-row.lockd{ filter:grayscale(1) brightness(.6); cursor:default; }
+.story-row.cur{ border-color:var(--gold); box-shadow:0 0 16px -4px var(--gold); }
+.story-row.boss{ border-width:2.5px; }
+.saga{ font:800 13px Georgia,serif; color:var(--gold-2); letter-spacing:1px; margin:6px 2px -4px; }
+.cup-steps{ display:flex; justify-content:center; gap:10px; margin:12px 0; }
+.cup-steps .opp-face{ position:relative; } .cup-steps .ok::after{ content:"✓"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; border-radius:50%; background:rgba(20,120,60,.75); font-weight:900; color:#fff; }
+.holo-fx{ position:relative; }
+.holo-fx::after{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:3; mix-blend-mode:color-dodge; opacity:.62;
+  background:repeating-linear-gradient(115deg,rgba(255,60,120,.55) 0 8%,rgba(255,210,70,.55) 14%,rgba(80,255,150,.5) 22%,rgba(70,180,255,.55) 30%,rgba(190,90,255,.55) 38%,rgba(255,60,120,.55) 46%); background-size:240% 240%; background-position:var(--hx,30%) var(--hy,30%); }
+#lbCard{ transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .12s; touch-action:none; }
+.cardMini.is-holo{ box-shadow:0 0 0 2px #fff2, 0 0 10px 1px rgba(190,140,255,.8); }
+.cardMini .holo-ico{ position:absolute; left:3px; bottom:2px; font-size:12px; }
+.code-box{ width:100%; padding:12px; border-radius:12px; border:1px solid var(--panel-border); background:rgba(0,0,0,.35); color:#fff; font:700 14px ui-monospace,monospace; text-align:center; word-break:break-all; user-select:all; -webkit-user-select:all; margin-bottom:4px; }
 .sheet-card{ width:170px; height:244px; margin:0 auto 10px; text-align:left; }
 .sheet-eff{ font-size:13px; line-height:1.4; color:#e6dfff; margin-bottom:6px; }
 .modal-btn.alt{ background:rgba(255,255,255,0.09); color:#f2f1fb; border:1px solid var(--panel-border); }
@@ -1003,6 +1070,7 @@ button:focus-visible, select:focus-visible, input:focus-visible{ outline:2px sol
       <button class="filter-chip" data-rar="owned" onclick="setRarityFilter('owned', this)" data-testid="filter-owned">Possédées</button>
       <button class="filter-chip" data-rar="missing" onclick="setRarityFilter('missing', this)" data-testid="filter-missing">Manquantes</button>
       <button class="filter-chip" data-rar="fav" onclick="setRarityFilter('fav', this)" data-testid="filter-fav">❤️ Favoris</button>
+      <button class="filter-chip" data-rar="holo" onclick="setRarityFilter('holo', this)" data-testid="filter-holo">✨ Brillantes</button>
     </div>
   </div>
   <div class="sort-row">
@@ -1125,6 +1193,11 @@ button:focus-visible, select:focus-visible, input:focus-visible{ outline:2px sol
       <div class="set-row"><span>📳 Vibrations (Android)</span><button class="switch" id="swVibe" role="switch" aria-label="Vibrations" onclick="toggleSetting('vibe')"></button></div>
     </div>
     <div class="panel-card">
+      <div class="panel-title"><span>🤝 Échange</span></div>
+      <p class="set-help">Pour offrir une carte, ouvre-la dans l'album puis touche « Donner à un ami ».</p>
+      <button class="modal-btn" onclick="openReceive()" data-testid="receive">Recevoir une carte</button>
+    </div>
+    <div class="panel-card">
       <div class="panel-title"><span>💾 Sauvegarde</span></div>
       <p class="set-help">Ta partie est enregistrée seulement dans ce navigateur. Exporte-la de temps en temps pour ne rien perdre, ou pour changer de téléphone.</p>
       <button class="modal-btn" onclick="exportSave()">Exporter ma partie</button>
@@ -1142,30 +1215,36 @@ button:focus-visible, select:focus-visible, input:focus-visible{ outline:2px sol
     <button class="icon-btn" onclick="showDuelRules()" aria-label="Règles">?</button>
   </div>
   <div class="list-body">
+    <div class="seg" id="duelTabs"></div>
     <div class="panel-card">
       <div class="panel-title"><span>Ton deck</span></div>
       <select class="sort-select" id="duelDeckSelect" style="width:100%; padding:10px 28px 10px 12px;" aria-label="Ton deck"></select>
     </div>
-    <div class="seg" id="duelDiff"></div>
-    <div style="font-size:12px; color:#b8b3de; text-align:center;" id="duelReward"></div>
-    <div class="opp-grid" id="oppGrid"></div>
+    <div class="list-body" id="duelBody" style="padding:0;overflow:visible;flex:none;"></div>
   </div>
 </div>
 
 <!-- DUEL : terrain -->
 <div id="duelScreen" class="screen">
   <div class="d-bar" id="barOp"></div>
-  <div class="d-row trap" id="trapOp"></div>
-  <div class="d-row mon" id="monOp"></div>
-  <div class="d-mid" id="duelLog" aria-live="polite"></div>
-  <div class="d-row mon" id="monMe"></div>
-  <div class="d-row trap" id="trapMe"></div>
-  <div class="d-bar" id="barMe"></div>
+  <div class="d-ophand" id="opHand" aria-hidden="true"></div>
+  <div class="arena"><div class="board" id="board">
+    <div class="d-row trap" id="trapOp"></div>
+    <div class="d-row mon" id="monOp"></div>
+    <div class="d-mid" id="duelLog" aria-live="polite"></div>
+    <div class="d-row mon" id="monMe"></div>
+    <div class="d-row trap" id="trapMe"></div>
+  </div></div>
   <div class="d-hand" id="duelHand"></div>
+  <div class="d-bar" id="barMe"></div>
   <div class="d-btns">
     <button class="nav-btn quit" onclick="quitDuel()" aria-label="Abandonner">🏳️</button>
+    <button class="nav-btn hidden-el" id="fusionBtn" onclick="openFusion()">🔀 Fusion</button>
     <button class="nav-btn primary" id="duelEndBtn" onclick="duelEndButton()">Fin du tour</button>
   </div>
+  <div class="d-acts" id="duelActs"></div>
+  <div class="d-banner" id="duelBanner"></div>
+  <div class="d-cutin" id="duelCutin"></div>
 </div>
 
 <div id="sheet" class="modal-overlay" onclick="if(event.target.id==='sheet' && !sheetLocked) closeSheet()">
@@ -1295,6 +1374,7 @@ function onCardsReady(){
   document.getElementById("loadingNote").classList.add("hidden-el");
   autoConvertLegacyDuplicates();
   hydrateCachedPools();
+  addLegends();
   restorePending();
   syncAbsoluteQuests();
   updateHomeProgress();
@@ -1311,9 +1391,9 @@ function onCardsReady(){
 /* ===== Rarity ===== */
 // Cartes iconiques forcées en Secret Rare (Dieux Égyptiens & monstres légendaires)
 const ICONIC_SECRET_IDS = new Set([
-  10000000, // Slifer the Sky Dragon
-  10000010, // Obelisk the Tormentor
-  10000020, // The Winged Dragon of Ra
+  10000000, // Obelisk the Tormentor
+  10000010, // The Winged Dragon of Ra
+  10000020, // Slifer the Sky Dragon
   10000060, // Ra - Sphere Mode
   89631139, // Blue-Eyes White Dragon
   46986414, // Dark Magician
@@ -1323,12 +1403,13 @@ const ICONIC_SECRET_IDS = new Set([
   70902743, // Red Dragon Archfiend
   73580471, // Black Rose Dragon
   33396948, // Exodia the Forbidden One
-  70791313, // Left Arm of the Forbidden One
-  8124921,  // Right Arm of the Forbidden One
+  70903634, // Right Arm of the Forbidden One
+  8124921,  // Right Leg of the Forbidden One
   44519536, // Left Leg of the Forbidden One
-  7902349,  // Right Leg of the Forbidden One
+  7902349,  // Left Arm of the Forbidden One
   89943723, // Elemental HERO Neos
-  87796900  // Cyber End Dragon
+  1546123,  // Cyber End Dragon
+  23995346  // Blue-Eyes Ultimate Dragon
 ]);
 function rarityForCard(card){
   const id = Number(card.id);
@@ -1473,7 +1554,7 @@ const CHARACTERS = [
   { id:"pegasus", name:"Pegasus",  avatar:"🎭", color:"#c9a2ff", iconCardId:64631466, packSets:["SDP","MRL","LON"],
     archetypes:["Toon"],
     nameKeywords:["Toon"] },
-  { id:"marik",   name:"Marik",    avatar:"🐍", color:"#c8a545", iconCardId:10000020, packSets:["PGD","LON","LOD"],
+  { id:"marik",   name:"Marik",    avatar:"🐍", color:"#c8a545", iconCardId:10000010, packSets:["PGD","LON","LOD"],
     archetypes:["Sacred Beast","Winged Dragon of Ra","Gil","Newdoria"],
     nameKeywords:["Dragon Ailé de Râ","Slifer","Obélisque"] },
   { id:"bakura",  name:"Bakura",   avatar:"👁️", color:"#5f3fa8", iconCardId:31829185, packSets:["LOD","PGD","PSV"],
@@ -1489,10 +1570,10 @@ const CHARACTERS = [
   { id:"chazz",   name:"Chazz",    avatar:"🗡️", color:"#3a3a3a", iconCardId:73879377, packSets:["EEN","SOI","POTD"],
     archetypes:["Armed Dragon","Ojama","VWXYZ"],
     nameKeywords:["Dragon Armé","Ojama","XYZ-Dragon"] },
-  { id:"aster",   name:"Aster",    avatar:"🌟", color:"#e5e5f5", iconCardId:88643173, packSets:["POTD","CDIP","SOI"],
+  { id:"aster",   name:"Aster",    avatar:"🌟", color:"#e5e5f5", iconCardId:83965310, packSets:["POTD","CDIP","SOI"],
     archetypes:["Destiny HERO"],
     nameKeywords:["HÉROS du Destin","Destiny HERO"] },
-  { id:"alexis",  name:"Alexis",   avatar:"❄️", color:"#a8d8ff", iconCardId:61407805, packSets:["SOI","EEN","POTD"],
+  { id:"alexis",  name:"Alexis",   avatar:"❄️", color:"#a8d8ff", iconCardId:10248389, packSets:["SOI","EEN","POTD"],
     archetypes:["Cyber Angel","Cyber Girl"],
     nameKeywords:["Cyber Ange","Cyber Fille"] },
   { id:"jesse",   name:"Jesse",    avatar:"🌈", color:"#7dd8ff", iconCardId:79856792, packSets:["FOTB","TAEV","GLAS","PTDN"],
@@ -1508,7 +1589,7 @@ const CHARACTERS = [
   { id:"aki",     name:"Aki",      avatar:"🌹", color:"#c0264d", iconCardId:73580471, packSets:["CRMS","RGBT","ANPR"],
     archetypes:["Black Rose","Rose Dragon"],
     nameKeywords:["Rose Noire","Dragon Rose","Rosier"] },
-  { id:"crow",    name:"Crow",     avatar:"🪶", color:"#3d3d5c", iconCardId:47656365, packSets:["RGBT","ANPR","CRMS"],
+  { id:"crow",    name:"Crow",     avatar:"🪶", color:"#3d3d5c", iconCardId:69031175, packSets:["RGBT","ANPR","CRMS"],
     archetypes:["Blackwing","Black-Winged"],
     nameKeywords:["Aile Noire","Ailé Noir","Corbeau"] }
 ];
@@ -1798,7 +1879,10 @@ function buildPack(){
     const rarity = rarityForCard(c);
     const existing = workingCollection[c.id];
     const isNew = !existing;
-    if(existing){
+    const holo = Math.random() < HOLO_RATE;
+    const holoUp = holo && !!existing && !existing.holo; // doublon brillant : améliore ta carte
+    if(holoUp){ existing.holo = true; }
+    else if(existing){
       // Doublon → converti automatiquement en gemmes selon la rareté
       duplicateGems += (DUPE_VALUE[rarity] || 10);
     } else {
@@ -1808,10 +1892,10 @@ function buildPack(){
         type:c.type, humanReadableCardType:c.humanReadableCardType,
         race:c.race, attribute:c.attribute,
         level:c.level, atk:c.atk, def:c.def,
-        obtainedAt: Date.now()
+        obtainedAt: Date.now(), ...(holo ? { holo:true } : {})
       };
     }
-    return { ...c, rarity, isNew, dupGems: existing ? (DUPE_VALUE[rarity] || 10) : 0 };
+    return { ...c, rarity, isNew, holo:holo && (isNew || holoUp), dupGems: existing && !holoUp ? (DUPE_VALUE[rarity] || 10) : 0 };
   });
   // Applique le gain de gemmes de doublons pour le pack
   if(duplicateGems > 0){
@@ -1900,6 +1984,8 @@ function renderCurrentCard(resetFlip){
   const revealFlash = document.getElementById("revealFlash");
 
   card3d.className = "card3d rar-" + card.rarity;
+  faceFront.classList.toggle("holo-fx", !!card.holo);
+  ribbon.textContent = card.holo ? "✨ brillante" : "new";
   ribbon.classList.remove("show");
   dupeBadge.classList.add("hidden-el");
   if(halo){ halo.className = "card-halo rar-" + card.rarity; }
@@ -1952,7 +2038,7 @@ function handleCardTap(){
     setTimeout(()=>{
       const ribbon = document.getElementById("ribbon");
       const dupe = document.getElementById("dupeBadge");
-      if(card.isNew) ribbon.classList.add("show");
+      if(card.isNew || card.holo) ribbon.classList.add("show");
       else if(card.dupGems > 0){ dupe.classList.remove("hidden-el"); dupe.textContent = "+" + card.dupGems + "💎 doublon"; }
       if(isRare) burstParticles();
     }, 380);
@@ -2001,7 +2087,7 @@ function renderSummary(cards, r, sub){
     div.style.backgroundImage = `url(${c.image})`;
     div.style.cursor = "pointer";
     div.title = c.name;
-    div.innerHTML = `<span class="sum-dot rar-dot ${c.rarity}"></span>`;
+    div.innerHTML = `<span class="sum-dot rar-dot ${c.rarity}"></span>${c.holo ? '<span style="position:absolute;right:2px;bottom:1px;font-size:13px;">✨</span>' : ''}`;
     div.onclick = ()=> openLightbox(c);
     grid.appendChild(div);
   });
@@ -2102,6 +2188,7 @@ function renderAlbum(){
       if(kind !== "all" && cardKind(c) !== kind) return false;
       if(currentRarityFilter === "all") return true;
       if(currentRarityFilter === "missing") return !collection[c.id];
+      if(currentRarityFilter === "holo") return !!(collection[c.id] && collection[c.id].holo);
       if(currentRarityFilter === "fav") return favs.has(Number(c.id));
       if(currentRarityFilter === "owned") return !!collection[c.id];
       return c.rarity === currentRarityFilter;
@@ -2117,9 +2204,9 @@ function renderAlbum(){
     const entry = collection[card.id];
     const div = document.createElement("div");
     if(entry){
-      div.className = "cardMini";
+      div.className = "cardMini" + (entry.holo ? " is-holo" : "");
       div.setAttribute("data-testid", "card-mini-"+card.id);
-      div.innerHTML = `<span class="rar-dot ${card.rarity}"></span><img src="${esc(card.image)}" alt="${esc(card.name)}" loading="lazy" decoding="async">${favs.has(Number(card.id)) ? '<span class="fav-ico">❤️</span>' : ''}`;
+      div.innerHTML = `<span class="rar-dot ${card.rarity}"></span><img src="${esc(card.image)}" alt="${esc(card.name)}" loading="lazy" decoding="async">${favs.has(Number(card.id)) ? '<span class="fav-ico">❤️</span>' : ''}${entry.holo ? '<span class="holo-ico">✨</span>' : ''}`;
       div.onclick = ()=> openLightbox(card);
     }else{
       div.className = "lock";
@@ -2147,11 +2234,11 @@ function openLightbox(card){
   const statLine = (card.atk !== "" && card.atk !== null && card.atk !== undefined)
     ? `<div class="stat-row"><span class="stat-badge">⚔️ ATK ${card.atk}</span><span class="stat-badge">🛡️ DEF ${card.def}</span></div>` : "";
   document.getElementById("lightboxInfo").innerHTML = `
-    <div style="width:min(66vw,260px); aspect-ratio:59/86; border-radius:14px; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,0.6); margin:0 auto;">
+    <div id="lbCard" class="${entry && entry.holo ? "holo-fx" : ""}" style="width:min(66vw,260px); aspect-ratio:59/86; border-radius:14px; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,0.6); margin:0 auto;">
       ${renderFrenchCard(cardData)}
     </div>
     <div class="card-info" style="margin-top:12px;">
-      <p><b>Rareté :</b> ${RARITY_LABEL[rarity]}</p>
+      <p><b>Rareté :</b> ${RARITY_LABEL[rarity]}${entry && entry.holo ? " · ✨ brillante" : ""}</p>
       <p><b>Type :</b> ${trType(card.humanReadableCardType || card.type)}</p>
       ${card.race ? `<p><b>Catégorie :</b> ${trRace(card.race)}</p>` : ""}
       ${card.attribute ? `<p><b>Attribut :</b> ${attrFr(card.attribute)}</p>` : ""}
@@ -2160,10 +2247,12 @@ function openLightbox(card){
       <hr>
       <p class="desc">${esc(card.desc)}</p>
       <p><b>Valeur si doublon :</b> +${DUPE_VALUE[rarity] || 10} 💎</p>
-      <p><b>En duel :</b> ${cardKind(card)==="monster" ? (tributesFor(card) ? tributesFor(card)+" sacrifice"+(tributesFor(card)>1?"s":"") : "invocation directe") : cardKind(card)==="other" ? "non jouable" : duelEffect(card).txt}</p>
-      ${entry ? `<div class="lb-actions"><button class="convert-btn" onclick="closeLightbox()">Fermer</button><button class="fav-btn" aria-label="Favori" aria-pressed="${favs.has(Number(card.id))}" onclick="toggleFav(${Number(card.id)}, this)">${favs.has(Number(card.id)) ? "❤️" : "🤍"}</button></div>` : ""}
+      <p><b>En duel :</b> ${cardKind(card)==="monster" ? (tributesFor(card) ? tributesFor(card)+" sacrifice"+(tributesFor(card)>1?"s":"") : "invocation directe") + (duelEffect(card).txt ? ". " + esc(duelEffect(card).txt) : "") : cardKind(card)==="other" ? "non jouable" : duelEffect(card).txt}</p>
+      ${entry ? `<div class="lb-actions"><button class="convert-btn" onclick="closeLightbox()">Fermer</button><button class="fav-btn" aria-label="Favori" aria-pressed="${favs.has(Number(card.id))}" onclick="toggleFav(${Number(card.id)}, this)">${favs.has(Number(card.id)) ? "❤️" : "🤍"}</button></div>
+        <button class="modal-btn alt" onclick="giveCard(${Number(card.id)})" data-testid="give-card">🤝 Donner à un ami</button>` : ""}
     </div>`;
   document.getElementById("lightbox").classList.add("show");
+  bindTilt();
   trackQuestEvent("detail", 1);
 }
 function closeLightbox(){ document.getElementById("lightbox").classList.remove("show"); }
@@ -2952,7 +3041,7 @@ function knownCards(){
 
 /* ----- Statistiques ----- */
 const STATS_KEY = "duelAlbum_stats_v1";
-const stats = { packs:0, crafted:0, wins:0, losses:0, hardWins:0, beaten:{}, completed:{}, pity:0, claimed:{}, ...readJSON(STATS_KEY, {}) };
+const stats = { packs:0, crafted:0, wins:0, losses:0, hardWins:0, story:0, cups:0, beaten:{}, completed:{}, pity:0, claimed:{}, ...readJSON(STATS_KEY, {}) };
 function saveStats(){ writeJSON(STATS_KEY, stats); }
 function noteCompletedDecks(){
   Object.entries(characterPools).forEach(([id,p])=>{
@@ -3091,6 +3180,9 @@ const TROPHIES = [
   { id:"wins",  ico:"⚔️", name:"Duelliste",      unit:"duels gagnés",       val:()=>stats.wins, tiers:[[1,100],[10,300],[30,700],[100,2000]] },
   { id:"opp",   ico:"👥", name:"Tour du monde",  unit:"adversaires battus", val:()=>Object.keys(stats.beaten).length, tiers:[[3,150],[8,400],[17,1000]] },
   { id:"hard",  ico:"👑", name:"Roi des duels",  unit:"victoires en Difficile", val:()=>stats.hardWins, tiers:[[1,200],[10,700],[30,2000]] },
+  { id:"story", ico:"🗺️", name:"Héros de l'histoire", unit:"étapes du mode Histoire", val:()=>stats.story, tiers:[[7,500],[13,800],[17,1500]] },
+  { id:"cup",   ico:"🏟️", name:"Champion",       unit:"tournois gagnés",    val:()=>stats.cups, tiers:[[1,300],[5,1500]] },
+  { id:"holo",  ico:"💿", name:"Éclat rare",     unit:"cartes brillantes",  val:()=>Object.values(collection).filter(e=>e.holo).length, tiers:[[1,100],[10,500],[40,1500]] },
   { id:"full",  ico:"✨", name:"Deck complet",   unit:"albums de personnage complets", val:()=>Object.keys(stats.completed).length, tiers:[[1,500],[5,2000]] },
   { id:"craft", ico:"🔨", name:"Artisan",        unit:"cartes créées",      val:()=>stats.crafted, tiers:[[1,50],[10,300]] },
   { id:"lvl",   ico:"⭐", name:"Expérience",     unit:"niveau",             val:()=>player.level, tiers:[[5,150],[10,400],[20,1000]] },
@@ -3142,28 +3234,194 @@ function autoDeck(){
   const own = ownedCards();
   if(!own.length){ toast("Ouvre d'abord quelques boosters"); return; }
   if(currentDeck.cards.length && !confirm("Remplacer le deck en cours par un deck automatique ?")) return;
-  currentDeck.cards = makeDuelDeck(own, "hard", 40, 3).map(c=>c.id);
+  currentDeck.cards = myAutoDeck(40).map(c=>c.id);
   renderDeckBuilder();
   toast("Deck de " + currentDeck.cards.length + " cartes prêt");
 }
 
 /* =====================================================================
+   V3 — CARTES CULTES, FUSIONS, BRILLANTES, ÉCHANGE
+   ===================================================================== */
+const ID = { EXODIA:33396948, DM:46986414, DMG:38033121, BUSTER:78193831, KURIBOH:40640057, WKURIBOH:57116033, OBELISK:10000000, RA:10000010, SLIFER:10000020,
+  BEWD:89631139, BEUD:23995346, REBD:74677422, JINZO:77585513, RELINQ:64631466, TIMEWIZ:71625222, CYDRA:70095154, CYTWIN:74157028, CYEND:1546123,
+  WINGMAN:35809262, STARDUST:44508094, RDA:70902743, BLACKROSE:73580471, ARMOR:69031175, PALADIN:98502113, SKULL:70781052 };
+const EXODIA_PARTS = [33396948,70903634,7902349,8124921,44519536];
+const GODS = new Set([ID.OBELISK, ID.RA, ID.SLIFER]);
+const FUSIONS = { // monstre Fusion : matériels exacts
+  23995346:[ID.BEWD,ID.BEWD,ID.BEWD], 45231177:[34460851,44287299], 98502113:[ID.DM,ID.BUSTER], 66889139:[6368038,28279543],
+  11901678:[ID.SKULL,ID.REBD], 41462083:[ID.TIMEWIZ,88819587], 35809262:[21844576,58932616], 61204971:[20721928,84327329],
+  74157028:[ID.CYDRA,ID.CYDRA], 1546123:[ID.CYDRA,ID.CYDRA,ID.CYDRA], 91998119:[62651957,65622692,64500000], 54752875:[31786629,31786629] };
+const isFusion = c => !!FUSIONS[Number(c.id)];
+/* Effets propres aux monstres cultes */
+const CULT = {
+  [ID.EXODIA]:"Si tu as les 5 morceaux d'Exodia en main, tu gagnes le duel !",
+  70903634:"Morceau d'Exodia : réunis les 5 en main pour gagner.", 7902349:"Morceau d'Exodia : réunis les 5 en main pour gagner.",
+  8124921:"Morceau d'Exodia : réunis les 5 en main pour gagner.", 44519536:"Morceau d'Exodia : réunis les 5 en main pour gagner.",
+  [ID.KURIBOH]:"Dans ta main : annule tout seul une attaque qui t'infligerait 1000 points ou plus.",
+  [ID.WKURIBOH]:"S'il est détruit, tu ne perds plus de LP au combat ce tour.",
+  [ID.OBELISK]:"3 sacrifices. À l'invocation : détruit tous les monstres adverses. Insensible aux pièges.",
+  [ID.RA]:"3 sacrifices. Son ATK et sa DEF sont le total de celles des monstres sacrifiés. Insensible aux pièges.",
+  [ID.SLIFER]:"3 sacrifices. 1000 ATK et DEF par carte dans ta main. Insensible aux pièges.",
+  [ID.DM]:"À l'invocation : détruit un piège adverse posé.",
+  [ID.DMG]:"Gagne 300 ATK par Magicien Sombre dans les Cimetières.",
+  [ID.BUSTER]:"Gagne 500 ATK par Dragon adverse en jeu ou dans son Cimetière.",
+  [ID.PALADIN]:"Gagne 500 ATK par Dragon en jeu ou dans les Cimetières.",
+  [ID.BEWD]:"Inflige des dégâts perçants aux monstres en défense.",
+  [ID.BEUD]:"Inflige des dégâts perçants aux monstres en défense.",
+  [ID.CYEND]:"Inflige des dégâts perçants aux monstres en défense.",
+  [ID.REBD]:"Quand il détruit un monstre au combat : inflige 500 points.",
+  [ID.JINZO]:"Tant qu'il est en jeu, aucun piège ne se déclenche.",
+  [ID.RELINQ]:"À l'invocation : absorbe le monstre adverse le plus fort et prend son ATK et sa DEF.",
+  [ID.TIMEWIZ]:"À l'invocation, pile ou face : détruit tous les monstres adverses… ou les tiens.",
+  [ID.CYDRA]:"Sans sacrifice si seul l'adversaire a des monstres.",
+  [ID.CYTWIN]:"Peut attaquer deux fois par tour.",
+  [ID.WINGMAN]:"Quand il détruit un monstre au combat : inflige l'ATK de ce monstre.",
+  [ID.STARDUST]:"Résiste à la première destruction.",
+  [ID.RDA]:"Quand il attaque un monstre en défense : détruit tous les monstres en défense adverses.",
+  [ID.BLACKROSE]:"À l'invocation : détruit toutes les autres cartes en jeu.",
+  [ID.ARMOR]:"Indestructible au combat, et tu ne perds pas de LP dans ses combats."
+};
+const CULT_SPELL = {
+  12580477:{ kind:"raigeki", txt:"Détruit tous les monstres adverses." }, 53129443:{ kind:"hole", txt:"Détruit tous les monstres en jeu." },
+  83764718:{ kind:"reborn", txt:"Invoque sur ton terrain le monstre le plus fort des deux Cimetières." }, 55144522:{ kind:"draw", txt:"Pioche 2 cartes." },
+  4031928:{ kind:"steal", txt:"Prends le contrôle du monstre adverse le plus fort jusqu'à la fin du tour." },
+  72302403:{ kind:"swords", txt:"L'adversaire ne peut pas attaquer pendant 2 tours." }, 5318639:{ kind:"mst", txt:"Détruit un piège adverse posé." },
+  24094653:{ kind:"poly", txt:"Pioche 1 carte et permet une fusion de plus ce tour." },
+  44095762:{ kind:"mirror", txt:"Quand l'adversaire attaque : détruit tous ses monstres en attaque." },
+  62279055:{ kind:"cylinder", txt:"Quand l'adversaire attaque : annule l'attaque et lui inflige l'ATK de l'attaquant." }
+};
+const LEGEND_IDS = [...new Set([...EXODIA_PARTS, ...Object.values(ID), ...Object.keys(FUSIONS).map(Number), ...Object.values(FUSIONS).flat(), ...Object.keys(CULT_SPELL).map(Number), 89943723, 79856792, 31829185, 73879377, 83965310, 10248389, 76812113])];
+/* Ajoute les cartes cultes au booster général (une seule requête, gardée en cache) */
+let legendsReady = null;
+function addLegends(){
+  const KEY = "duelAlbum_charpool_legends_v1";
+  const merge = list => { const have = new Set(allCards.map(c=>Number(c.id))); list.forEach(c=>{ if(!have.has(Number(c.id))) allCards.push(c); }); };
+  return legendsReady = legendsReady || (async()=>{
+    let list = readJSON(KEY, null);
+    if(!list || !list.length){
+      try{
+        const r = await fetch("https://db.ygoprodeck.com/api/v7/cardinfo.php?language=fr&id=" + LEGEND_IDS.join(","));
+        if(!r.ok) throw 0;
+        list = (await r.json()).data.map(mapApiCard);
+        writeJSON(KEY, list);
+      }catch(e){ legendsReady = null; return; }
+    }
+    merge(list); updateHomeProgress();
+  })();
+}
+
+/* ----- Cartes brillantes ----- */
+const HOLO_RATE = .04;
+function grantCard(card, holo){ // ajoute une carte à la collection ; renvoie true si c'est nouveau
+  const e = collection[card.id], isNew = !e;
+  if(isNew) collection[card.id] = collectionEntry(card, rarityForCard(card));
+  const up = holo && !collection[card.id].holo;
+  if(up) collection[card.id].holo = true;
+  saveCollection(); noteCompletedDecks(); syncAbsoluteQuests();
+  return isNew || !!up;
+}
+function setTilt(x, y){ // x et y entre -1 et 1
+  const el = document.getElementById("lbCard"); if(!el) return;
+  el.style.setProperty("--ry", (x*16)+"deg"); el.style.setProperty("--rx", (-y*16)+"deg");
+  el.style.setProperty("--hx", (50+x*50)+"%"); el.style.setProperty("--hy", (50+y*50)+"%");
+}
+let tiltOn = false;
+function bindTilt(){
+  const el = document.getElementById("lbCard"); if(!el) return;
+  el.onpointermove = e=>{ const r = el.getBoundingClientRect(); setTilt(((e.clientX-r.left)/r.width-.5)*2, ((e.clientY-r.top)/r.height-.5)*2); };
+  el.onpointerleave = el.onpointerup = ()=> setTilt(0,0);
+  const D = window.DeviceOrientationEvent;
+  const on = ()=>{ if(tiltOn) return; tiltOn = true; let b0 = null; window.addEventListener("deviceorientation", e=>{
+    if(e.gamma == null || !document.getElementById("lightbox").classList.contains("show")){ b0 = null; return; }
+    if(b0 === null) b0 = e.beta;
+    const lim = v=>Math.max(-1, Math.min(1, v)); setTilt(lim(e.gamma/30), lim((e.beta-b0)/30)); }); };
+  if(!D) return;
+  if(typeof D.requestPermission === "function"){ if(!tiltOn) el.onclick = ()=> D.requestPermission().then(p=>{ if(p==="granted") on(); }).catch(()=>{}); }
+  else on();
+}
+
+/* ----- Échange par code (entre amis, sans serveur) ----- */
+const USED_KEY = "duelAlbum_usedcodes_v1", SENT_KEY = "duelAlbum_sent_v1";
+const codeSum = s => { let h = 7; for(const c of s) h = (h*31 + c.charCodeAt(0)) >>> 0; return (h % 46656).toString(36).toUpperCase().padStart(3,"0"); };
+function giveCard(id){
+  const e = collection[id]; if(!e) return;
+  if(!confirm(`Donner « ${e.name} » ? Elle quittera ta collection.`)) return;
+  const body = [Number(id).toString(36), e.holo ? 1 : 0, Math.floor(Math.random()*36**6).toString(36).padStart(6,"0")].join("-").toUpperCase();
+  const code = "DUEL-" + body + "-" + codeSum(body);
+  delete collection[id]; saveCollection();
+  writeJSON(SENT_KEY, [{ code, name:e.name }, ...readJSON(SENT_KEY, [])].slice(0,5));
+  closeLightbox(); if(document.getElementById("albumScreen").classList.contains("active")) renderAlbum();
+  showCode(code, e.name);
+}
+function showCode(code, name){
+  openSheet(`<div class="modal-title">Carte prête à offrir</div><div class="modal-sub">${esc(name)}</div><div class="code-box">${esc(code)}</div>
+    <button class="modal-btn" id="codeShare">Envoyer le code</button>
+    <div class="modal-sub" style="margin:10px 0 0;">Ton ami l'entre dans Réglages, « Recevoir une carte ». Tu peux aussi l'entrer toi-même pour récupérer la carte.</div>
+    <button class="modal-btn alt" onclick="closeSheet()">Fermer</button>`);
+  document.getElementById("codeShare").onclick = async()=>{
+    const text = `Je t'offre ${name} dans Duel Album ! Code : ${code}`;
+    try{ if(navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast("Code copié"); } }catch(e){}
+  };
+}
+function openReceive(){
+  const sent = readJSON(SENT_KEY, []);
+  openSheet(`<div class="modal-title">Recevoir une carte</div><div class="modal-sub">Colle le code de ton ami</div>
+    <input class="code-box" id="codeInput" placeholder="DUEL-…" aria-label="Code" autocomplete="off" autocapitalize="characters">
+    <button class="modal-btn" id="codeOk">Récupérer la carte</button>
+    ${sent.length ? `<div class="modal-sub" style="margin:14px 0 6px;">Tes derniers codes envoyés</div>` + sent.map(s=>`<div class="modal-sub" style="margin:0 0 6px;">${esc(s.name)}<br><b style="user-select:all;-webkit-user-select:all;">${esc(s.code)}</b></div>`).join("") : ""}
+    <button class="modal-btn alt" onclick="closeSheet()">Fermer</button>`);
+  document.getElementById("codeOk").onclick = receiveCard;
+}
+async function receiveCard(){
+  const m = /DUEL-(([0-9A-Z]+)-([01])-([0-9A-Z]{6}))-([0-9A-Z]{3})/.exec(document.getElementById("codeInput").value.toUpperCase());
+  if(!m || codeSum(m[1]) !== m[5]){ toast("Ce code n'est pas valide"); return; }
+  const used = readJSON(USED_KEY, []);
+  if(used.includes(m[1])){ toast("Tu as déjà utilisé ce code"); return; }
+  const id = parseInt(m[2], 36), holo = m[3] === "1", mine = collection[id];
+  if(mine && (!holo || mine.holo)){ toast("Tu as déjà cette carte"); return; }
+  let c = knownCards().find(x=>Number(x.id)===id);
+  if(!c) try{ const r = await fetch("https://db.ygoprodeck.com/api/v7/cardinfo.php?language=fr&id="+id); c = mapApiCard((await r.json()).data[0]); }catch(e){}
+  if(!c){ toast("Carte introuvable : vérifie ta connexion"); return; }
+  writeJSON(USED_KEY, [...readJSON(USED_KEY, []), m[1]]);
+  grantCard(c, holo); closeSheet(); sfx("secret");
+  openLightbox({ ...c, rarity:rarityForCard(c) });
+}
+
+/* =====================================================================
    DUEL — règles simplifiées contre les personnages du jeu
    ===================================================================== */
-const LP_MAX = 4000;
-const DIFFS = { easy:{ label:"Facile", gems:30, xp:30 }, normal:{ label:"Normal", gems:60, xp:50 }, hard:{ label:"Difficile", gems:120, xp:80 } };
-let duelDiff = "easy", duel = null, duelSpeed = 1, duelStarting = false;
+const LP_MAX = 4000, ZONES = 5;
+const DIFFS = { easy:{ label:"Facile", gems:30, xp:30, q:.55 }, normal:{ label:"Normal", gems:60, xp:50, q:.75 }, hard:{ label:"Difficile", gems:120, xp:80, q:.92 } };
+/* Cartes emblématiques de chaque adversaire (placées dans son deck) */
+const SIGNATURE = {
+  yugi:[ID.DM,ID.BUSTER,ID.DMG,ID.KURIBOH,6368038,28279543,83764718,ID.SKULL], kaiba:[ID.BEWD,ID.BEWD,ID.BEWD,62651957,65622692,64500000], joey:[ID.REBD,ID.TIMEWIZ,88819587,34460851,44287299],
+  mai:[76812113,76812113,76812113,44095762], pegasus:[ID.RELINQ,ID.RELINQ,4031928], marik:[ID.RA,ID.JINZO,83764718], bakura:[31829185,31829185,4031928],
+  jaden:[89943723,21844576,58932616,20721928,84327329,ID.WKURIBOH], zane:[ID.CYDRA,ID.CYDRA,ID.CYDRA,55144522], chazz:[73879377,62651957,65622692,64500000], aster:[83965310,62279055],
+  alexis:[10248389,44095762], jesse:[79856792,79856792], yusei:[ID.STARDUST,ID.STARDUST,62279055], jack:[ID.RDA,ID.RDA], aki:[ID.BLACKROSE,ID.BLACKROSE], crow:[ID.ARMOR,ID.ARMOR] };
+/* Mode Histoire */
+const SAGAS = [
+  { t:"Duel Monsters", s:[["joey","Allez, montre-moi ce que tu vaux !"],["mai","Mes Harpies vont te donner le vertige."],["bakura","Les ombres ont faim ce soir…"],["pegasus","Bienvenue sur mon île. Tu risques de ne pas aimer mes jouets.",1],["kaiba","Tu me fais perdre mon temps. Finissons-en."],["marik","Devant un dieu, on s'incline.",1],["yugi","Je crois en mon deck. Et toi ?",1]] },
+  { t:"GX", s:[["chazz","Tu es face au meilleur, apprends mon nom."],["alexis","À l'Académie, on ne fait pas de cadeau."],["aster","Ton destin est déjà écrit."],["jesse","Mes Bêtes Cristallines veulent jouer avec toi !"],["zane","Seule la puissance compte.",1],["jaden","Un duel, c'est fait pour s'éclater !",1]] },
+  { t:"5D's", s:[["crow","Essaie de suivre mon vol !"],["aki","Recule, ou mes épines s'en chargeront."],["jack","Un roi ne descend jamais de son trône.",1],["yusei","Le lien entre mes cartes est plus fort que tout.",1]] }
+];
+const STAGES = SAGAS.flatMap((g,i)=> g.s.map(([ch,line,boss])=>({ ch, line, boss:!!boss, saga:i })));
+const PRIZE = { pegasus:ID.RELINQ, marik:ID.RA, yugi:ID.DM, zane:ID.CYEND, jaden:89943723, jack:ID.RDA, yusei:ID.STARDUST };
+const charOf = id => CHARACTERS.find(c=>c.id===id);
+let duelDiff = "easy", duelTab = "free", duel = null, duelSpeed = 1, duelStarting = false;
 const num = v => { const n = Number(v); return n > 0 ? n : 0; };
 const ownedCards = () => Object.entries(collection).map(([id,e])=>({ ...e, id:Number(id) }));
 function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
 function tributesFor(c){
+  if(GODS.has(Number(c.id))) return 3;
   const l = num(c.level);
   if(l) return l >= 7 ? 2 : l >= 5 ? 1 : 0;
   return num(c.atk) >= 2500 ? 2 : num(c.atk) >= 2000 ? 1 : 0; // monstres Lien
 }
-/* Effets simplifiés : dépendent de la catégorie de la carte */
+/* Effets simplifiés : cartes cultes d'abord, sinon selon la catégorie */
 function duelEffect(c){
   const r = c.race, k = cardKind(c), v = Number(c.id) % 4;
+  if(CULT_SPELL[c.id]) return CULT_SPELL[c.id];
+  if(k === "monster") return { kind:"", txt:(isFusion(c) ? "Fusion : " + FUSIONS[c.id].map(i=>nameOf(i)).join(" + ") + ". " : "") + (CULT[c.id] || "") };
   if(k === "trap"){
     if(r === "Counter")    return { kind:"negDraw", txt:"Quand l'adversaire attaque : annule l'attaque et pioche 1 carte." };
     if(r === "Continuous") return { kind:"weaken",  txt:"Quand l'adversaire attaque : l'attaquant perd 800 ATK." };
@@ -3178,17 +3436,21 @@ function duelEffect(c){
   return [ { kind:"draw", txt:"Pioche 2 cartes." }, { kind:"burn", txt:"Inflige 600 points à l'adversaire." },
            { kind:"heal", amount:1000, txt:"Tu gagnes 1000 LP." }, { kind:"kill", txt:"Détruit le monstre adverse qui a le moins d'ATK." } ][v];
 }
-/* Construit un deck équilibré : ~70 % de monstres, surtout sans sacrifice */
-function makeDuelDeck(pool, mode, size, maxCopies){
-  const power = c => Math.max(num(c.atk), num(c.def)*.8);
+function nameOf(id){ const c = cardByIdAny(Number(id)); return c ? c.name : "?"; }
+/* Construit un deck équilibré. q = puissance de 0 (faible) à 1 (meilleures cartes) */
+function makeDuelDeck(pool, q, size, maxCopies){
+  if(DIFFS[q]) q = DIFFS[q].q;
+  pool = pool.filter(c=>!isFusion(c));
+  const power = c => GODS.has(Number(c.id)) ? 2000 : Math.max(num(c.atk), num(c.def)*.8);
   const order = list => {
-    if(mode === "normal") return shuffle(list);
-    const s = shuffle(list).sort((a,b)=>power(b)-power(a));
-    return mode === "hard" ? s : s.slice(Math.floor(s.length*.45)).concat(s.slice(0, Math.floor(s.length*.45)).reverse());
+    const s = shuffle(list).sort((a,b)=>power(b)-power(a)), cut = Math.floor(s.length*(1-q)*.5);
+    const top = s.slice(cut);
+    return (q >= 1 ? top : shuffle(top.slice(0, Math.max(12, Math.floor(top.length*.6)))).concat(top.slice(Math.max(12, Math.floor(top.length*.6))))).concat(s.slice(0,cut).reverse());
   };
   const mon = pool.filter(c=>cardKind(c)==="monster");
   const low = order(mon.filter(c=>tributesFor(c)===0)), high = order(mon.filter(c=>tributesFor(c)>0));
-  const spells = shuffle(pool.filter(c=>cardKind(c)==="spell")), traps = shuffle(pool.filter(c=>cardKind(c)==="trap"));
+  const spells = shuffle(pool.filter(c=>cardKind(c)==="spell")).sort((a,b)=> !!CULT_SPELL[b.id]-!!CULT_SPELL[a.id]);
+  const traps = shuffle(pool.filter(c=>cardKind(c)==="trap")).sort((a,b)=> !!CULT_SPELL[b.id]-!!CULT_SPELL[a.id]);
   const deck = [], count = {};
   const add = (list, n)=>{
     let left = n;
@@ -3196,57 +3458,113 @@ function makeDuelDeck(pool, mode, size, maxCopies){
       for(const c of list){ if(left<=0) break; if((count[c.id]||0) > copy) continue; count[c.id] = (count[c.id]||0)+1; deck.push(c); left--; }
   };
   add(low, Math.round(size*.5)); add(high, Math.round(size*.2));
-  add(spells, Math.round(size*.2)); add(traps, size - deck.length > 0 ? Math.min(Math.round(size*.1), size-deck.length) : 0);
+  add(spells, Math.round(size*.2)); add(traps, Math.max(0, Math.min(Math.round(size*.1), size-deck.length)));
   [low, high, spells, traps].forEach(l=> add(l, size - deck.length));
   return deck.slice(0, size);
 }
+/* Deck automatique du joueur : ses meilleures cartes, plus une fusion réalisable */
+function myAutoDeck(size){
+  const own = ownedCards(), deck = makeDuelDeck(own, 1, size, 3), has = id => own.find(c=>c.id===id);
+  const f = own.filter(c=>isFusion(c) && FUSIONS[c.id].every(has)).sort((a,b)=>num(b.atk)-num(a.atk))[0];
+  if(f){
+    const need = FUSIONS[f.id].slice();
+    deck.forEach(c=>{ const i = need.indexOf(c.id); if(i >= 0) need.splice(i,1); });
+    need.forEach(id=>{ // remplace un monstre faible non utile à la fusion
+      const w = deck.map((c,i)=>[c,i]).filter(([c])=>cardKind(c)==="monster" && !FUSIONS[f.id].includes(c.id)).sort((a,b)=>num(a[0].atk)-num(b[0].atk))[0];
+      if(w) deck[w[1]] = has(id);
+    });
+  }
+  return deck;
+}
 
-function openDuelMenu(){
+/* ----- Menu : duel libre, histoire, tournoi ----- */
+function openDuelMenu(tab){
   if(!loaded){ toast("Chargement en cours…"); return; }
+  addLegends();
+  if(tab) duelTab = tab;
   const sel = document.getElementById("duelDeckSelect"), prev = sel.value;
   sel.innerHTML = `<option value="auto">Automatique (mes meilleures cartes)</option>` +
     loadDecks().map((d,i)=> `<option value="${i}" ${d.cards.length<20?"disabled":""}>${esc(d.name)} (${d.cards.length} cartes${d.cards.length<20?", 20 minimum":""})</option>`).join("");
   if([...sel.options].some(o=>o.value===prev && !o.disabled)) sel.value = prev;
   renderDuelMenu();
   goTo("duelMenu");
-  if(!readJSON("duelAlbum_rulesSeen_v1", 0)){ writeJSON("duelAlbum_rulesSeen_v1", 1); showDuelRules(); }
+  if(readJSON("duelAlbum_rulesSeen_v1", 0) < 3){ writeJSON("duelAlbum_rulesSeen_v1", 3); showDuelRules(); }
 }
 function setDuelDiff(d){ duelDiff = d; sfx("tap"); renderDuelMenu(); }
+function setDuelTab(t){ duelTab = t; sfx("tap"); renderDuelMenu(); }
+const faceBg = c => `--charColor:${c.color};background-image:url('https://images.ygoprodeck.com/images/cards/${c.iconCardId}.jpg')`;
 function renderDuelMenu(){
-  const d = DIFFS[duelDiff];
   document.getElementById("duelRecord").textContent = `${stats.wins} victoire${stats.wins>1?"s":""} · ${stats.losses} défaite${stats.losses>1?"s":""}`;
-  document.getElementById("duelDiff").innerHTML = Object.entries(DIFFS).map(([k,v])=>`<button class="${k===duelDiff?"active":""}" onclick="setDuelDiff('${k}')">${v.label}</button>`).join("");
-  document.getElementById("duelReward").textContent = `Victoire : +${d.gems} 💎 · première victoire contre chacun : +1 🎁`;
-  document.getElementById("oppGrid").innerHTML = CHARACTERS.filter(c=>c.id!=="all").map(c=>{
-    const b = stats.beaten[c.id] || {};
-    return `<button class="opp" style="--charColor:${c.color}" data-testid="opp-${c.id}" onclick="startDuel('${c.id}')">
-      <div class="opp-face" style="background-image:url('https://images.ygoprodeck.com/images/cards/${c.iconCardId}.jpg')"></div>
-      <div class="opp-name">${c.name}</div>
-      <div class="opp-stars">${Object.keys(DIFFS).map(k=> b[k] ? "<i>★</i>" : "★").join("")}</div></button>`;
-  }).join("");
+  document.getElementById("duelTabs").innerHTML = [["free","⚔️ Libre"],["story","🗺️ Histoire"],["cup","🏟️ Tournoi"]].map(([k,l])=>`<button class="${k===duelTab?"active":""}" data-testid="tab-${k}" onclick="setDuelTab('${k}')">${l}</button>`).join("");
+  document.getElementById("duelBody").innerHTML = duelTab === "story" ? storyHTML() : duelTab === "cup" ? cupHTML() : freeHTML();
 }
+function freeHTML(){
+  const d = DIFFS[duelDiff];
+  return `<div class="seg">${Object.entries(DIFFS).map(([k,v])=>`<button class="${k===duelDiff?"active":""}" onclick="setDuelDiff('${k}')">${v.label}</button>`).join("")}</div>
+    <div style="font-size:12px;color:#b8b3de;text-align:center;">Victoire : +${d.gems} 💎 · première victoire contre chacun : +1 🎁</div>
+    <div class="opp-grid">${CHARACTERS.filter(c=>c.id!=="all").map(c=>{
+      const b = stats.beaten[c.id] || {};
+      return `<button class="opp" style="--charColor:${c.color}" data-testid="opp-${c.id}" onclick="startDuel('${c.id}')"><div class="opp-face" style="${faceBg(c)}"></div>
+        <div class="opp-name">${c.name}</div><div class="opp-stars">${Object.keys(DIFFS).map(k=> b[k] ? "<i>★</i>" : "★").join("")}</div></button>`; }).join("")}</div>`;
+}
+const stageGems = i => 60 + i*10;
+function storyHTML(){
+  return STAGES.map((s,i)=>{
+    const c = charOf(s.ch), done = i < stats.story, cur = i === stats.story;
+    const head = i === 0 || STAGES[i-1].saga !== s.saga ? `<div class="saga">Chapitre ${s.saga+1} · ${SAGAS[s.saga].t}</div>` : "";
+    return head + `<button class="story-row ${cur?"cur":""} ${s.boss?"boss":""} ${!done&&!cur?"lockd":""}" style="--charColor:${c.color}" data-testid="stage-${i}" ${!done&&!cur?"disabled":""} onclick="startStage(${i})">
+      <div class="opp-face" style="${faceBg(c)}"></div><div class="st"><b>${s.boss?"👑 ":""}${c.name}</b>${done||cur ? `« ${s.line} »` : "Bats l'adversaire précédent"}<br>${done ? "✓ Battu" : `+${stageGems(i)} 💎${s.boss ? " · carte brillante à gagner" : ""}`}</div></button>`;
+  }).join("") + (stats.story >= STAGES.length ? `<div class="saga" style="text-align:center;">🏆 Histoire terminée, bravo !</div>` : "");
+}
+const CUP_KEY = "duelAlbum_cup_v1";
+function cupInfo(){ // samedi et dimanche partagent la même coupe
+  const d = new Date(), wd = d.getDay(), open = wd === 6 || wd === 0;
+  if(wd === 0) d.setDate(d.getDate()-1);
+  const key = d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+  let s = readJSON(CUP_KEY, null);
+  if(open && (!s || s.key !== key)){ s = { key, round:0, done:false, opps:shuffle(CHARACTERS.slice(1)).slice(0,3).map(c=>c.id) }; writeJSON(CUP_KEY, s); }
+  return { open, s, days:(6-wd+7)%7 };
+}
+function cupHTML(){
+  const { open, s, days } = cupInfo();
+  if(!open) return `<div class="panel-card" style="text-align:center;padding:22px 14px;"><div style="font-size:44px;">🏟️</div><div class="modal-title">Tournoi du week-end</div>
+    <div class="modal-sub">Il ouvre samedi (dans ${days} jour${days>1?"s":""}). Gagne 3 duels d'affilée pour remporter 500 💎, 3 🎁 et une carte brillante.</div></div>`;
+  return `<div class="panel-card" style="text-align:center;padding:18px 14px;"><div class="modal-title">Tournoi du week-end</div>
+    <div class="modal-sub">${s.done ? "Tu as déjà gagné cette coupe. Rendez-vous samedi prochain !" : "Gagne 3 duels d'affilée. Une défaite et tu repars du début."}</div>
+    <div class="cup-steps">${s.opps.map((id,i)=>`<div class="opp-face ${s.done||i<s.round?"ok":""}" style="${faceBg(charOf(id))};border-color:${charOf(id).color}"></div>`).join("")}</div>
+    <div class="modal-sub">500 💎 · 3 🎁 · 1 carte brillante</div>
+    ${s.done ? "" : `<button class="modal-btn" data-testid="cup-go" onclick="startCup()">Duel ${s.round+1} contre ${charOf(s.opps[s.round]).name}</button>`}</div>`;
+}
+function startStage(i){
+  if(i > stats.story) return;
+  const s = STAGES[i], last = i === STAGES.length-1 || STAGES[i+1].saga !== s.saga;
+  startDuel(s.ch, { type:"story", stage:i, q:Math.min(1, .4 + i*.034), lp:last ? 6000 : s.boss ? 5000 : LP_MAX, line:s.line });
+}
+function startCup(){ const { open, s } = cupInfo(); if(!open || s.done){ renderDuelMenu(); return; } startDuel(s.opps[s.round], { type:"cup", key:s.key, q:[.6,.75,.9][s.round], lp:LP_MAX }); }
 function showDuelRules(){
   openSheet(`<div class="modal-title">Règles du duel</div><ul class="rules">
     <li>Chacun a ${LP_MAX} LP. Le premier à 0, ou sans carte à piocher, perd.</li>
-    <li>1 invocation par tour. Niveau 5-6 : 1 sacrifice. Niveau 7 et plus : 2 sacrifices (tes monstres les plus faibles).</li>
+    <li>1 invocation par tour. Niveau 5-6 : 1 sacrifice. Niveau 7 et plus : 2 sacrifices (tes monstres les plus faibles). Dieux : 3.</li>
+    <li>« Poser » place un monstre face cachée en défense : l'adversaire ne sait pas ce que c'est.</li>
     <li>Chaque monstre en attaque peut attaquer une fois par tour, sauf au tout premier tour.</li>
-    <li>Un monstre en défense protège tes LP.</li>
-    <li>Les pièges posés se déclenchent tout seuls.</li>
-    <li>Les effets des cartes sont simplifiés : touche une carte pour lire le sien.</li>
+    <li>Le bouton Fusion apparaît quand tu possèdes un monstre Fusion et que ses matériels sont en main ou en jeu.</li>
+    <li>Les pièges posés se déclenchent tout seuls. Les effets sont simplifiés, sauf une trentaine de cartes cultes qui ont le leur.</li>
     </ul><button class="modal-btn" onclick="closeSheet()">Compris</button>`);
 }
 
-async function startDuel(chId){
+async function startDuel(chId, mode){
   if(duelStarting) return;
-  const ch = CHARACTERS.find(c=>c.id===chId), choice = document.getElementById("duelDeckSelect").value;
+  mode = mode || { type:"free", diff:duelDiff, q:DIFFS[duelDiff].q, lp:LP_MAX };
+  const ch = charOf(chId), choice = document.getElementById("duelDeckSelect").value;
   let mine;
-  if(choice === "auto") mine = makeDuelDeck(ownedCards(), "hard", 20, 3);
-  else { const d = loadDecks()[Number(choice)]; mine = d ? d.cards.map(cardByIdAny).filter(c=>c && cardKind(c)!=="other") : []; }
+  if(choice === "auto") mine = myAutoDeck(20);
+  else { const d = loadDecks()[Number(choice)]; mine = d ? d.cards.filter(id=>collection[id]).map(cardByIdAny).filter(c=>c && cardKind(c)!=="other" && !isFusion(c)) : []; }
   if(mine.length < 20 || mine.filter(c=>cardKind(c)==="monster" && tributesFor(c)===0).length < 5){
-    toast(choice === "auto" ? "Ouvre encore quelques boosters pour avoir un deck" : "Ce deck manque de monstres de niveau 4 ou moins"); return;
+    toast(choice === "auto" ? "Ouvre encore quelques boosters pour avoir un deck" : "Il faut 20 cartes jouables, dont 5 monstres de niveau 4 ou moins"); return;
   }
   duelStarting = true;
   try{
+    await addLegends();
     if(!characterPools[chId]){
       toast("Préparation du deck de " + ch.name + "…");
       const p = await loadCharacterPool(ch);
@@ -3254,21 +3572,30 @@ async function startDuel(chId){
     }
   } finally { duelStarting = false; }
   if(!document.getElementById("duelMenu").classList.contains("active")) return; // le joueur est parti entre-temps
-  // Deck adverse : ses cartes d'abord, complétées par le pool général
-  const own = characterPools[chId] || [], ids = new Set(own.map(c=>c.id));
-  let theirs = makeDuelDeck(own, duelDiff, 20, duelDiff==="hard" ? 3 : 2);
-  const lows = theirs.filter(c=>cardKind(c)==="monster" && tributesFor(c)===0).length;
-  if(theirs.length < 20 || lows < 8){
-    const rest = makeDuelDeck(allCards.filter(c=>!ids.has(c.id)), duelDiff, 20, 3);
-    const keep = shuffle(theirs).slice(0, 10);
-    theirs = keep.concat(rest.filter(c=>cardKind(c)==="monster" && tributesFor(c)===0).slice(0, 8), rest.filter(c=>cardKind(c)!=="monster")).slice(0,20);
-    theirs = theirs.concat(rest.slice(0, Math.max(0, 20-theirs.length)));
-  }
-  beginDuel(ch, mine, theirs, duelDiff);
+  beginDuel(ch, mine, opponentDeck(chId, mode.q), mode);
 }
-function newSide(deck){ return { lp:LP_MAX, deck:shuffle(deck), hand:[], field:[null,null,null], traps:[null,null,null], summons:1 }; }
-function beginDuel(ch, mine, theirs, diff){
-  const D = duel = { ch, diff, me:newSide(mine), op:newSide(theirs), turn:null, n:0, over:false, busy:true, pick:null, log:"" };
+/* Deck adverse : cartes emblématiques, puis les meilleures cartes de son niveau (son archétype est favorisé) */
+function opponentDeck(chId, q){
+  const own = new Set((characterPools[chId]||[]).map(c=>Number(c.id))), signIds = SIGNATURE[chId] || [];
+  const sign = (q < .6 ? signIds.slice(0,3) : signIds).map(cardByIdAny).filter(Boolean);
+  const pool = [...new Map(allCards.concat(characterPools[chId]||[]).map(c=>[Number(c.id),c])).values()].filter(c=>!isFusion(c) && !signIds.includes(Number(c.id)) && !EXODIA_PARTS.includes(Number(c.id)) && !GODS.has(Number(c.id)));
+  const kind = c => cardKind(c) !== "monster" ? cardKind(c) : tributesFor(c) ? "high" : "low";
+  const power = c => Math.max(num(c.atk), num(c.def)*.75) + (own.has(Number(c.id)) ? 300 : 0) + (CULT_SPELL[c.id] ? 1000*q : 0);
+  const deck = sign.slice();
+  const add = (k, total)=>{
+    const need = total - deck.filter(c=>kind(c)===k).length; if(need <= 0) return;
+    const l = shuffle(pool.filter(c=>kind(c)===k && !deck.includes(c))).sort((a,b)=>power(b)-power(a)), from = Math.floor(l.length*(1-q)*AI_SPREAD);
+    deck.push(...shuffle(l.slice(from, from + Math.max(need, Math.ceil(need*1.6)))).slice(0, need));
+  };
+  add("low", 10); add("high", 3); add("trap", 3); add("spell", 4); add("low", 10 + Math.max(0, 20-deck.length));
+  return deck.slice(0, 20);
+}
+const AI_SPREAD = .3;
+function newSide(deck, lp){ return { lp:lp||LP_MAX, max:lp||LP_MAX, deck:shuffle(deck), hand:[], field:Array(ZONES).fill(null), traps:Array(ZONES).fill(null), gy:[], extra:[], summons:1, fusions:1, bound:0, noDmg:false }; }
+function beginDuel(ch, mine, theirs, mode){
+  const D = duel = { ch, mode, me:newSide(mine), op:newSide(theirs, mode.lp), turn:null, n:0, over:false, busy:true, pick:null, sel:null, log:"", fx:[] };
+  D.me.extra = ownedCards().filter(isFusion);
+  D.op.extra = Object.keys(FUSIONS).map(Number).filter(id=>{ const d = theirs.map(c=>c.id); return FUSIONS[id].every(m=>{ const i = d.indexOf(m); if(i<0) return false; d.splice(i,1); return true; }); }).map(cardByIdAny).filter(Boolean);
   ["me","op"].forEach(s=>{ // main de départ : au moins un monstre jouable
     const S = D[s];
     const i = S.deck.findIndex(c=>cardKind(c)==="monster" && tributesFor(c)===0);
@@ -3276,40 +3603,99 @@ function beginDuel(ch, mine, theirs, diff){
     S.hand = S.deck.splice(0,5);
   });
   toastQueue.length = 0; document.getElementById("toast").classList.remove("show"); // rien ne doit cacher le terrain
+  document.getElementById("duelScreen").className = "screen t-" + CHAR_SERIES[ch.id];
+  document.querySelectorAll("#duelScreen .d-row, #barOp, #barMe").forEach(e=>e.innerHTML = "");
   goTo("duelScreen");
-  nextTurn(D, Math.random() < .5 ? "me" : "op");
+  (async()=>{
+    renderDuel(D);
+    if(mode.line){ say(D, ch.name + " : « " + mode.line + " »"); await pause(2000); if(!alive(D)) return; }
+    banner("DUEL !", "me"); await pause(900);
+    nextTurn(D, Math.random() < .5 ? "me" : "op");
+  })();
 }
 const other = s => s === "me" ? "op" : "me";
 const alive = D => duel === D && !D.over;
 const pause = ms => new Promise(r=>setTimeout(r, ms*duelSpeed));
 const say = (D, t) => { D.log = t; document.getElementById("duelLog").textContent = t; };
-const atkOf = u => Math.max(0, u.atk + u.tmp);
 const units = S => S.field.filter(Boolean);
-const weakest = S => units(S).sort((a,b)=>atkOf(a)-atkOf(b))[0];
+const is = (u, id) => !!u && Number(u.c.id) === id;
+const sideOf = u => duel.me.field.includes(u) ? "me" : "op";
+const dragons = S => units(S).filter(u=>!u.hidden && u.c.race==="Dragon").length + S.gy.filter(c=>c.race==="Dragon").length;
+function bonus(u){
+  const D = duel, s = sideOf(u), id = Number(u.c.id);
+  if(id === ID.SLIFER) return 1000*D[s].hand.length;
+  if(id === ID.DMG) return 300*D.me.gy.concat(D.op.gy).filter(c=>Number(c.id)===ID.DM).length;
+  if(id === ID.BUSTER) return 500*dragons(D[other(s)]);
+  if(id === ID.PALADIN) return 500*(dragons(D.me)+dragons(D.op));
+  return 0;
+}
+const atkOf = u => Math.max(0, u.atk + u.tmp + bonus(u));
+const defOf = u => Math.max(0, u.def + (is(u, ID.SLIFER) ? bonus(u) : 0));
+const byAtk = S => units(S).sort((a,b)=>atkOf(b)-atkOf(a));
+const freeZone = S => { for(const i of [2,1,3,0,4]) if(!S.field[i]) return i; return -1; }; // du centre vers les bords
+function banner(t, s){ const b = document.getElementById("duelBanner"); b.textContent = t; b.className = "d-banner " + s; void b.offsetWidth; b.classList.add("show"); }
+async function cutin(D, c){
+  const el = document.getElementById("duelCutin");
+  el.innerHTML = `<img src="${esc(c.image)}" alt=""><div>${esc(c.name)}</div>`; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+  await pause(1250); el.classList.remove("show");
+}
 
 function draw(D, s){
   const c = D[s].deck.shift();
   if(!c) return false;
   D[s].hand.push(c); return true;
 }
+/* Envoie un monstre au Cimetière de son propriétaire */
+function destroy(D, s, u){
+  const S = D[s], i = S.field.indexOf(u); if(i < 0) return false;
+  if(is(u, ID.STARDUST) && !u.saved && !u.hidden){ u.saved = true; return false; }
+  S.field[i] = null; D[u.from || s].gy.push(u.c); D.fx.push([s,i]);
+  if(is(u, ID.WKURIBOH)) S.noDmg = true;
+  return true;
+}
 async function nextTurn(D, s){
   if(!alive(D)) return;
-  D.n++; D.turn = s; D.busy = true; D.pick = null;
+  const prev = D.turn;
+  if(prev){ // fin de tour : rend les monstres empruntés, retire les bonus temporaires
+    D[prev].bound = Math.max(0, D[prev].bound-1);
+    units(D[prev]).filter(u=>u.from).forEach(u=>{
+      D[prev].field[D[prev].field.indexOf(u)] = null;
+      const O = D[u.from], z = freeZone(O); if(z >= 0) O.field[z] = u; else O.gy.push(u.c); u.from = null;
+    });
+  }
+  D.n++; D.turn = s; D.busy = true; D.pick = D.sel = null;
   const S = D[s];
-  S.summons = 1;
-  units(S).forEach(u=>{ u.acted = false; u.moved = false; });
+  S.summons = 1; S.fusions = 1; D.me.noDmg = D.op.noDmg = false;
+  units(S).forEach(u=>{ u.acted = 0; u.moved = false; });
   units(D.me).concat(units(D.op)).forEach(u=> u.tmp = 0);
   if(D.n > 1 && !draw(D, s)){ say(D, s==="me" ? "Tu n'as plus de cartes à piocher" : D.ch.name + " n'a plus de cartes"); renderDuel(D); await pause(900); return endDuel(D, s!=="me"); }
-  say(D, s==="me" ? (D.n===1 ? "Tu commences (pas d'attaque à ce tour)" : "À toi de jouer") : "Tour de " + D.ch.name);
-  renderDuel(D);
-  if(s === "me"){ D.busy = false; sfx("tap"); renderDuel(D); }
-  else { await pause(800); await aiTurn(D, "op"); }
+  say(D, s==="me" ? (D.n===1 ? "Tu commences (pas d'attaque à ce tour)" : S.bound ? "Les Épées te bloquent : pas d'attaque" : "Touche une carte pour la jouer") : "Tour de " + D.ch.name);
+  renderDuel(D); sfx("flip");
+  banner(s==="me" ? "À TOI !" : D.ch.name.toUpperCase(), s);
+  await pause(850); if(!alive(D) || await exodiaWin(D)) return;
+  if(s === "me"){ D.busy = false; renderDuel(D); }
+  else await aiTurn(D, "op");
+}
+async function exodiaWin(D){
+  for(const s of ["me","op"]) if(EXODIA_PARTS.every(id=>D[s].hand.some(c=>Number(c.id)===id))){
+    D.busy = true; say(D, "Les 5 morceaux d'Exodia sont réunis !"); sfx("secret");
+    await cutin(D, D[s].hand.find(c=>Number(c.id)===ID.EXODIA)); if(alive(D)) endDuel(D, s==="me"); return true;
+  }
+  return false;
 }
 function damage(D, s, n){
   if(n <= 0) return;
   D[s].lp = Math.max(0, D[s].lp - n);
-  sfx("hit"); buzz(40);
-  D.hit = s;
+  sfx("hit"); buzz(40); D.hit = s;
+  const el = document.createElement("div"); el.className = "dmg " + s; el.textContent = "−" + n;
+  document.getElementById("duelScreen").appendChild(el); setTimeout(()=>el.remove(), 1150);
+}
+/* Dégâts de combat : Kuriboh et Kuriboh Ailé peuvent les annuler */
+function battleDamage(D, s, n){
+  const S = D[s]; if(n <= 0 || S.noDmg) return "";
+  const k = S.hand.findIndex(c=>Number(c.id)===ID.KURIBOH);
+  if(k >= 0 && (n >= 1000 || n >= S.lp)){ S.gy.push(S.hand.splice(k,1)[0]); sfx("trap"); return " Kuriboh annule les dégâts !"; }
+  damage(D, s, n); return ` (−${n} LP)`;
 }
 function checkEnd(D){
   if(D.over) return true;
@@ -3317,294 +3703,415 @@ function checkEnd(D){
   if(D.op.lp <= 0){ endDuel(D, true); return true; }
   return false;
 }
+function tributesNow(D, s, c){
+  if(Number(c.id) === ID.CYDRA && !units(D[s]).length && units(D[other(s)]).length) return 0;
+  return tributesFor(c);
+}
 function canSummon(D, s, c){
-  const S = D[s], t = tributesFor(c);
+  const S = D[s], t = tributesNow(D, s, c);
   if(S.summons < 1) return "Tu as déjà invoqué ce tour";
   if(units(S).length < t) return `Il faut ${t} monstre${t>1?"s":""} à sacrifier`;
-  if(t === 0 && !S.field.includes(null)) return "Tes 3 zones sont occupées";
+  if(t === 0 && !S.field.includes(null)) return "Tes 5 zones sont occupées";
   return "";
 }
-function tributeList(S, n){ return units(S).sort((a,b)=>atkOf(a)-atkOf(b)).slice(0,n); }
+function tributeList(S, n){ return byAtk(S).reverse().slice(0,n); }
+function makeUnit(c, pos){ return { c, atk:num(c.atk), def:num(c.def), base:num(c.atk), tmp:0, pos:pos==="set"?"def":"atk", hidden:pos==="set", acted:0, moved:true }; }
 function summon(D, s, card, pos){
-  const S = D[s];
-  tributeList(S, tributesFor(card)).forEach(u=> S.field[S.field.indexOf(u)] = null);
-  S.hand.splice(S.hand.indexOf(card), 1);
-  S.summons--;
-  const z = S.field.indexOf(null);
-  S.field[z] = { c:card, atk:num(card.atk), def:num(card.def), base:num(card.atk), tmp:0, pos, acted:false, moved:true };
-  D.fresh = S.field[z];
+  const S = D[s], t = tributeList(S, tributesNow(D, s, card)), u = makeUnit(card, pos);
+  if(Number(card.id) === ID.RA){ u.atk = t.reduce((n,x)=>n+atkOf(x),0); u.def = t.reduce((n,x)=>n+defOf(x),0); u.base = u.atk; }
+  t.forEach(x=>{ S.field[S.field.indexOf(x)] = null; D[x.from||s].gy.push(x.c); });
+  S.hand.splice(S.hand.indexOf(card), 1); S.summons--;
+  S.field[freeZone(S)] = u; D.fresh = u;
   sfx("summon");
-  say(D, `${s==="me" ? "Tu invoques" : D.ch.name + " invoque"} ${card.name}`);
+  say(D, u.hidden ? (s==="me" ? `Tu poses ${card.name}` : D.ch.name + " pose un monstre face cachée") : `${s==="me" ? "Tu invoques" : D.ch.name + " invoque"} ${card.name}`);
+  return u;
 }
-/* Une carte Magie est-elle utile maintenant ? Renvoie "" ou la raison du refus */
+/* Effets d'arrivée des monstres cultes */
+async function arrive(D, s, u){
+  if(u.hidden){ renderDuel(D); return; }
+  const o = other(s), O = D[o], S = D[s], id = Number(u.c.id);
+  if(CULT[id] && tributesFor(u.c) || isFusion(u.c) || GODS.has(id)) { await cutin(D, u.c); if(!alive(D)) return; }
+  renderDuel(D);
+  const boom = (side, list)=> list.forEach(x=>destroy(D, side, x));
+  let t = "";
+  if(id === ID.OBELISK && units(O).length){ boom(o, units(O)); t = "Obelisk détruit tous les monstres adverses !"; }
+  else if(id === ID.DM && O.traps.some(Boolean)){ const z = O.traps.findIndex(Boolean); O.gy.push(O.traps[z]); O.traps[z] = null; t = "Le Magicien Sombre détruit un piège !"; }
+  else if(id === ID.RELINQ && units(O).some(x=>!GODS.has(Number(x.c.id)))){
+    const x = byAtk(O).find(x=>!GODS.has(Number(x.c.id))); u.atk = atkOf(x); u.def = defOf(x); u.base = u.atk;
+    O.field[O.field.indexOf(x)] = null; O.gy.push(x.c); t = u.c.name + " absorbe " + x.c.name + " !";
+  }
+  else if(id === ID.TIMEWIZ){ const win = Math.random() < .5; boom(win?o:s, units(win?O:S)); t = win ? "Pile ! Les monstres adverses sont détruits" : "Face… ses propres alliés sont détruits"; }
+  else if(id === ID.BLACKROSE){ boom(o, units(O)); boom(s, units(S).filter(x=>x!==u)); [S,O].forEach(X=>X.traps.forEach((c,i)=>{ if(c){ X.gy.push(c); X.traps[i] = null; } })); t = "Tempête de roses : le terrain est balayé !"; }
+  if(t){ await pause(450); if(!alive(D)) return; sfx("trap"); say(D, t); renderDuel(D); await pause(700); }
+}
+/* ----- Fusion ----- */
+function fusionOptions(D, s){
+  const S = D[s]; if(S.fusions < 1) return [];
+  return S.extra.map(f=>{
+    const mats = [], hand = S.hand.slice(), field = units(S).filter(u=>!u.from);
+    for(const id of FUSIONS[f.id]){
+      let i = hand.findIndex(c=>Number(c.id)===id);
+      if(i >= 0){ mats.push({ h:hand.splice(i,1)[0] }); continue; }
+      i = field.findIndex(u=>Number(u.c.id)===id);
+      if(i < 0) return null; mats.push({ u:field.splice(i,1)[0] });
+    }
+    return mats.some(m=>m.u) || S.field.includes(null) ? { f, mats } : null;
+  }).filter(Boolean).sort((a,b)=>num(b.f.atk)-num(a.f.atk));
+}
+async function doFusion(D, s, o){
+  const S = D[s]; S.fusions--;
+  o.mats.forEach(m=>{ if(m.h){ S.hand.splice(S.hand.indexOf(m.h),1); S.gy.push(m.h); } else { S.field[S.field.indexOf(m.u)] = null; S.gy.push(m.u.c); } });
+  S.extra.splice(S.extra.indexOf(o.f),1);
+  const u = makeUnit(o.f, "atk"); S.field[freeZone(S)] = u; D.fresh = u;
+  sfx("secret"); say(D, `Fusion ! ${s==="me" ? "Tu invoques" : D.ch.name + " invoque"} ${o.f.name}`);
+  await arrive(D, s, u);
+}
+function openFusion(){
+  const D = duel; if(!myTurn(D)) return;
+  const l = fusionOptions(D,"me"); if(!l.length) return;
+  D.sel = D.pick = null; renderDuel(D);
+  openSheet(`<div class="modal-title">Fusion</div>` + l.map((o,i)=>`<button class="modal-btn" id="fu${i}">${esc(o.f.name)} · ${num(o.f.atk)}</button><div class="modal-sub" style="margin:4px 0 8px;">${o.mats.map(m=>esc((m.h||m.u.c).name)).join(" + ")}</div>`).join("") + `<button class="modal-btn alt" onclick="closeSheet()">Annuler</button>`);
+  l.forEach((o,i)=> onSheet("fu"+i, async()=>{ if(!myTurn(D)) return; D.busy = true; await doFusion(D,"me",o); release(D); }));
+}
+async function release(D){ if(!alive(D) || checkEnd(D) || await exodiaWin(D)) return; D.busy = false; renderDuel(D); }
+
+/* ----- Magies et pièges ----- */
 function spellBlock(D, s, kind){
-  if(["equip","rush","field"].includes(kind) && !units(D[s]).length) return "Il te faut un monstre en jeu";
-  if(kind === "kill" && !units(D[other(s)]).length) return "Aucun monstre adverse à détruire";
+  const S = D[s], O = D[other(s)];
+  if(["equip","rush","field"].includes(kind) && !units(S).length) return "Il te faut un monstre en jeu";
+  if(["kill","raigeki","steal"].includes(kind) && !units(O).length) return "Aucun monstre adverse";
+  if(kind === "hole" && !units(O).concat(units(S)).length) return "Aucun monstre en jeu";
+  if(kind === "mst" && !O.traps.some(Boolean)) return "Aucun piège adverse posé";
+  if(["steal","reborn"].includes(kind) && !S.field.includes(null)) return "Tes 5 zones sont occupées";
+  if(kind === "reborn" && !bestDead(D)) return "Aucun monstre dans les Cimetières";
   return "";
 }
-function playSpell(D, s, card, unit){
-  const S = D[s], O = D[other(s)], e = duelEffect(card);
+const bestDead = D => D.me.gy.concat(D.op.gy).filter(c=>cardKind(c)==="monster" && !GODS.has(Number(c.id))).sort((a,b)=>num(b.atk)-num(a.atk))[0];
+async function playSpell(D, s, card, unit){
+  const S = D[s], o = other(s), O = D[o], e = duelEffect(card), k = e.kind;
   S.hand.splice(S.hand.indexOf(card), 1);
-  sfx("coin");
-  let extra = "";
-  if(e.kind === "draw"){ draw(D,s); draw(D,s); }
-  else if(e.kind === "burn") damage(D, other(s), 600);
-  else if(e.kind === "heal") S.lp += e.amount;
-  else if(e.kind === "equip") unit.atk += 700;
-  else if(e.kind === "rush") unit.tmp += 1000;
-  else if(e.kind === "field") units(S).forEach(u=>{ u.atk += 300; u.def += 300; });
-  else if(e.kind === "extra") S.summons++;
-  else if(e.kind === "kill"){ const w = weakest(O); O.field[O.field.indexOf(w)] = null; extra = " : " + w.c.name + " est détruit"; }
+  sfx("coin"); let extra = "", born = null;
+  if(k === "draw"){ draw(D,s); draw(D,s); }
+  else if(k === "burn") damage(D, o, 600);
+  else if(k === "heal") S.lp += e.amount;
+  else if(k === "equip") unit.atk += 700;
+  else if(k === "rush") unit.tmp += 1000;
+  else if(k === "field") units(S).forEach(u=>{ u.atk += 300; u.def += 300; });
+  else if(k === "extra") S.summons++;
+  else if(k === "poly"){ draw(D,s); S.fusions++; }
+  else if(k === "swords") O.bound = 2;
+  else if(k === "kill"){ const w = byAtk(O).pop(); extra = destroy(D,o,w) ? " : " + w.c.name + " est détruit" : " : " + w.c.name + " résiste"; }
+  else if(k === "raigeki") units(O).forEach(u=>destroy(D,o,u));
+  else if(k === "hole"){ units(O).forEach(u=>destroy(D,o,u)); units(S).forEach(u=>destroy(D,s,u)); }
+  else if(k === "mst"){ const z = O.traps.findIndex(Boolean); O.gy.push(O.traps[z]); O.traps[z] = null; }
+  else if(k === "steal"){ const w = byAtk(O)[0]; O.field[O.field.indexOf(w)] = null; w.from = o; w.pos = "atk"; w.hidden = false; w.acted = 0; w.moved = true; S.field[freeZone(S)] = w; D.fresh = w; extra = " : " + w.c.name + " change de camp"; }
+  else if(k === "reborn"){ const c = bestDead(D), g = S.gy.includes(c) ? S.gy : O.gy; g.splice(g.indexOf(c),1); born = makeUnit(c,"atk"); S.field[freeZone(S)] = born; D.fresh = born; extra = " : " + c.name + " revient"; }
+  S.gy.push(card);
   say(D, `${s==="me" ? "Tu actives" : D.ch.name + " active"} ${card.name}${extra}`);
+  if(born) await arrive(D, s, born); else renderDuel(D);
 }
 function setTrap(D, s, card){
-  const S = D[s], z = S.traps.indexOf(null);
-  if(z < 0) return false;
+  const S = D[s], z = [2,1,3,0,4].find(i=>!S.traps[i]);
+  if(z === undefined) return false;
   S.hand.splice(S.hand.indexOf(card), 1); S.traps[z] = card;
   say(D, s==="me" ? "Tu poses un piège" : D.ch.name + " pose une carte");
   return true;
 }
+const zoneEl = (s, u) => document.querySelector(`#mon${s==="me"?"Me":"Op"} .d-zone:nth-child(${duel[s].field.indexOf(u)+1}) .fc`);
+function lunge(s, u, t){
+  const el = zoneEl(s, u); if(!el || !el.animate) return;
+  const a = el.getBoundingClientRect(), tEl = t ? zoneEl(other(s), t) : document.getElementById(s==="me"?"barOp":"barMe"), b = tEl.getBoundingClientRect();
+  const dx = (b.left+b.width/2-a.left-a.width/2)*.85, dy = (b.top+b.height/2-a.top-a.height/2)*.85;
+  const box = [el.parentElement, el.closest(".d-row")]; box.forEach(x=> x.style.zIndex = 8);
+  el.animate([{ transform:"none" },{ transform:`translate(${-dx*.12}px,${-dy*.12}px) scale(1.12)`, offset:.35 },{ transform:`translate(${dx}px,${dy}px) scale(1.18)`, offset:.7 },{ transform:"none" }], { duration:Math.max(1,560*duelSpeed), easing:"ease-in" })
+    .onfinish = ()=> box.forEach(x=> x.style.zIndex = "");
+}
+const maxAttacks = u => is(u, ID.CYTWIN) ? 2 : 1;
 /* Attaque : u attaque la cible t (ou directement si t est vide) */
 async function attack(D, s, u, t){
   const S = D[s], o = other(s), O = D[o];
-  D.busy = true; D.pick = null; u.acted = true;
-  say(D, t ? `${u.c.name} attaque ${t.c.name}` : `${u.c.name} attaque directement !`);
-  renderDuel(D);
-  const el = document.querySelector(`#mon${s==="me"?"Me":"Op"} .d-zone:nth-child(${S.field.indexOf(u)+1})`);
-  if(el) el.classList.add("lunge-"+s);
-  await pause(480); if(!alive(D)) return;
-  // Piège du défenseur
-  const z = O.traps.findIndex(Boolean);
-  if(z >= 0){
-    const c = O.traps[z], e = duelEffect(c); O.traps[z] = null;
+  D.busy = true; D.pick = D.sel = null; u.acted++;
+  say(D, t ? `${u.c.name} attaque ${t.hidden ? "une carte face cachée" : t.c.name}` : `${u.c.name} attaque directement !`);
+  renderDuel(D); lunge(s, u, t);
+  await pause(560); if(!alive(D)) return;
+  // Piège du défenseur (bloqué par Jinzo et inutile contre les Dieux)
+  const z = O.traps.findIndex(Boolean), jinzo = units(D.me).concat(units(D.op)).some(x=>is(x,ID.JINZO) && !x.hidden);
+  if(z >= 0 && !jinzo && !GODS.has(Number(u.c.id))){
+    const c = O.traps[z], e = duelEffect(c); O.traps[z] = null; O.gy.push(c);
     let stop = true, txt = "attaque annulée";
-    if(e.kind === "destroy"){ S.field[S.field.indexOf(u)] = null; txt = u.c.name + " est détruit"; }
-    else if(e.kind === "negBurn") { damage(D, s, 500); txt = "attaque annulée, 500 points de dégâts"; }
+    sfx("trap"); await cutin(D, c); if(!alive(D)) return;
+    if(e.kind === "destroy") txt = u.c.name + (destroy(D,s,u) ? " est détruit" : " résiste");
+    else if(e.kind === "mirror"){ units(S).filter(x=>x.pos==="atk").forEach(x=>destroy(D,s,x)); txt = "les attaquants sont détruits"; }
+    else if(e.kind === "cylinder"){ const n = atkOf(u); damage(D, s, n); txt = `${n} points renvoyés`; }
+    else if(e.kind === "negBurn"){ damage(D, s, 500); txt = "attaque annulée, 500 points de dégâts"; }
     else if(e.kind === "negDraw") draw(D, o);
-    else { u.atk = Math.max(0, u.atk-800); stop = false; txt = u.c.name + " perd 800 ATK"; }
-    sfx("trap"); say(D, `Piège ! ${c.name} : ${txt}`); renderDuel(D);
-    await pause(1300); if(!alive(D) || checkEnd(D)) return;
+    else { u.atk -= 800; stop = false; txt = u.c.name + " perd 800 ATK"; }
+    say(D, `Piège ! ${c.name} : ${txt}`); renderDuel(D);
+    await pause(1000); if(!alive(D) || checkEnd(D)) return;
     if(stop) return;
   }
-  const kill = (X, x)=>{ const i = X.field.indexOf(x); if(i >= 0) X.field[i] = null; };
-  const a = atkOf(u);
-  if(!t) { damage(D, o, a); say(D, `${a} points de dégâts directs`); }
+  if(t && t.hidden){ t.hidden = false; D.fresh = t; renderDuel(D); sfx("flip"); await pause(500); if(!alive(D)) return; }
+  const a = atkOf(u), safeU = is(u,ID.ARMOR), safeT = is(t,ID.ARMOR);
+  const kill = (side, x)=> !is(x,ID.ARMOR) && destroy(D, side, x);
+  const afterKill = x => { // effets « quand il détruit un monstre au combat »
+    if(is(u,ID.REBD)) damage(D, o, 500); if(is(u,ID.WINGMAN)) damage(D, o, num(x.c.atk)); };
+  if(!t){ const r = battleDamage(D, o, a); say(D, r.includes("LP") ? `${a} points de dégâts directs` : "Aucun dégât." + r); }
   else if(t.pos === "atk"){
     const b = atkOf(t);
-    if(a > b){ kill(O,t); damage(D, o, a-b); say(D, `${t.c.name} est détruit (−${a-b} LP)`); }
-    else if(a < b){ kill(S,u); damage(D, s, b-a); say(D, `${u.c.name} est détruit (−${b-a} LP)`); }
-    else { kill(O,t); kill(S,u); sfx("hit"); say(D, "Égalité : les deux monstres sont détruits"); }
+    if(a > b){ const ok = kill(o,t), r = safeT ? "" : battleDamage(D, o, a-b); say(D, `${t.c.name} ${ok?"est détruit":"résiste"}${r}`); if(ok) afterKill(t); }
+    else if(a < b){ const ok = kill(s,u), r = safeU ? "" : battleDamage(D, s, b-a); say(D, `${u.c.name} ${ok?"est détruit":"résiste"}${r}`); }
+    else { kill(o,t); kill(s,u); sfx("hit"); say(D, "Égalité : choc des deux monstres"); }
   } else {
-    if(a > t.def){ kill(O,t); sfx("hit"); say(D, `${t.c.name} est détruit`); }
-    else if(a < t.def){ damage(D, s, t.def-a); say(D, `La défense tient (−${t.def-a} LP)`); }
+    const d = defOf(t), rda = is(u,ID.RDA);
+    if(a > d){
+      const ok = kill(o,t); sfx("hit"); let r = "";
+      if([ID.BEWD,ID.BEUD,ID.CYEND].includes(Number(u.c.id)) && !safeT) r = battleDamage(D, o, a-d);
+      say(D, `${t.c.name} ${ok?"est détruit":"résiste"}${r}`); if(ok) afterKill(t);
+    } else if(a < d) say(D, "La défense tient" + (safeU ? "" : battleDamage(D, s, d-a)));
     else say(D, "La défense tient");
+    if(rda){ units(O).filter(x=>x.pos==="def").forEach(x=>destroy(D,o,x)); say(D, "Les monstres en défense sont balayés !"); }
   }
   renderDuel(D);
-  await pause(750);
+  await pause(850);
   if(alive(D)) checkEnd(D);
 }
 
 /* Intelligence adverse (utilisable pour les deux camps, pratique pour les tests) */
 async function aiTurn(D, s){
   const S = D[s], O = D[other(s)];
-  const step = async ()=>{ renderDuel(D); await pause(850); return alive(D) && !checkEnd(D); };
+  const seen = t => t.hidden ? 1400 : t.pos==="atk" ? atkOf(t) : defOf(t); // une carte cachée reste inconnue
+  const step = async ()=>{ renderDuel(D); await pause(800); return alive(D) && !checkEnd(D); };
+  const topAtk = X => Math.max(0, ...units(X).filter(u=>u.pos==="atk").map(atkOf));
+  const worth = k => {
+    if(k === "raigeki") return units(O).length > 1 || topAtk(O) > topAtk(S);
+    if(k === "hole") return units(O).length > units(S).length && topAtk(O) > topAtk(S);
+    if(k === "steal") return D.n > 1; if(k === "reborn") return num(bestDead(D).atk) >= 1500;
+    if(k === "swords") return topAtk(O) > topAtk(S);
+    if(k === "extra") return S.hand.some(x=>cardKind(x)==="monster" && tributesFor(x)===0);
+    if(k === "rush") return D.n > 1; return true;
+  };
   const cast = async kinds => {
     for(const c of S.hand.slice()){
       if(cardKind(c) !== "spell" || !S.hand.includes(c)) continue;
       const k = duelEffect(c).kind;
-      if(!kinds.includes(k) || spellBlock(D, s, k)) continue;
-      if(k === "extra" && !S.hand.some(x=>cardKind(x)==="monster" && tributesFor(x)===0)) continue;
-      if(k === "rush" && D.n === 1) continue;
-      playSpell(D, s, c, units(S).sort((a,b)=>atkOf(b)-atkOf(a))[0]);
+      if(!kinds.includes(k) || spellBlock(D, s, k) || !worth(k)) continue;
+      await playSpell(D, s, c, byAtk(S)[0]);
       if(!await step()) return false;
     }
     return true;
   };
-  if(!await cast(["draw","burn","heal","kill","extra"])) return;
+  const fuse = async ()=>{ for(let o; (o = fusionOptions(D,s)[0]);){ await doFusion(D, s, o); if(!await step()) return false; } return true; };
+  if(!await cast(["draw","poly","burn","heal","mst","raigeki","hole","kill","extra","reborn","swords"])) return;
+  if(!await fuse()) return;
+  const eff = c => GODS.has(Number(c.id)) ? 4000 : Number(c.id)===ID.RELINQ && units(O).length ? topAtk(O)+100 : num(c.atk);
   while(S.summons > 0){
-    const opts = S.hand.filter(c=>cardKind(c)==="monster" && !canSummon(D, s, c)).filter(c=>{
-      const t = tributeList(S, tributesFor(c)); return t.every(u=>atkOf(u) < num(c.atk));
-    }).sort((a,b)=> Math.max(num(b.atk),num(b.def)) - Math.max(num(a.atk),num(a.def)));
+    const opts = S.hand.filter(c=>cardKind(c)==="monster" && !canSummon(D, s, c) && !EXODIA_PARTS.includes(Number(c.id))).filter(c=>
+      tributeList(S, tributesNow(D,s,c)).every(u=>atkOf(u) < eff(c))
+    ).sort((a,b)=> Math.max(eff(b),num(b.def)) - Math.max(eff(a),num(a.def)));
     if(!opts.length) break;
-    const c = opts[0], top = Math.max(0, ...units(O).filter(u=>u.pos==="atk").map(atkOf));
-    summon(D, s, c, num(c.atk) >= top || (num(c.atk) >= num(c.def) && num(c.atk) > 1500) ? "atk" : "def");
+    const c = opts[0], good = eff(c) >= topAtk(O) || (num(c.atk) >= num(c.def) && num(c.atk) > 1700);
+    const u = summon(D, s, c, good || GODS.has(Number(c.id)) ? "atk" : "set");
+    await arrive(D, s, u);
     if(!await step()) return;
   }
-  if(!await cast(["field","equip","rush"])) return;
+  if(!await fuse()) return;
+  if(!await cast(["steal","field","equip","rush"])) return;
   for(const c of S.hand.slice()) if(cardKind(c)==="trap" && setTrap(D, s, c)){ if(!await step()) return; }
-  // Positions : attaque si c'est rentable, défense si le monstre est dépassé
   units(S).forEach(u=>{
     if(u.moved) return;
-    const beat = !units(O).length || units(O).some(t=> atkOf(u) > (t.pos==="atk" ? atkOf(t) : t.def));
-    const want = beat ? "atk" : "def";
-    if(u.pos !== want){ u.pos = want; u.moved = true; }
+    const beat = !units(O).length || units(O).some(t=> atkOf(u) > seen(t));
+    const want = beat && atkOf(u) >= 800 ? "atk" : "def";
+    if(u.pos !== want){ u.pos = want; u.hidden = false; u.moved = true; }
   });
-  if(D.n > 1){
-    for(const u of units(S).sort((a,b)=>atkOf(b)-atkOf(a))){
-      if(!S.field.includes(u) || u.pos !== "atk" || u.acted) continue;
-      const targets = units(O);
-      let t = null;
-      if(targets.length){
-        t = targets.filter(x=> atkOf(u) > (x.pos==="atk" ? atkOf(x) : x.def)).sort((a,b)=>atkOf(b)-atkOf(a))[0];
-        if(!t) continue;
-      } else if(atkOf(u) === 0) continue;
+  if(D.n > 1 && !S.bound){
+    for(const u of byAtk(S)) while(S.field.includes(u) && u.pos === "atk" && u.acted < maxAttacks(u)){
+      const targets = units(O); let t = null;
+      if(targets.length){ t = targets.filter(x=> atkOf(u) > seen(x)).sort((a,b)=>(b.pos==="atk")-(a.pos==="atk") || seen(b)-seen(a))[0]; if(!t) break; }
+      else if(atkOf(u) === 0) break;
       await attack(D, s, u, t);
       if(!alive(D)) return;
     }
   }
-  await pause(350);
+  await pause(300);
   if(alive(D)) return nextTurn(D, other(s));
 }
 
 /* ----- Affichage du duel ----- */
-function miniCard(c, cls, stat, statCls, tag){
-  return `<button class="d-card ${frameClassFor(c)} ${cls}" aria-label="${esc(c.name)}">
-    ${tag ? `<span class="d-tag">${tag}</span>` : ""}
-    <div class="d-art" style="background-image:url('${esc(croppedImageUrl(c))}')"></div>
-    <div class="d-nm">${esc(c.name)}</div><div class="d-st ${statCls||""}">${stat}</div></button>`;
+const smallImg = c => String(c.image||"").replace("/cards/","/cards_small/");
+const cardInner = c => `<span class="nm">${esc(c.name)}</span><img src="${esc(smallImg(c))}" alt="" onerror="this.remove()">`;
+function setZone(z, sig, html, onclick){ // ne redessine que ce qui change (pas de clignotement)
+  if(z.dataset.sig !== sig){ z.dataset.sig = sig; z.innerHTML = html; }
+  const b = z.querySelector(".fc"); if(b) b.onclick = onclick; return b;
 }
+function zonesOf(id){ const r = document.getElementById(id); while(r.children.length < ZONES){ const z = document.createElement("div"); z.className = "d-zone"; r.appendChild(z); } return r.children; }
 function renderDuel(D){
   if(duel !== D) return;
   const mine = D.turn === "me" && !D.busy && !D.over;
+  document.getElementById("board").className = "board turn-" + (D.turn||"");
   ["op","me"].forEach(s=>{
     const S = D[s], cap = s==="me" ? "Me" : "Op", bar = document.getElementById("bar"+cap);
-    const face = s==="me" ? `<div class="d-face" style="background:rgba(0,0,0,.4)">🧑</div>`
-      : `<div class="d-face" style="border-color:${D.ch.color};background-color:${D.ch.color};background-image:url('https://images.ygoprodeck.com/images/cards/${D.ch.iconCardId}.jpg')"></div>`;
-    if(!bar.firstChild || bar.dataset.ch !== D.ch.id){ bar.dataset.ch = D.ch.id;
-      bar.innerHTML = `${face}<div class="d-who"><div class="d-line"><span>${s==="me"?"Toi":D.ch.name}</span><span class="lp"></span></div><div class="d-lpbar"><div class="d-lpfill"></div></div></div><div class="d-counts"></div>`; }
-    bar.querySelector(".lp").textContent = S.lp + " LP";
+    if(!bar.firstChild) bar.innerHTML = `<div class="d-face" style="${s==="op" ? `background-image:url('https://images.ygoprodeck.com/images/cards/${D.ch.iconCardId}.jpg')` : ""}">${s==="me"?"🧑":""}</div>
+      <div class="d-who"><div class="d-line"><span>${s==="me"?"Toi":D.ch.name}</span><span class="lp"></span></div><div class="d-lpbar"><div class="d-lpfill"></div></div></div>
+      <button class="d-pile gy" aria-label="Cimetière"><b></b></button><div class="d-pile deck" aria-label="Deck"><b></b></div>`;
+    bar.querySelector(".lp").textContent = S.lp;
     const fill = bar.querySelector(".d-lpfill");
-    fill.style.width = Math.min(100, 100*S.lp/LP_MAX) + "%"; fill.classList.toggle("low", S.lp <= LP_MAX/4);
-    bar.querySelector(".d-counts").innerHTML = s==="me" ? `🂠 ${S.deck.length}` : `✋ ${S.hand.length} · 🂠 ${S.deck.length}`;
+    fill.style.width = Math.min(100, 100*S.lp/S.max) + "%"; fill.classList.toggle("low", S.lp <= S.max/4);
+    bar.querySelector(".deck b").textContent = S.deck.length;
+    const gy = bar.querySelector(".gy"), top = S.gy[S.gy.length-1];
+    gy.querySelector("b").textContent = "🪦" + S.gy.length; gy.style.backgroundImage = top ? `url("${smallImg(top)}")` : ""; gy.onclick = ()=> showGrave(D, s);
     if(D.hit === s){ bar.classList.remove("lp-hit"); void bar.offsetWidth; bar.classList.add("lp-hit"); }
-    const row = document.getElementById("mon"+cap); row.innerHTML = "";
-    S.field.forEach((u,i)=>{
-      const z = document.createElement("div"); z.className = "d-zone";
-      if(u){
-        let cls = u.pos;
-        if(D.pick){
-          if(D.pick.unit === u) cls += " src";
-          else if(D.pick.type === "attack" ? s === "op" : s === "me") cls += " target";
-        } else if(mine && s==="me" && canAttack(D,u)) cls += " can";
-        const v = u.pos==="atk" ? atkOf(u) : u.def;
-        z.innerHTML = miniCard(u.c, cls, (u.pos==="atk"?"ATK ":"DEF ")+v, u.pos==="atk" ? (v>u.base?"up":v<u.base?"down":"") : "", u.pos==="def"?"🛡️":"");
-        if(D.fresh === u) z.firstElementChild.classList.add("summon-in");
-        z.firstElementChild.onclick = ()=> tapUnit(D, s, u);
-      }
-      row.appendChild(z);
+    [...zonesOf("mon"+cap)].forEach((z,i)=>{
+      const u = S.field[i];
+      if(!u){ setZone(z, "", ""); return; }
+      const secret = u.hidden, a = atkOf(u), d = defOf(u), cls = a>u.base ? "up" : a<u.base ? "down" : "";
+      const stat = secret && s==="op" ? "" : u.pos==="atk" ? `<b class="${cls}">${a}</b>/${d}` : `${a}/<b>${d}</b>`;
+      const b = setZone(z, [u.c.id,u.pos,secret,stat].join("|"), `<button class="fc" aria-label="${secret && s==="op" ? "Monstre face cachée" : esc(u.c.name)}">${secret ? "" : cardInner(u.c)}</button><div class="d-stat">${stat}</div>`, ()=> tapUnit(D, s, u));
+      let c = "fc " + (u.pos==="def" ? "def " : "") + (secret ? "back " : "");
+      if(D.pick){ if(D.pick.unit === u) c += "src"; else if(D.pick.type === "attack" ? s === "op" : s === "me") c += "target"; }
+      else if(D.sel && D.sel.u === u) c += "src";
+      else if(mine && s==="me" && canAttack(D,u)) c += "can";
+      if(D.fresh === u) c += " summon-in";
+      b.className = c;
     });
-    const tr = document.getElementById("trap"+cap); tr.innerHTML = "";
-    S.traps.forEach(c=>{
-      const z = document.createElement("div"); z.className = "d-zone";
-      if(c){
-        const b = document.createElement("button"); b.className = "d-trap"; b.textContent = s==="me" ? "Piège posé" : "?";
-        b.setAttribute("aria-label", s==="me" ? c.name : "Carte posée");
-        if(s==="me") b.onclick = ()=> cardSheet(c, "Posé : se déclenchera tout seul.", "");
-        z.appendChild(b);
-      }
-      tr.appendChild(z);
-    });
+    [...zonesOf("trap"+cap)].forEach((z,i)=>{ const c = S.traps[i];
+      setZone(z, c ? "t"+c.id : "", c ? `<button class="fc back" aria-label="${s==="me" ? esc(c.name) : "Carte posée"}"></button>` : "", ()=>{ if(s==="me") cardSheet(c, "Posé : il se déclenchera tout seul.", ""); }); });
   });
+  D.fx.splice(0).forEach(([s,i])=>{ const z = zonesOf(s==="me"?"monMe":"monOp")[i], b = document.createElement("div"); b.className = "boom"; z.appendChild(b); setTimeout(()=>b.remove(), 500); });
   D.hit = null; D.fresh = null;
-  const hand = document.getElementById("duelHand"), sc = hand.scrollLeft; hand.innerHTML = "";
-  D.me.hand.forEach(c=>{
-    const k = cardKind(c), no = k==="monster" ? canSummon(D,"me",c) : k==="spell" ? spellBlock(D,"me",duelEffect(c).kind) : !D.me.traps.includes(null);
-    hand.insertAdjacentHTML("beforeend", miniCard(c, mine && !no ? "" : "no", k==="monster" ? num(c.atk)+"/"+num(c.def) : k==="spell" ? "Magie" : "Piège", "", k==="monster" ? "★"+(num(c.level)||"–") : ""));
-    hand.lastElementChild.onclick = ()=> tapHand(D, c);
-  });
-  hand.scrollLeft = sc;
+  // Main adverse, face cachée
+  const oh = document.getElementById("opHand"), W = oh.clientWidth || 380, n = D.op.hand.length, st = Math.min(50, (W-60)/Math.max(1,n-1));
+  while(oh.children.length > n) oh.lastChild.remove(); while(oh.children.length < n) oh.appendChild(document.createElement("i"));
+  [...oh.children].forEach((e,i)=>{ const k = i-(n-1)/2; e.style.left = (W/2-23+k*st)+"px"; e.style.transform = `rotate(${180-k*4}deg)`; });
+  renderHand(D, mine); renderActs(D, mine);
   const btn = document.getElementById("duelEndBtn");
-  btn.disabled = !mine;
-  btn.textContent = D.pick ? "Annuler" : mine ? "Fin du tour" : "Tour adverse…";
+  btn.disabled = !mine; btn.textContent = D.pick ? "Annuler" : mine ? "Fin du tour" : D.turn === "op" ? "Tour adverse…" : "…";
+  document.getElementById("fusionBtn").classList.toggle("hidden-el", !mine || !!D.pick || !fusionOptions(D,"me").length);
 }
-const canAttack = (D,u)=> D.n > 1 && u.pos === "atk" && !u.acted;
+function handBlock(D, c){ const k = cardKind(c); return k==="monster" ? canSummon(D,"me",c) : k==="spell" ? spellBlock(D,"me",duelEffect(c).kind) : D.me.traps.includes(null) ? "" : "Tes 5 zones Piège sont occupées"; }
+function renderHand(D, mine){
+  const el = document.getElementById("duelHand"), n = D.me.hand.length, W = el.clientWidth || 380, st = Math.min(66, (W-82)/Math.max(1,n-1));
+  const sig = D.me.hand.map(c=>c.id).join();
+  if(el.dataset.sig !== sig){ el.dataset.sig = sig; el.innerHTML = D.me.hand.map(c=>`<button class="hc" aria-label="${esc(c.name)}">${cardInner(c)}</button>`).join(""); }
+  [...el.children].forEach((b,i)=>{
+    const c = D.me.hand[i], k = i-(n-1)/2;
+    b.style.left = (W/2-35+k*st)+"px"; b.style.zIndex = i+1; b.style.transform = `rotate(${k*Math.min(4,16/n)}deg)`;
+    b.className = "hc " + (D.sel && D.sel.i === i ? "sel" : !mine ? "" : handBlock(D,c) ? "no" : "ok");
+    b.onclick = ()=> tapHand(D, c, i);
+  });
+}
+/* Boutons d'action au-dessus de la main */
+function renderActs(D, mine){
+  const el = document.getElementById("duelActs"), S = D.sel;
+  if(!S || D.pick || !mine){ el.classList.remove("show"); return; }
+  const acts = []; let info;
+  if(S.u){
+    const u = S.u, why = canAttack(D,u) ? "" : D.n===1 ? "Pas d'attaque au premier tour" : D.me.bound ? "Bloqué par les Épées" : u.pos==="def" ? "" : "A déjà attaqué";
+    info = `<b>${esc(u.c.name)}</b><br>ATK ${atkOf(u)} · DEF ${defOf(u)}${why ? "<br>"+why : ""}`;
+    if(canAttack(D,u)) acts.push(["⚔️","Attaquer","red",()=>{ if(!units(D.op).length) return playerAttack(D,u,null); D.sel = null; D.pick = { type:"attack", unit:u }; say(D,"Choisis la cible"); renderDuel(D); }]);
+    if(!u.moved && !u.acted) acts.push([u.pos==="atk"?"🛡️":"🗡️", u.pos==="atk"?"Défense":"Attaque","",()=>{ u.pos = u.pos==="atk"?"def":"atk"; u.hidden = false; u.moved = true; D.sel = null; sfx("flip"); renderDuel(D); }]);
+    acts.push(["🔍","Détails","gold",()=>cardSheet(u.c,"","")]);
+  } else {
+    const c = S.c, k = cardKind(c), no = handBlock(D,c), e = duelEffect(c), t = k==="monster" && !no ? tributeList(D.me, tributesNow(D,"me",c)) : [];
+    info = `<b>${esc(c.name)}</b><br>${k==="monster" ? `★${num(c.level)||"–"} · ATK ${num(c.atk)} · DEF ${num(c.def)}${e.txt ? "<br>"+esc(e.txt) : ""}` : esc(e.txt)}${no ? `<br><b style="font-size:12px;color:#ffb0a8;">${no}</b>` : t.length ? `<br>Sacrifie : ${t.map(u=>esc(u.c.name)).join(", ")}` : ""}`;
+    if(!no && k==="monster"){
+      const go = pos => async()=>{ D.sel = null; D.busy = true; const u = summon(D,"me",c,pos); await arrive(D,"me",u); release(D); };
+      acts.push(["🏆","Invoquer","",go("atk")],["🎴","Poser","",go("set")]);
+    } else if(!no && k==="spell") acts.push(["✨","Activer","",async()=>{
+      D.sel = null; const us = units(D.me);
+      if((e.kind==="equip"||e.kind==="rush") && us.length > 1){ D.pick = { type:"boost", card:c }; say(D,"Choisis le monstre à renforcer"); renderDuel(D); return; }
+      D.busy = true; await playSpell(D,"me",c,us[0]); release(D); }]);
+    else if(!no) acts.push(["🎴","Poser","",()=>{ D.sel = null; setTrap(D,"me",c); sfx("flip"); renderDuel(D); }]);
+    acts.push(["🔍","Détails","gold",()=>cardSheet(c,"","")]);
+  }
+  el.innerHTML = `<p>${info}</p><div class="act-row">${acts.map(a=>`<button class="act ${a[2]}"><span>${a[0]}</span>${a[1]}</button>`).join("")}</div>`;
+  el.querySelectorAll(".act").forEach((b,i)=> b.onclick = ()=>{ if(myTurn(D)) acts[i][3](); });
+  el.classList.add("show");
+}
+function showGrave(D, s){
+  const g = D[s].gy.slice().reverse();
+  openSheet(`<div class="modal-title">${s==="me"?"Ton Cimetière":"Cimetière de "+D.ch.name}</div>` + (g.length ? `<div class="db-col-grid" style="margin-bottom:8px;">${g.map(c=>`<img src="${esc(smallImg(c))}" alt="${esc(c.name)}" style="width:100%;border-radius:4px;">`).join("")}</div>` : `<div class="modal-sub">Vide pour l'instant</div>`) + `<button class="modal-btn alt" onclick="closeSheet()">Fermer</button>`);
+}
+const canAttack = (D,u)=> D.n > 1 && !D[sideOf(u)].bound && u.pos === "atk" && u.acted < maxAttacks(u);
 function duelEndButton(){
   const D = duel; if(!D || D.busy || D.over || D.turn !== "me") return;
   if(D.pick){ D.pick = null; say(D, "À toi de jouer"); renderDuel(D); return; }
   D.busy = true; nextTurn(D, "op");
 }
 function cardSheet(c, note, buttons){
-  const k = cardKind(c);
+  const k = cardKind(c), e = duelEffect(c);
   openSheet(`<div class="sheet-card">${renderFrenchCard(c)}</div>
-    <div class="sheet-eff"><b>${esc(c.name)}</b><br>${k==="monster" ? `Niveau ${num(c.level)||"–"} · ATK ${num(c.atk)} · DEF ${num(c.def)}` : duelEffect(c).txt}</div>
+    <div class="sheet-eff"><b>${esc(c.name)}</b><br>${k==="monster" ? `Niveau ${num(c.level)||"–"} · ATK ${num(c.atk)} · DEF ${num(c.def)}${e.txt?"<br>"+esc(e.txt):""}` : esc(e.txt)}</div>
     ${note ? `<div class="modal-sub" style="margin-bottom:4px;">${esc(note)}</div>` : ""}${buttons}
     <button class="modal-btn alt" onclick="closeSheet()">Fermer</button>`);
 }
 function onSheet(id, fn){ const b = document.getElementById(id); if(b) b.onclick = ()=>{ closeSheet(); fn(); }; }
 const myTurn = D => alive(D) && !D.busy && D.turn === "me";
-function tapHand(D, c){
-  if(D.pick){ D.pick = null; renderDuel(D); }
-  const k = cardKind(c);
+function tapHand(D, c, i){
   if(!myTurn(D)) return cardSheet(c, "Attends ton tour pour la jouer.", "");
-  if(k === "monster"){
-    const no = canSummon(D,"me",c), t = tributeList(D.me, tributesFor(c));
-    cardSheet(c, no || (t.length ? "Sacrifie : " + t.map(u=>u.c.name).join(", ") : ""), no ? "" :
-      `<button class="modal-btn" id="shA">Invoquer en attaque</button><button class="modal-btn alt" id="shD">Invoquer en défense</button>`);
-    const go = pos => { if(!myTurn(D) || canSummon(D,"me",c)) return; summon(D,"me",c,pos); renderDuel(D); };
-    onSheet("shA", ()=>go("atk")); onSheet("shD", ()=>go("def"));
-  } else if(k === "spell"){
-    const e = duelEffect(c), no = spellBlock(D,"me",e.kind);
-    cardSheet(c, no, no ? "" : `<button class="modal-btn" id="shA">Activer</button>`);
-    onSheet("shA", ()=>{
-      if(!myTurn(D)) return;
-      const us = units(D.me);
-      if((e.kind === "equip" || e.kind === "rush") && us.length > 1){ D.pick = { type:"boost", card:c }; say(D, "Choisis le monstre à renforcer"); renderDuel(D); return; }
-      playSpell(D,"me",c,us[0]); renderDuel(D); checkEnd(D);
-    });
-  } else {
-    const full = !D.me.traps.includes(null);
-    cardSheet(c, full ? "Tes 3 zones Piège sont occupées" : "", full ? "" : `<button class="modal-btn" id="shA">Poser le piège</button>`);
-    onSheet("shA", ()=>{ if(myTurn(D) && setTrap(D,"me",c)){ sfx("flip"); renderDuel(D); } });
-  }
+  D.pick = null; D.sel = D.sel && D.sel.i === i ? null : { c, i };
+  sfx("tap"); renderDuel(D);
 }
 async function playerAttack(D, u, t){
   if(!myTurn(D) || !canAttack(D,u)) return;
-  await attack(D, "me", u, t);
-  if(alive(D)){ D.busy = false; renderDuel(D); }
+  await attack(D, "me", u, t); release(D);
 }
 function tapUnit(D, s, u){
   if(D.pick && myTurn(D)){
     const p = D.pick;
     if(p.type === "attack" && s === "op") return playerAttack(D, p.unit, u);
-    if(p.type === "boost" && s === "me"){ D.pick = null; playSpell(D,"me",p.card,u); renderDuel(D); return; }
+    if(p.type === "boost" && s === "me"){ D.pick = null; D.busy = true; playSpell(D,"me",p.card,u).then(()=>release(D)); return; }
     D.pick = null; say(D, "À toi de jouer"); renderDuel(D); return;
   }
-  const info = `En jeu : ATK ${atkOf(u)} · DEF ${u.def}`;
-  if(s === "op" || !myTurn(D)) return cardSheet(u.c, info, "");
-  const why = canAttack(D,u) ? "" : D.n === 1 ? " · pas d'attaque au premier tour" : u.acted ? " · a déjà attaqué" : "";
-  cardSheet(u.c, info + why,
-    (canAttack(D,u) ? `<button class="modal-btn" id="shA">Attaquer</button>` : "") +
-    (!u.moved && !u.acted ? `<button class="modal-btn alt" id="shP">Passer en ${u.pos==="atk"?"défense":"attaque"}</button>` : ""));
-  onSheet("shA", ()=>{
-    if(!myTurn(D)) return;
-    if(!units(D.op).length) return playerAttack(D, u, null);
-    D.pick = { type:"attack", unit:u }; say(D, "Choisis la cible"); renderDuel(D);
-  });
-  onSheet("shP", ()=>{ if(!myTurn(D)) return; u.pos = u.pos==="atk" ? "def" : "atk"; u.moved = true; sfx("flip"); renderDuel(D); });
+  if(s === "op" || !myTurn(D)){
+    if(s === "op" && u.hidden){ say(D, "Carte face cachée : attaque pour la révéler"); return; }
+    return cardSheet(u.c, `En jeu : ATK ${atkOf(u)} · DEF ${defOf(u)}`, "");
+  }
+  D.sel = D.sel && D.sel.u === u ? null : { u }; sfx("tap"); renderDuel(D);
 }
 function quitDuel(){
   const D = duel; if(!D || D.over) return;
   if(!confirm("Abandonner ? Le duel comptera comme une défaite.")) return;
   if(D.over) return;
-  D.over = true; stats.losses++; saveStats();
+  D.over = true; stats.losses++; saveStats(); if(D.mode.type === "cup") cupResult(D, false);
   openDuelMenu();
+}
+function cupResult(D, win){ // renvoie true si la coupe est gagnée
+  const s = readJSON(CUP_KEY, null); if(!s || s.key !== D.mode.key || s.done) return false;
+  s.round = win ? s.round+1 : 0; s.done = s.round >= 3; writeJSON(CUP_KEY, s);
+  if(s.done){ stats.cups++; saveStats(); } return s.done;
 }
 function endDuel(D, win){
   if(D.over) return;
-  D.over = true; renderDuel(D);
-  const d = DIFFS[D.diff], b = stats.beaten[D.ch.id] || {}, first = win && !Object.keys(b).length;
-  const gems = win ? d.gems : 10, xp = win ? d.xp : 15;
-  if(win){ stats.wins++; if(D.diff==="hard") stats.hardWins++; b[D.diff] = 1; stats.beaten[D.ch.id] = b; } else stats.losses++;
+  D.over = true; D.sel = D.pick = null; renderDuel(D);
+  const m = D.mode, b = stats.beaten[D.ch.id] || {};
+  let gems = win ? 40 : 10, xp = win ? 50 : 15, packs = 0, prize = null, sub = win ? `${D.ch.name} est battu` : `${D.ch.name} l'emporte cette fois`;
+  if(win){
+    if(m.type === "free"){ const d = DIFFS[m.diff]; gems = d.gems; xp = d.xp; sub += " en " + d.label; if(!Object.keys(DIFFS).some(k=>b[k])) packs = 1; b[m.diff] = 1; if(m.diff==="hard") stats.hardWins++; }
+    else if(m.type === "story"){
+      b.story = 1;
+      if(m.stage === stats.story){ gems = stageGems(m.stage); xp = 70; stats.story++; if(STAGES[m.stage].boss){ prize = cardByIdAny(PRIZE[D.ch.id]); if(!prize) gems += 300; } }
+      else gems = 20;
+    }
+    stats.beaten[D.ch.id] = b; stats.wins++;
+  } else stats.losses++;
+  if(m.type === "cup"){
+    const champ = cupResult(D, win); const r = cupInfo().s;
+    if(champ){ gems = 500; packs = 3; prize = pickRandom(allCards.filter(c=>RARITY_WEIGHT[rarityForCard(c)] >= 2)); sub = "Tu remportes le tournoi !"; }
+    else sub += win && r ? ` · duel ${r.round} sur 3 gagné` : win ? "" : " · le tournoi repart du début";
+  }
   saveStats(); addGems(gems); addXP(xp);
-  if(first){ stepState.freePacks = (stepState.freePacks||0)+1; saveSteps(); renderSteps(); }
+  if(packs){ stepState.freePacks = (stepState.freePacks||0)+packs; saveSteps(); renderSteps(); }
+  if(prize && !grantCard(prize, true)){ addGems(300); gems += 300; prize = null; }
   trackQuestEvent("duel", 1); if(win) trackQuestEvent("duelwin", 1); trackQuestEvent("level", player.level);
   sfx(win ? "win" : "lose"); buzz(win ? [40,60,120] : 200);
+  const again = m.type === "free" ? "Rejouer" : m.type === "story" ? (win ? (m.stage+1 < STAGES.length ? "Adversaire suivant" : "") : "Réessayer") : "";
   openSheet(`<div style="font-size:46px;">${win?"🏆":"💥"}</div><div class="modal-title">${win?"Victoire !":"Défaite"}</div>
-    <div class="modal-sub">${win ? `${D.ch.name} est battu en ${d.label}` : `${D.ch.name} l'emporte cette fois`}</div>
-    <div class="rewards-line"><span>+<b>${gems}</b> 💎</span><span>+<b>${xp}</b> XP</span>${first?"<span>+<b>1</b> 🎁</span>":""}</div>
-    <button class="modal-btn" style="margin-top:16px;" id="shR">Rejouer</button><button class="modal-btn alt" id="shM">Retour aux adversaires</button>`, true);
-  onSheet("shR", ()=>{ openDuelMenu(); startDuel(D.ch.id); });
-  onSheet("shM", openDuelMenu);
+    <div class="modal-sub">${sub}</div>
+    ${prize ? `<div class="sheet-card holo-fx" style="border-radius:12px;">${renderFrenchCard(prize)}</div><div class="modal-sub">✨ Carte brillante gagnée : ${esc(prize.name)}</div>` : ""}
+    <div class="rewards-line"><span>+<b>${gems}</b> 💎</span><span>+<b>${xp}</b> XP</span>${packs?`<span>+<b>${packs}</b> 🎁</span>`:""}</div>
+    ${again ? `<button class="modal-btn" style="margin-top:16px;" id="shR">${again}</button>` : ""}<button class="modal-btn alt" id="shM">Retour</button>`, true);
+  onSheet("shR", ()=>{ openDuelMenu(); m.type === "story" ? startStage(m.stage + (win?1:0)) : startDuel(D.ch.id, m); });
+  onSheet("shM", ()=>openDuelMenu());
 }
 
 /* ===== Init ===== */
