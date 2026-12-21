@@ -1,4 +1,4 @@
-const CACHE_NAME = "yugioh-fr-v20";
+const CACHE_NAME = "yugioh-fr-v21";
 const FILES = ["./game.html", "./manifest.json", "./cards_fr.json", "./IMG_0502.jpeg", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
@@ -20,7 +20,7 @@ self.addEventListener("fetch", event => {
   if(req.method !== "GET") return;
   if(url.pathname.endsWith("/game.html") || url.pathname.endsWith("/")){
     event.respondWith(
-      fetch(req).then(res => {
+      fetch(req.url, { cache:"no-store" }).then(res => {
         const clone = res.clone();
         caches.open(CACHE_NAME).then(c => c.put(req, clone));
         return res;

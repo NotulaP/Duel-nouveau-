@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Duel Album">
-<meta name="theme-color" content="#0a0e27">
+<meta name="theme-color" content="#070b18">
 <meta name="description" content="Ouvre des boosters Yu-Gi-Oh! en français, collectionne toutes les cartes des personnages Duel Monsters, GX et 5D's.">
 <meta name="format-detection" content="telephone=no">
 <title>Duel Album — Yu-Gi-Oh! FR</title>
@@ -901,7 +901,7 @@ button:focus-visible, select:focus-visible, input:focus-visible{ outline:2px sol
 .story-row.boss{ border-width:2.5px; }
 .saga{ font:800 13px Georgia,serif; color:var(--gold-2); letter-spacing:1px; margin:6px 2px -4px; }
 .cup-steps{ display:flex; justify-content:center; gap:10px; margin:12px 0; }
-.cup-steps .opp-face{ position:relative; } .cup-steps .ok::after{ content:"✓"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; border-radius:50%; background:rgba(20,120,60,.75); font-weight:900; color:#fff; }
+.cup-steps .opp-face{ position:relative; } .cup-steps .ok::after{ border-radius:5px !important; font-size:34px; content:"✓"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; border-radius:50%; background:rgba(20,120,60,.75); font-weight:900; color:#fff; }
 .holo-fx{ position:relative; }
 .holo-fx::after{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:3; mix-blend-mode:color-dodge; opacity:.62;
   background:repeating-linear-gradient(115deg,rgba(255,60,120,.55) 0 8%,rgba(255,210,70,.55) 14%,rgba(80,255,150,.5) 22%,rgba(70,180,255,.55) 30%,rgba(190,90,255,.55) 38%,rgba(255,60,120,.55) 46%); background-size:240% 240%; background-position:var(--hx,30%) var(--hy,30%); }
@@ -917,6 +917,138 @@ button:focus-visible, select:focus-visible, input:focus-visible{ outline:2px sol
 .rules li{ margin-bottom:6px; }
 .modal-box{ max-height:88vh; overflow-y:auto; }
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation-duration:.01s !important; animation-iteration-count:1 !important; } }
+
+/* =====================================================================
+   V4 — MENUS : pierre, or et bleu, comme le terrain
+   ===================================================================== */
+:root{ --night:#070b18; --stone:#23283a; --stone2:#171b2a; --gold-d:#8a6420; --blue:#3f8fe0; --line:rgba(240,193,75,.38); --nav-h:62px; }
+html,body{ background-color:var(--night); }
+body{ background:radial-gradient(ellipse at 50% 0%, #1d2a4d 0%, #0d1428 45%, var(--night) 100%) var(--night); }
+body.has-nav .screen.active{ height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(--nav-h)); }
+@supports (height:100dvh){ body.has-nav .screen.active{ height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(--nav-h)); } }
+.ic{ width:1.15em; height:1.15em; display:inline-block; vertical-align:-.2em; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; flex-shrink:0; }
+.ic-gem{ color:#1b5fae; fill:#7fd3ff; stroke-width:1.3; } .ic-pack{ color:#fff3c9; fill:#7a4fd0; stroke-width:1.5; } .ic-star,.ic-crown{ color:#8a6420; fill:#f0c14b; stroke-width:1.2; }
+.ic-heart{ color:#7c1224; fill:#f0506a; } .ic-flame{ color:#7a2a08; fill:#ff9b3d; } .ic-spark{ color:#b08cff; fill:#efe3ff; stroke-width:1; }
+/* Barre du bas */
+#mainNav{ position:fixed; left:0; right:0; bottom:0; z-index:45; display:none; height:calc(var(--nav-h) + env(safe-area-inset-bottom)); padding:0 6px env(safe-area-inset-bottom); justify-content:center;
+  background:linear-gradient(180deg,#262c40,#121625); border-top:2px solid var(--gold-d); box-shadow:0 -1px 0 var(--gold-2) inset, 0 -8px 24px rgba(0,0,0,.5); }
+body.has-nav #mainNav{ display:flex; }
+#mainNav button{ position:relative; flex:1; max-width:92px; border:none; background:none; color:#9aa6c8; font:700 11px system-ui; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer; padding:4px 0 0; }
+#mainNav .ic{ width:25px; height:25px; stroke-width:1.7; vertical-align:0; }
+#mainNav button.on{ color:var(--gold-2); }
+#mainNav button.on::before{ content:""; position:absolute; top:-2px; left:14%; right:14%; height:3px; background:var(--gold-2); box-shadow:0 0 14px 3px rgba(255,220,120,.65); }
+#mainNav button.on::after{ content:""; position:absolute; inset:0 6%; background:radial-gradient(ellipse at 50% 0,rgba(255,220,120,.24),transparent 70%); pointer-events:none; }
+#mainNav .fab-dot{ top:3px; right:16%; min-width:18px; height:18px; padding:0 4px; font-size:10px; }
+.fab-dot{ animation:none; }
+/* Matières communes */
+.album-header{ background:linear-gradient(180deg,#2a3148,#171c2d); border-bottom:2px solid var(--gold-d); box-shadow:0 1px 0 rgba(255,232,154,.35), 0 8px 18px rgba(0,0,0,.4); flex-shrink:0; }
+.album-title,.db-title{ font-family:Georgia,'Times New Roman',serif; font-size:18px; color:var(--gold-2); letter-spacing:.3px; }
+.root-screen .album-header > .icon-btn:first-child{ display:none; }
+.icon-btn,.hud-gear{ border-radius:8px; border:1px solid var(--gold-d); background:linear-gradient(180deg,#343c56,#1d2235); color:var(--gold-2); box-shadow:inset 0 1px 0 rgba(255,255,255,.14); }
+.panel-card{ border-radius:8px; border:1px solid var(--line); background:linear-gradient(180deg,rgba(48,56,82,.72),rgba(20,25,40,.82)); box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 6px 16px rgba(0,0,0,.35); backdrop-filter:none; }
+.panel-title{ font-family:Georgia,serif; text-transform:none; letter-spacing:.2px; font-size:15px; color:var(--gold-2); }
+.nav-btn,.modal-btn,.db-btn,.seg button,.quest-claim,.convert-btn,.enable-motion-btn{ border-radius:8px; text-transform:none; letter-spacing:.2px; }
+.nav-btn.primary,.modal-btn,.db-btn.primary,.quest-claim,.saved-deck-item .sd-load{ background:linear-gradient(180deg,#ffe28a,#e0a62f 55%,#b87c18); color:#2a1a00; border:1px solid #fff0b8; box-shadow:0 3px 0 #6d4a10, 0 8px 16px rgba(0,0,0,.35); text-shadow:0 1px 0 rgba(255,255,255,.35); }
+.nav-btn.secondary,.convert-btn,.enable-motion-btn{ background:linear-gradient(180deg,#6cb8f5,#2b72c4 55%,#1a4a8c); color:#fff; border:1px solid #bfe2ff; box-shadow:0 3px 0 #0e2c57, 0 8px 16px rgba(0,0,0,.35); text-shadow:0 1px 2px rgba(0,0,0,.45); }
+.modal-btn{ font-size:15px; } .nav-btn:active,.modal-btn:active{ transform:translateY(2px); }
+.modal-btn.alt,.db-btn,.seg button{ background:linear-gradient(180deg,#3a435f,#232a3f); color:#e8ecfa; border:1px solid rgba(255,255,255,.16); box-shadow:0 3px 0 #0d111d; text-shadow:none; }
+.seg button.active{ background:linear-gradient(180deg,#ffe28a,#e0a62f 55%,#b87c18); color:#2a1a00; border-color:#fff0b8; box-shadow:0 3px 0 #6d4a10; }
+.seg button{ font-size:13px; padding:11px 4px; }
+.modal-box{ border-radius:10px; border:2px solid var(--gold-d); outline:1px solid rgba(255,232,154,.35); outline-offset:-6px; background:linear-gradient(180deg,#2a3148,#121728); }
+.modal-title{ background:none; color:var(--gold-2); font-size:21px; }
+.search-input,.sort-select{ border-radius:8px; background-color:rgba(8,12,24,.6); border-color:rgba(255,255,255,.16); }
+.filter-chip{ border-radius:7px; text-transform:none; letter-spacing:0; font-size:12.5px; }
+.filter-chip.active{ background:linear-gradient(180deg,#ffe28a,#c88a19); color:#2a1a00; }
+.album-tools{ background:rgba(13,18,34,.85); }
+.progress-bar,.d-lpbar{ background:rgba(0,0,0,.45); } .progress-fill,.quest-progress .qfill,.step-fill{ background:linear-gradient(90deg,#c88a19,#ffe28a); }
+.hud-badge{ border-radius:8px; border:1px solid var(--gold-d); background:rgba(14,19,34,.85); backdrop-filter:none; }
+.hud-badge.gems{ color:#dff1ff; font-size:14px; height:34px; }
+.stat-cell{ border-radius:6px; } .lock{ background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 8px,rgba(255,255,255,.015) 8px 16px),#1a2033; } .lock::after{ color:#66718f; font-family:Georgia,serif; }
+.quest-label{ font-size:13.5px; } .quest-progress,.modal-sub,.set-help{ color:#b9c2dc; } .streak-day.today{ background:linear-gradient(180deg,#4b95dd,#1a4a8c); box-shadow:0 0 14px rgba(108,196,255,.6); }
+.db-header{ background:linear-gradient(180deg,#2a3148,#171c2d); } .db-current-title,.db-col-title{ text-transform:none; letter-spacing:0; font-size:12.5px; color:#b9c2dc; } .db-col-title{ background:rgba(11,16,30,.95); }
+#deckPicker{ background:none; }
+/* Accueil */
+#home{ --slab:#8d8870; --slab2:#5d5946; --sky:#33442f; padding:0 14px 10px; overflow-y:auto; overflow-x:hidden; }
+#home[data-series="gx"]{ --slab:#6f8fae; --slab2:#385571; --sky:#1f5686; } #home[data-series="5ds"]{ --slab:#474c74; --slab2:#23263f; --sky:#4a1d68; }
+.home-scene{ position:absolute; inset:0; overflow:hidden; z-index:0; perspective:420px; background:radial-gradient(ellipse at 50% 34%, var(--sky), transparent 62%); }
+.home-scene::before{ content:""; position:absolute; left:-45%; right:-45%; bottom:-6%; height:62%; transform:rotateX(58deg); transform-origin:50% 100%; -webkit-mask-image:linear-gradient(0deg,#000 40%,transparent); mask-image:linear-gradient(0deg,#000 40%,transparent);
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><g fill='none' stroke='black' stroke-opacity='.45' stroke-width='2'><path d='M1 1H179V179H1z'/><path d='M60 14H120L166 60V120L120 166H60L14 120V60z'/><circle cx='90' cy='90' r='40'/></g></svg>") 50% 0, linear-gradient(var(--slab2),var(--slab)); }
+.home-scene::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 55%,rgba(7,11,24,.82)); }
+#home > *:not(.home-scene){ position:relative; z-index:1; }
+.hud2{ width:100%; max-width:460px; display:flex; align-items:center; gap:8px; padding:10px 0 4px; }
+.me-btn{ flex:1; min-width:0; display:flex; align-items:center; gap:9px; background:none; border:none; padding:0; color:#fff; text-align:left; cursor:pointer; font-family:inherit; }
+.ava{ width:46px; height:46px; flex-shrink:0; border-radius:8px; border:2px solid var(--gold); background:#26304d center/cover; display:flex; align-items:center; justify-content:center; color:var(--gold-2); font-size:24px; box-shadow:0 3px 8px rgba(0,0,0,.5); }
+.me-info{ flex:1; min-width:0; } .me-info b{ display:block; font:700 15px Georgia,serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.me-info small{ display:flex; gap:6px; font-size:11px; color:#c9d3ee; margin:1px 0 3px; white-space:nowrap; } .me-info .progress-bar{ height:5px; border:none; }
+.me-info .lvl{ color:var(--gold-2); font-weight:800; } .me-info .lvl::before{ content:"Niv. "; }
+#home .home-header{ padding:6px 0 0; } #home .home-title{ background:none; color:var(--gold-2); font-size:30px; text-shadow:0 2px 0 #5a3f0c,0 4px 14px rgba(0,0,0,.6); }
+#home .progress-wrap{ margin:4px auto 0; max-width:250px; } #home .progress-label{ color:#e3e8f6; margin-bottom:3px; text-shadow:0 1px 3px #000; } #home .progress-bar{ height:6px; }
+#home .pack-zone{ flex:1 1 auto; min-height:210px; padding:10px 0 14px; position:relative; }
+#home .pack-zone::after{ content:""; position:absolute; bottom:4px; width:min(60vw,250px); height:26px; border-radius:50%; background:radial-gradient(ellipse,rgba(0,0,0,.65),transparent 70%); z-index:-1; }
+#home .pack{ width:auto; height:min(100%,46dvh,400px); min-height:190px; aspect-ratio:17/25; border-radius:4px; border:none !important; background-color:#241a52; background-position:center;
+  -webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50% 0/10px 51% repeat-x, conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/10px 51% repeat-x; mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50% 0/10px 51% repeat-x, conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/10px 51% repeat-x; }
+#home .pack::before{ display:block; inset:0; border:none; border-radius:0; z-index:3; background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 3%,rgba(0,0,0,.25) 6.5%,transparent 7.5% 92.5%,rgba(0,0,0,.3) 93.5%,rgba(255,255,255,.1) 97%,rgba(255,255,255,.45)), linear-gradient(105deg,transparent 28%,rgba(255,255,255,.28) 42%,transparent 52%,rgba(255,255,255,.12) 70%,transparent 78%); }
+#home .pack .pack-hero-avatar{ display:none; }
+#home .pack-caption-char{ top:9%; font:700 14px Georgia,serif; letter-spacing:.3px; text-transform:none; color:#fff !important; background:rgba(8,12,28,.72) !important; padding:4px 12px; border-radius:4px; }
+#home .pack-hero-name{ bottom:16%; padding:0 6px; background:none; font-size:min(8vw,34px); letter-spacing:1px; text-shadow:0 3px 0 #000,0 0 18px #000,0 0 4px #000; }
+#home .pack-caption{ bottom:9.5%; font-size:12px; letter-spacing:0; text-transform:none; background:none; padding:0; color:#fff; text-shadow:0 1px 4px #000,0 0 6px #000; }
+#home .pack-emblem{ width:46%; height:auto; aspect-ratio:1; background:conic-gradient(from 0deg,#ffe89a 0 8%,#b87c18 0 16.6%,#ffe89a 0 25%,#b87c18 0 33.3%,#ffe89a 0 41.6%,#b87c18 0 50%,#ffe89a 0 58.3%,#b87c18 0 66.6%,#ffe89a 0 75%,#b87c18 0 83.3%,#ffe89a 0 91.6%,#b87c18 0); }
+#home .bottom-nav{ width:100%; max-width:420px; gap:10px; flex-wrap:nowrap; margin:0 !important; padding:0 !important; } #home .bottom-nav .nav-btn{ flex:1; padding:12px 6px; font-size:16px; } .pack-price{ font-size:13px; }
+#home .pity-line{ margin:10px 0 8px; font-size:12px; color:#dfe5f5; text-shadow:0 1px 3px #000; }
+.home-chips{ width:100%; max-width:420px; display:grid; grid-template-columns:1.25fr 1fr; gap:10px; }
+.chip2{ position:relative; min-width:0; border-radius:8px; border:1px solid var(--line); background:rgba(16,21,37,.88); color:#fff; padding:8px 10px; font:600 12px system-ui; text-align:left; display:flex; align-items:center; gap:9px; }
+button.chip2{ cursor:pointer; } .chip2 > .ic, .chip2 .step-icon .ic{ width:26px; height:26px; color:var(--gold-2); } .chip2 .step-icon{ line-height:0; }
+.chip2 .step-info,.chip2 .q-info{ flex:1; min-width:0; } .chip2 .step-label{ display:block; margin:0 0 4px; color:#fff; font-size:12px; } .chip2 .step-label span{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .chip2 .step-label span + span{ color:#b9c2dc; font-size:11px; }
+.chip2 .step-free-badge{ position:absolute; top:-9px; right:8px; margin:0; } .chip2 .enable-motion-btn{ position:absolute; inset:0; margin:0; width:100%; font-size:13px; }
+.chip2 .fab-dot{ top:-8px; right:-4px; } .chip2 small{ display:block; color:#b9c2dc; font-size:11px; font-weight:500; margin-top:2px; }
+/* Choix d'un deck ou d'un album : affiches */
+#albumGrid, .db-col-grid, .dp-grid{ grid-auto-rows:max-content; align-content:start; }
+.dp-item{ height:auto; aspect-ratio:3/3.6; border-radius:8px; padding:0; justify-content:flex-end; gap:0; border:2px solid color-mix(in srgb,var(--charColor) 60%,#1a2033); background:#1a2033; }
+.dp-item::before{ z-index:1; opacity:1 !important; inset:0; background:linear-gradient(180deg,transparent 45%,rgba(6,9,20,.94) 82%) !important; }
+.dp-item .dp-avatar{ position:absolute; inset:0; width:100%; height:100%; margin:0; border:none; border-radius:0; box-shadow:none !important; background:linear-gradient(160deg,var(--charColor),#10142a); font-size:64px; }
+.dp-item .dp-avatar-img{ border-radius:0; background-position:center; } .dp-name{ position:relative; z-index:2; font-size:19px; text-shadow:0 2px 6px #000; } .dp-count{ position:relative; z-index:2; text-transform:none; letter-spacing:0; font-size:12px; color:#dfe5f5; padding-bottom:9px; }
+.dp-mini-album{ position:relative; z-index:2; margin:0 0 10px; border-radius:6px; text-transform:none; letter-spacing:0; font-size:12px; background:rgba(20,26,44,.9); border-color:var(--line); } .dp-check{ z-index:3; } .dp-section-title{ font:700 16px Georgia,serif; text-transform:none; letter-spacing:.3px; color:var(--gold-2); }
+/* Duel libre : grandes affiches */
+.list-body{ max-width:520px; }
+.posters{ display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; margin:0 -14px; padding:4px 17vw 12px; scrollbar-width:none; } .posters::-webkit-scrollbar{ display:none; }
+@media (min-width:520px){ .posters{ padding-inline:115px; } }
+.poster{ position:relative; flex:0 0 auto; width:min(64vw,262px); height:min(47dvh,400px); min-height:250px; scroll-snap-align:center; border:none; padding:0; border-radius:10px; overflow:hidden; color:#fff; cursor:pointer; font-family:inherit; background:var(--charColor) center/cover; box-shadow:0 0 0 2px #0a0e1c,0 0 0 4px var(--gold-d),0 0 0 5px #ffe89a88,0 14px 26px rgba(0,0,0,.55); display:flex; flex-direction:column; justify-content:flex-end; align-items:center; }
+.poster::before{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(6,9,20,.5),transparent 22% 42%,rgba(6,9,20,.95) 88%), linear-gradient(0deg,color-mix(in srgb,var(--charColor) 65%,transparent),transparent 55%); }
+.poster > *{ position:relative; } .poster .srs{ position:absolute; top:10px; left:12px; font-size:12px; font-weight:700; text-shadow:0 1px 4px #000; } .poster .opp-name{ font-size:33px; line-height:1; text-shadow:0 3px 0 #000,0 0 16px #000; } .poster .opp-stars{ font-size:20px; margin:4px 0 8px; } 
+.poster .go{ width:calc(100% - 28px); margin:0 14px 14px; padding:11px; border-radius:7px; font-weight:800; font-size:15px; background:linear-gradient(180deg,#ef6a55,#a32a20 60%,#75160f); border:1px solid #ffc1b5; box-shadow:0 3px 0 #430a06; }
+/* Histoire : la carte */
+.map-wrap{ position:relative; margin:0 -14px; }
+.smap{ position:relative; overflow:hidden; background:#141a2c; border-block:2px solid var(--gold-d); }
+.band{ position:absolute; left:0; right:0; background:radial-gradient(ellipse at 30% 30%,rgba(255,255,255,.12),transparent 55%), url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='120'><g fill='none' stroke='black' stroke-opacity='.17' stroke-width='2'><path d='M0 90q40-46 80 0t80 0M0 40q40-46 80 0t80 0'/><path d='M30 110l14-26 14 26M110 60l10-18 10 18'/></g></svg>"), var(--b); }
+.band h3{ position:absolute; top:12px; left:50%; transform:translateX(-50%); margin:0; padding:6px 20px; white-space:nowrap; font:700 16px Georgia,serif; color:var(--gold-2); background:linear-gradient(180deg,#2a3148,#141929); border:1px solid var(--gold-d); border-radius:5px; box-shadow:0 4px 12px rgba(0,0,0,.45); }
+.smap svg.path{ position:absolute; inset:0; width:100%; height:100%; }
+.node{ position:absolute; width:66px; height:66px; margin:-33px 0 0 -33px; padding:0; border-radius:50%; border:3px solid #e9d9a4; background:var(--charColor) center/cover; box-shadow:0 5px 0 #0008,0 8px 16px rgba(0,0,0,.5); cursor:pointer; color:#fff; }
+.node.boss{ width:86px; height:86px; margin:-43px 0 0 -43px; border:4px solid var(--gold); }
+.node .ic{ position:absolute; left:50%; } .node .ic-crown{ top:-25px; width:32px; height:32px; margin-left:-16px; filter:drop-shadow(0 2px 2px #000); }
+.node.lk{ filter:grayscale(1) brightness(.5); } .node .badge{ position:absolute; right:-6px; bottom:-4px; width:26px; height:26px; border-radius:50%; background:#2b8a55; border:2px solid #eafff3; display:flex; align-items:center; justify-content:center; } .node .badge .ic{ position:static; width:15px; height:15px; stroke-width:3; } .node.lk .badge{ background:#444; }
+.node.now{ animation:nowp 1.3s ease-in-out infinite alternate; } @keyframes nowp{ to{ box-shadow:0 0 0 7px rgba(255,226,138,.45),0 0 30px 8px rgba(255,226,138,.75); } }
+.node.selx{ outline:3px solid #fff; outline-offset:4px; }
+.nlabel{ position:absolute; transform:translateX(-50%); font:700 13px Georgia,serif; color:#fff; text-shadow:0 1px 3px #000,0 0 6px #000; pointer-events:none; }
+.stage-card{ position:sticky; bottom:-41px; z-index:4; display:flex; gap:12px; align-items:center; padding:12px 14px; background:linear-gradient(180deg,#2e3650,#12172a); border-top:2px solid var(--gold); box-shadow:0 -10px 24px rgba(0,0,0,.5); }
+.stage-card .t{ flex:1; min-width:0; font-size:12.5px; line-height:1.35; color:#dfe5f5; } .stage-card .t b{ display:block; font:700 18px Georgia,serif; color:#fff; } .stage-card .modal-btn{ width:auto; margin:0; padding:12px 16px; flex-shrink:0; } .stage-card em{ color:var(--gold-2); font-style:normal; }
+.cup-steps .mini-poster{ position:relative; flex:1; max-width:110px; aspect-ratio:3/4; border-radius:7px; border:2px solid var(--charColor); background:var(--charColor) center/cover; display:flex; align-items:flex-end; justify-content:center; font:700 14px Georgia,serif; text-shadow:0 1px 4px #000,0 0 8px #000; padding-bottom:6px; overflow:hidden; }
+/* Écran VS */
+.vs{ position:absolute; inset:0; z-index:40; background:var(--night); overflow:hidden; cursor:pointer; }
+.vs .half{ position:absolute; inset:0; background-size:cover; background-position:center; display:flex; flex-direction:column; text-shadow:0 3px 0 #000,0 0 14px #000; } .vs .half::before{ content:""; position:absolute; inset:0; }
+.vs .half > *{ position:relative; } .vs b{ font:italic 900 40px/1 Georgia,serif; } .vs i{ font:700 15px system-ui; margin-top:6px; }
+.vs .o{ clip-path:polygon(0 0,100% 0,100% 43%,0 55%); animation:vs-o .55s cubic-bezier(.2,.9,.2,1) both; padding:26px 20px; align-items:flex-end; background-size:max(100%,56dvh) auto; background-position:50% 0; background-repeat:no-repeat; } .vs .o::before{ background:linear-gradient(200deg,rgba(150,20,20,.62),transparent 60%); }
+.vs .m{ clip-path:polygon(0 56.2%,100% 44.2%,100% 100%,0 100%); animation:vs-m .55s cubic-bezier(.2,.9,.2,1) both; padding:26px 20px; justify-content:flex-end; background-size:max(100%,56dvh) auto; background-position:50% 100%; background-repeat:no-repeat; background-color:#17305c; } .vs .m::before{ background:linear-gradient(20deg,rgba(15,60,150,.7),transparent 60%); }
+@keyframes vs-o{ from{ transform:translateX(100%); } } @keyframes vs-m{ from{ transform:translateX(-100%); } }
+.vs .m > .ic{ position:absolute; width:120px; height:120px; left:50%; top:72%; margin:-60px; color:#cfe4ff; stroke-width:1; }
+.vs .vv{ position:absolute; left:50%; top:49.7%; transform:translate(-50%,-50%); font:italic 900 88px/1 Georgia,serif; color:#fff; -webkit-text-stroke:3px #8a5a08; text-shadow:0 0 30px #ffd86a,0 6px 0 #000; animation:vv .5s .4s cubic-bezier(.2,1.6,.4,1) both; } @keyframes vv{ from{ transform:translate(-50%,-50%) scale(4); opacity:0; } }
+.vs p{ position:absolute; left:20px; right:20px; top:31%; margin:0; padding:10px 14px; border-radius:8px; background:rgba(6,9,20,.86); border:1px solid var(--gold-d); font-size:15px; line-height:1.35; text-align:center; animation:vv0 .4s .7s both; } @keyframes vv0{ from{ opacity:0; } }
+/* Profil */
+.pro-top{ display:flex; gap:14px; align-items:center; } .pro-top .ava{ width:92px; height:92px; font-size:46px; } .pro-top .search-input{ font:700 18px Georgia,serif; }
+.ava-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; } .ava-grid button{ aspect-ratio:1; border-radius:8px; border:2px solid rgba(255,255,255,.18); background:#26304d center/cover; padding:0; cursor:pointer; color:var(--gold-2); font-size:30px; } .ava-grid button.on{ border-color:var(--gold-2); box-shadow:0 0 0 2px var(--gold-2),0 0 14px rgba(255,226,138,.6); }
+#duelScreen .d-face .ic{ width:22px; height:22px; color:#cfe4ff; }
+@media (max-height:620px){ #home .home-header .home-title{ display:none; } #home .pack-zone{ min-height:170px; } #home .pack{ min-height:150px; } #home .pity-line{ margin:7px 0 6px; } }
+.ic-gem,.ic-pack{ width:1.35em; height:1.35em; vertical-align:-.28em; } .nav-btn.secondary .ic-gem{ fill:#fff; color:#1a4a8c; }
+#questsScreen{ padding:0; } .quests-screen-body{ width:auto; align-self:stretch; padding:0 14px 24px; margin:14px auto 0; width:100%; } .quest-reward .r-pack{ background:none; padding:0; color:inherit; }
 </style>
 </head>
 <body>
@@ -925,75 +1057,67 @@ button:focus-visible, select:focus-visible, input:focus-visible{ outline:2px sol
 
 <!-- HOME -->
 <div id="home" class="screen active">
-  <div class="player-hud">
-    <div class="hud-badge" data-testid="hud-level">
-      <span class="lvl" id="hudLvl">1</span>
-      <span id="hudXp">0/100 xp</span>
-    </div>
-    <div style="display:flex; gap:6px;">
-      <div class="hud-badge gems" data-testid="hud-gems"><span class="ico">💎</span><span id="hudGems">0</span></div>
-      <button class="hud-gear" onclick="openSettings()" aria-label="Réglages" data-testid="btn-settings">⚙️</button>
-    </div>
+  <div class="home-scene" aria-hidden="true"></div>
+  <div class="hud2">
+    <button class="me-btn" onclick="openProfile()" aria-label="Mon profil" data-testid="hud-level">
+      <span class="ava" id="hudAva"></span>
+      <span class="me-info"><b id="hudName"></b><small><span class="lvl" id="hudLvl">1</span><span id="hudXp">0/100 xp</span></small>
+        <span class="progress-bar" style="display:block;"><span class="progress-fill" id="hudXpFill" style="display:block;width:0%"></span></span></span>
+    </button>
+    <div class="hud-badge gems" data-testid="hud-gems"><span class="ico">💎</span><span id="hudGems">0</span></div>
+    <button class="hud-gear" style="width:36px;height:36px;" onclick="openSettings()" aria-label="Réglages" data-testid="btn-settings">⚙️</button>
   </div>
-
   <div class="home-header">
     <p class="home-title display-font">Yu Gi Oh</p>
     <div class="progress-wrap">
-      <div class="progress-label">
-        <span id="progressCount" data-testid="progress-count">0 / 0 cartes</span>
-        <span id="progressPercent">0%</span>
-      </div>
+      <div class="progress-label"><span id="progressCount" data-testid="progress-count">0 / 0 cartes</span><span id="progressPercent">0%</span></div>
       <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
     </div>
   </div>
-
-  <div class="home-panels">
-    <div class="panel-card" data-testid="panel-steps">
-      <div class="panel-title">
-        <span>🚶‍♂️ Pas du jour</span>
-        <span id="stepsFreeInfo" class="step-free-badge hidden-el">0 booster gratuit</span>
-      </div>
-      <div class="step-bar-wrap">
-        <div class="step-icon">👟</div>
-        <div class="step-info">
-          <div class="step-label"><span id="stepsCount">0 pas</span><span>5 000 pas → +1 🎁</span></div>
-          <div class="step-progress"><div class="step-fill" id="stepsFill" style="width:0%"></div></div>
-        </div>
-      </div>
-      <button id="enableMotionBtn" class="enable-motion-btn hidden-el" onclick="enableMotion()" data-testid="enable-motion">Activer le compteur de pas</button>
-    </div>
-  </div>
-
   <div class="pack-zone">
-    <div class="pack" id="packEl" data-testid="pack-open" onclick="openDeckPicker()">
+    <div class="pack" id="packEl" data-testid="pack-open" onclick="openDeckPicker()" role="button" tabindex="0">
       <div class="pack-emblem"></div>
       <div class="pack-caption">Toucher pour choisir un deck</div>
     </div>
   </div>
-
-  <div class="bottom-nav" style="margin-top:14px; padding-bottom:8px;">
-    <button class="nav-btn primary" data-testid="open-x1" onclick="startOpening(1)">
-      Ouvrir <span class="pack-price">💎100</span>
-    </button>
-    <button class="nav-btn secondary" data-testid="open-x10" onclick="startOpening(10)">
-      Ouvrir ×10 <span class="pack-price">💎1000</span>
-    </button>
+  <div class="bottom-nav">
+    <button class="nav-btn primary" data-testid="open-x1" onclick="startOpening(1)">Ouvrir <span class="pack-price">💎 100</span></button>
+    <button class="nav-btn secondary" data-testid="open-x10" onclick="startOpening(10)">Ouvrir ×10 <span class="pack-price">💎 1000</span></button>
   </div>
   <div class="pity-line" id="pityLine"></div>
-  <div class="home-tiles">
-    <button class="home-tile duel" data-testid="btn-duel" onclick="openDuelMenu()"><span>⚔️</span><span>Duel</span></button>
-    <button class="home-tile" data-testid="btn-album" onclick="openDeckPicker('album')"><span>📖</span><span>Album</span></button>
-    <button class="home-tile" data-testid="btn-deckbuilder" onclick="openDeckBuilder()"><span>🃏</span><span>Decks</span></button>
-    <button class="home-tile" data-testid="btn-trophies" onclick="openTrophies()"><span>🏆</span><span>Succès</span><span class="fab-dot hidden-el" id="trophyDot">0</span></button>
+  <div class="home-chips">
+    <div class="chip2" data-testid="panel-steps">
+      <div class="step-icon">👟</div>
+      <div class="step-info">
+        <div class="step-label"><span id="stepsCount">0 pas</span><span>5 000 pas → +1 🎁</span></div>
+        <div class="step-progress"><div class="step-fill" id="stepsFill" style="width:0%"></div></div>
+      </div>
+      <span id="stepsFreeInfo" class="step-free-badge hidden-el">0 booster gratuit</span>
+      <button id="enableMotionBtn" class="enable-motion-btn hidden-el" onclick="enableMotion()" data-testid="enable-motion">👟 Compter mes pas</button>
+    </div>
+    <button class="chip2" id="fabQuests" data-testid="fab-quests" onclick="openQuestsScreen()">🎯<span class="q-info">Quêtes du jour<small id="questsHome"></small></span><span class="fab-dot hidden-el" id="fabQuestsDot">0</span></button>
   </div>
   <div class="loading-note" id="loadingNote">Chargement des cartes…</div>
-
-  <!-- FAB Quêtes -->
-  <button class="fab-quests" id="fabQuests" data-testid="fab-quests" onclick="openQuestsScreen()" aria-label="Quêtes du jour">
-    <span class="fab-icon">🎯</span>
-    <span class="fab-dot hidden-el" id="fabQuestsDot">0</span>
-  </button>
 </div>
+
+<!-- PROFIL -->
+<div id="profileScreen" class="screen list-screen">
+  <div class="album-header"><button class="icon-btn" onclick="goHome()" aria-label="Retour">⬅</button><div class="col"><div class="album-title">Mon profil</div></div></div>
+  <div class="list-body">
+    <div class="panel-card pro-top"><span class="ava" id="proAva"></span><div style="flex:1;min-width:0;"><label for="proName" style="font-size:12.5px;color:#b9c2dc;">Ton pseudo</label>
+      <input id="proName" class="search-input" maxlength="14" autocomplete="off" onchange="setProfile({ name:this.value })"></div></div>
+    <div class="panel-card"><div class="panel-title"><span>Ton avatar</span></div><p class="set-help">Choisis parmi les cartes que tu possèdes.</p>
+      <input id="avaSearch" class="search-input" placeholder="Rechercher une carte…" aria-label="Rechercher une carte" oninput="renderAvatars()" style="margin-bottom:10px;"><div class="ava-grid" id="avaGrid"></div></div>
+  </div>
+</div>
+
+<nav id="mainNav" aria-label="Menu principal">
+  <button data-tab="home" onclick="goHome()"><svg class="ic"><use href="#i-home"/></svg>Accueil</button>
+  <button data-tab="duel" data-testid="btn-duel" onclick="openDuelMenu()"><svg class="ic"><use href="#i-swords"/></svg>Duel</button>
+  <button data-tab="album" data-testid="btn-album" onclick="openDeckPicker('album')"><svg class="ic"><use href="#i-book"/></svg>Album</button>
+  <button data-tab="decks" data-testid="btn-deckbuilder" onclick="openDeckBuilder()"><svg class="ic"><use href="#i-cards"/></svg>Decks</button>
+  <button data-tab="trophy" data-testid="btn-trophies" onclick="openTrophies()"><svg class="ic"><use href="#i-trophy"/></svg>Succès<span class="fab-dot hidden-el" id="trophyDot">0</span></button>
+</nav>
 
 <!-- QUESTS SCREEN -->
 <div id="questsScreen" class="screen">
@@ -1059,7 +1183,7 @@ button:focus-visible, select:focus-visible, input:focus-visible{ outline:2px sol
     <div id="albumProgressText" style="font-size:11px;color:#b8b3de;">0/0</div>
   </div>
   <div class="album-tools">
-    <input id="searchInput" data-testid="album-search" class="search-input" placeholder="🔎 Rechercher une carte…" oninput="renderAlbum()">
+    <input id="searchInput" data-testid="album-search" class="search-input" placeholder="Rechercher une carte…" oninput="renderAlbum()">
     <div class="chip-row">
       <button class="filter-chip active" data-rar="all" onclick="setRarityFilter('all', this)" data-testid="filter-all">Tout</button>
       <button class="filter-chip" data-rar="Commune" onclick="setRarityFilter('Commune', this)">Commune</button>
@@ -1125,7 +1249,7 @@ button:focus-visible, select:focus-visible, input:focus-visible{ outline:2px sol
     <div class="db-current-grid" id="dbCurrentGrid"></div>
   </div>
   <div class="db-filters">
-    <input id="dbSearch" class="search-input" placeholder="🔎 Rechercher…" aria-label="Rechercher dans ta collection" oninput="renderDbCollectionGrid()">
+    <input id="dbSearch" class="search-input" placeholder="Rechercher…" aria-label="Rechercher dans ta collection" oninput="renderDbCollectionGrid()">
     <select id="dbKind" class="sort-select" aria-label="Type de carte" onchange="renderDbCollectionGrid()">
       <option value="all">Tout type</option><option value="monster">Monstres</option><option value="spell">Magies</option><option value="trap">Pièges</option>
     </select>
@@ -1284,7 +1408,8 @@ function savePlayer(){ localStorage.setItem(PLAYER_KEY, JSON.stringify(player));
 function refreshHud(){
   document.getElementById("hudLvl").textContent = player.level;
   document.getElementById("hudXp").textContent = `${player.xp}/${player.level*100} xp`;
-  document.getElementById("hudGems").textContent = player.gems;
+  document.getElementById("hudGems").textContent = player.gems.toLocaleString("fr-FR");
+  document.getElementById("hudXpFill").style.width = Math.min(100, player.xp/player.level) + "%";
 }
 function addXP(a){ player.xp += a; while(player.xp >= player.level*100){ player.xp -= player.level*100; player.level++; player.gems += 100; if(player.level%5===0){ stepState.freePacks = (stepState.freePacks||0)+1; saveSteps(); renderSteps(); } toast("🎉 Niveau "+player.level+" ! +100 💎"+(player.level%5===0?" +1 🎁":"")); } savePlayer(); }
 function addGems(a){ player.gems += a; savePlayer(); }
@@ -1312,6 +1437,7 @@ function saveCollection(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(coll
 function goTo(id){
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
   document.getElementById(id).classList.add("active");
+  syncNav(id);
 }
 
 /* ===== Toast ===== */
@@ -1537,7 +1663,7 @@ function renderFrenchCard(card){
 
 /* ===== CHARACTERS ===== */
 const CHARACTERS = [
-  { id:"all",     name:"Tous",     avatar:"🎴", color:"#b17bff", iconCardId:null, packSets:["LOB","MRD","EEN","TDGS"], archetypes:[], nameKeywords:[] },
+  { id:"all",     name:"Tous",     avatar:"★", color:"#b17bff", iconCardId:null, packSets:["LOB","MRD","EEN","TDGS"], archetypes:[], nameKeywords:[] },
   /* --- Saison 1 (Yu-Gi-Oh! Duel Monsters) --- */
   { id:"yugi",    name:"Yugi",     avatar:"🟣", color:"#8d47ff", iconCardId:46986414, packSets:["SDY","LOB","MRD","MRL"],
     archetypes:["Dark Magician","Silent Magician","Silent Swordsman","Magnet Warrior","Kuriboh","Exodia","Buster Blader","Gaia The Fierce Knight","Egyptian God"],
@@ -1678,12 +1804,13 @@ function updatePackForCharacter(){
   const pack = document.getElementById("packEl");
   if(!pack) return;
   pack.style.setProperty("--charColor", ch.color);
+  document.getElementById("home").dataset.series = CHAR_SERIES[ch.id];
   pack.style.borderColor = ch.color;
   pack.style.boxShadow =
     `0 0 0 1px rgba(255,255,255,0.03) inset, 0 18px 40px -12px rgba(0,0,0,0.7), 0 0 34px -4px ${ch.color}`;
   // Show character's iconic card artwork as pack background (high-res, sharp)
   if(ch.iconCardId){
-    pack.style.backgroundImage = `url('https://images.ygoprodeck.com/images/cards/${ch.iconCardId}.jpg')`;
+    pack.style.backgroundImage = `url('https://images.ygoprodeck.com/images/cards_cropped/${ch.iconCardId}.jpg')`;
     pack.classList.add("has-set-img");
     pack.dataset.setCode = "";
   } else {
@@ -1796,7 +1923,7 @@ function renderDeckPicker(){
         ${isComplete ? `<div class="dp-complete-badge" data-testid="dp-complete-${ch.id}">✨ COMPLET</div>` : ``}
         <div class="dp-avatar">
           ${ch.iconCardId
-            ? `<div class="dp-avatar-img" style="background-image:url('https://images.ygoprodeck.com/images/cards/${ch.iconCardId}.jpg');"></div>`
+            ? `<div class="dp-avatar-img" style="background-image:url('https://images.ygoprodeck.com/images/cards_cropped/${ch.iconCardId}.jpg');"></div>`
             : `<span class="dp-avatar-emoji">${ch.avatar}</span>`}
         </div>
         <div class="dp-name">${ch.name}</div>
@@ -2377,6 +2504,7 @@ function renderQuests(){
     list.appendChild(row);
   });
   document.getElementById("questsDoneBadge").textContent = done + "/" + quests.items.length;
+  document.getElementById("questsHome").textContent = done + " sur " + quests.items.length + " terminées";
   // FAB dot: nombre de quêtes réclamables (complètes mais pas claim)
   const claimable = quests.items.filter(item=>{
     const def = questDef(item.id);
@@ -3486,35 +3614,57 @@ function openDuelMenu(tab){
   sel.innerHTML = `<option value="auto">Automatique (mes meilleures cartes)</option>` +
     loadDecks().map((d,i)=> `<option value="${i}" ${d.cards.length<20?"disabled":""}>${esc(d.name)} (${d.cards.length} cartes${d.cards.length<20?", 20 minimum":""})</option>`).join("");
   if([...sel.options].some(o=>o.value===prev && !o.disabled)) sel.value = prev;
-  renderDuelMenu();
-  goTo("duelMenu");
+  selStage = null; renderDuelMenu();
+  goTo("duelMenu"); scrollMap();
   if(readJSON("duelAlbum_rulesSeen_v1", 0) < 3){ writeJSON("duelAlbum_rulesSeen_v1", 3); showDuelRules(); }
 }
 function setDuelDiff(d){ duelDiff = d; sfx("tap"); renderDuelMenu(); }
-function setDuelTab(t){ duelTab = t; sfx("tap"); renderDuelMenu(); }
+function setDuelTab(t){ duelTab = t; selStage = null; sfx("tap"); renderDuelMenu(); scrollMap(); }
+let posterX = 0, selStage = null;
 const faceBg = c => `--charColor:${c.color};background-image:url('https://images.ygoprodeck.com/images/cards/${c.iconCardId}.jpg')`;
 function renderDuelMenu(){
   document.getElementById("duelRecord").textContent = `${stats.wins} victoire${stats.wins>1?"s":""} · ${stats.losses} défaite${stats.losses>1?"s":""}`;
   document.getElementById("duelTabs").innerHTML = [["free","⚔️ Libre"],["story","🗺️ Histoire"],["cup","🏟️ Tournoi"]].map(([k,l])=>`<button class="${k===duelTab?"active":""}" data-testid="tab-${k}" onclick="setDuelTab('${k}')">${l}</button>`).join("");
+  const old = document.querySelector("#duelBody .posters"); if(old) posterX = old.scrollLeft;
   document.getElementById("duelBody").innerHTML = duelTab === "story" ? storyHTML() : duelTab === "cup" ? cupHTML() : freeHTML();
+  const p = document.querySelector("#duelBody .posters"); if(p) p.scrollLeft = posterX;
 }
+function scrollMap(){
+  const n = duelTab === "story" && document.querySelector(".node.selx"), b = document.querySelector("#duelMenu .list-body");
+  if(n) b.scrollTop += n.getBoundingClientRect().top - b.getBoundingClientRect().top - b.clientHeight*.38;
+}
+function pickStage(i){ selStage = i; sfx("tap"); renderDuelMenu(); }
 function freeHTML(){
   const d = DIFFS[duelDiff];
   return `<div class="seg">${Object.entries(DIFFS).map(([k,v])=>`<button class="${k===duelDiff?"active":""}" onclick="setDuelDiff('${k}')">${v.label}</button>`).join("")}</div>
     <div style="font-size:12px;color:#b8b3de;text-align:center;">Victoire : +${d.gems} 💎 · première victoire contre chacun : +1 🎁</div>
-    <div class="opp-grid">${CHARACTERS.filter(c=>c.id!=="all").map(c=>{
+    <div class="posters">${CHARACTERS.filter(c=>c.id!=="all").map(c=>{
       const b = stats.beaten[c.id] || {};
-      return `<button class="opp" style="--charColor:${c.color}" data-testid="opp-${c.id}" onclick="startDuel('${c.id}')"><div class="opp-face" style="${faceBg(c)}"></div>
-        <div class="opp-name">${c.name}</div><div class="opp-stars">${Object.keys(DIFFS).map(k=> b[k] ? "<i>★</i>" : "★").join("")}</div></button>`; }).join("")}</div>`;
+      return `<button class="poster" style="--charColor:${c.color};background-image:url('${artUrl(c.iconCardId)}')" data-testid="opp-${c.id}" onclick="startDuel('${c.id}')">
+        <span class="srs">${SERIES_LABEL[CHAR_SERIES[c.id]]}</span><span class="opp-name">${c.name}</span>
+        <span class="opp-stars" aria-label="Difficultés battues">${Object.keys(DIFFS).map(k=> b[k] ? "<i>★</i>" : "★").join("")}</span><span class="go">Défier</span></button>`; }).join("")}</div>`;
 }
 const stageGems = i => 60 + i*10;
-function storyHTML(){
-  return STAGES.map((s,i)=>{
-    const c = charOf(s.ch), done = i < stats.story, cur = i === stats.story;
-    const head = i === 0 || STAGES[i-1].saga !== s.saga ? `<div class="saga">Chapitre ${s.saga+1} · ${SAGAS[s.saga].t}</div>` : "";
-    return head + `<button class="story-row ${cur?"cur":""} ${s.boss?"boss":""} ${!done&&!cur?"lockd":""}" style="--charColor:${c.color}" data-testid="stage-${i}" ${!done&&!cur?"disabled":""} onclick="startStage(${i})">
-      <div class="opp-face" style="${faceBg(c)}"></div><div class="st"><b>${s.boss?"👑 ":""}${c.name}</b>${done||cur ? `« ${s.line} »` : "Bats l'adversaire précédent"}<br>${done ? "✓ Battu" : `+${stageGems(i)} 💎${s.boss ? " · carte brillante à gagner" : ""}`}</div></button>`;
-  }).join("") + (stats.story >= STAGES.length ? `<div class="saga" style="text-align:center;">🏆 Histoire terminée, bravo !</div>` : "");
+function storyHTML(){ // une carte avec un chemin, une étape par adversaire
+  const STEP = 112, HEAD = 74, cur = Math.min(stats.story, STAGES.length-1);
+  if(selStage === null) selStage = cur;
+  let y = 0; const bands = [], pts = [];
+  SAGAS.forEach((g,k)=>{ const top = y; y += HEAD; g.s.forEach(()=>{ pts.push([50 + 27*Math.sin(pts.length*1.15), y + 46]); y += STEP; }); y += 14; bands.push([top, y-top, k]); });
+  const seg = (a,b)=> `M${a[0]} ${a[1]}C${a[0]} ${a[1]+56} ${b[0]} ${b[1]-56} ${b[0]} ${b[1]}`;
+  const path = (from,to)=> pts.slice(from,to).map((p,i)=> pts[from+i+1] ? seg(p, pts[from+i+1]) : "").join("");
+  const tints = ["linear-gradient(#5b6143,#3c4a35)","linear-gradient(#3d6b8f,#244a6b)","linear-gradient(#4a3a78,#251f4a)"];
+  const s = STAGES[selStage], c = charOf(s.ch), done = selStage < stats.story, open = selStage <= stats.story;
+  return `<div class="map-wrap"><div class="smap" style="height:${y}px">
+    ${bands.map(([t,h,k])=>`<div class="band" style="top:${t}px;height:${h}px;--b:${tints[k]}"><h3>${SAGAS[k].t}</h3></div>`).join("")}
+    <svg class="path" viewBox="0 0 100 ${y}" preserveAspectRatio="none" fill="none" stroke-linecap="round"><g style="vector-effect:non-scaling-stroke">
+      <path d="${path(0,pts.length)}" stroke="#0a0e1c" stroke-opacity=".55" stroke-width="13" vector-effect="non-scaling-stroke"/><path d="${path(0,pts.length)}" stroke="#cfc6a4" stroke-opacity=".6" stroke-width="5" stroke-dasharray="2 13" vector-effect="non-scaling-stroke"/>
+      <path d="${path(0,cur)}" stroke="#ffe28a" stroke-width="6" vector-effect="non-scaling-stroke"/></g></svg>
+    ${STAGES.map((s,i)=>{ const c = charOf(s.ch), p = pts[i], ok = i < stats.story, lk = i > stats.story;
+      return `<button class="node ${s.boss?"boss":""} ${lk?"lk":""} ${i===stats.story?"now":""} ${i===selStage?"selx":""}" data-testid="stage-${i}" aria-label="${c.name}${ok?", battu":lk?", verrouillé":""}" onclick="pickStage(${i})" style="left:${p[0]}%;top:${p[1]}px;--charColor:${c.color};background-image:url('${artUrl(c.iconCardId)}')">${s.boss?icon("crown"):""}${ok||lk?`<span class="badge">${icon(ok?"check":"lock")}</span>`:""}</button>
+        <span class="nlabel" style="left:${p[0]}%;top:${p[1]+(s.boss?47:37)}px">${c.name}</span>`; }).join("")}
+    </div>
+    <div class="stage-card"><div class="t"><b>${c.name}</b>${open ? `« ${s.line} »` : "Bats d'abord les adversaires précédents."}<br><em>${done ? "Déjà battu · +20 💎" : `+${stageGems(selStage)} 💎${s.boss?" et une carte brillante":""}`}</em></div>
+      ${open ? `<button class="modal-btn" data-testid="stage-go" onclick="startStage(${selStage})">${done?"Rejouer":"Affronter"}</button>` : ""}</div></div>`;
 }
 const CUP_KEY = "duelAlbum_cup_v1";
 function cupInfo(){ // samedi et dimanche partagent la même coupe
@@ -3531,7 +3681,7 @@ function cupHTML(){
     <div class="modal-sub">Il ouvre samedi (dans ${days} jour${days>1?"s":""}). Gagne 3 duels d'affilée pour remporter 500 💎, 3 🎁 et une carte brillante.</div></div>`;
   return `<div class="panel-card" style="text-align:center;padding:18px 14px;"><div class="modal-title">Tournoi du week-end</div>
     <div class="modal-sub">${s.done ? "Tu as déjà gagné cette coupe. Rendez-vous samedi prochain !" : "Gagne 3 duels d'affilée. Une défaite et tu repars du début."}</div>
-    <div class="cup-steps">${s.opps.map((id,i)=>`<div class="opp-face ${s.done||i<s.round?"ok":""}" style="${faceBg(charOf(id))};border-color:${charOf(id).color}"></div>`).join("")}</div>
+    <div class="cup-steps">${s.opps.map((id,i)=>`<div class="mini-poster ${s.done||i<s.round?"ok":""}" style="--charColor:${charOf(id).color};background-image:url('${artUrl(charOf(id).iconCardId)}')">${charOf(id).name}</div>`).join("")}</div>
     <div class="modal-sub">500 💎 · 3 🎁 · 1 carte brillante</div>
     ${s.done ? "" : `<button class="modal-btn" data-testid="cup-go" onclick="startCup()">Duel ${s.round+1} contre ${charOf(s.opps[s.round]).name}</button>`}</div>`;
 }
@@ -3608,7 +3758,7 @@ function beginDuel(ch, mine, theirs, mode){
   goTo("duelScreen");
   (async()=>{
     renderDuel(D);
-    if(mode.line){ say(D, ch.name + " : « " + mode.line + " »"); await pause(2000); if(!alive(D)) return; }
+    await vsScreen(D); if(!alive(D)) return;
     banner("DUEL !", "me"); await pause(900);
     nextTurn(D, Math.random() < .5 ? "me" : "op");
   })();
@@ -3950,8 +4100,8 @@ function renderDuel(D){
   document.getElementById("board").className = "board turn-" + (D.turn||"");
   ["op","me"].forEach(s=>{
     const S = D[s], cap = s==="me" ? "Me" : "Op", bar = document.getElementById("bar"+cap);
-    if(!bar.firstChild) bar.innerHTML = `<div class="d-face" style="${s==="op" ? `background-image:url('https://images.ygoprodeck.com/images/cards/${D.ch.iconCardId}.jpg')` : ""}">${s==="me"?"🧑":""}</div>
-      <div class="d-who"><div class="d-line"><span>${s==="me"?"Toi":D.ch.name}</span><span class="lp"></span></div><div class="d-lpbar"><div class="d-lpfill"></div></div></div>
+    if(!bar.firstChild) bar.innerHTML = `<div class="d-face" style="${s==="op" ? `background-image:url('https://images.ygoprodeck.com/images/cards/${D.ch.iconCardId}.jpg')` : profile.avatar ? `background-image:url('${artUrl(profile.avatar)}');background-position:center` : ""}">${s==="me" && !profile.avatar ? icon("user") : ""}</div>
+      <div class="d-who"><div class="d-line"><span>${s==="me"?esc(profile.name):D.ch.name}</span><span class="lp"></span></div><div class="d-lpbar"><div class="d-lpfill"></div></div></div>
       <button class="d-pile gy" aria-label="Cimetière"><b></b></button><div class="d-pile deck" aria-label="Deck"><b></b></div>`;
     bar.querySelector(".lp").textContent = S.lp;
     const fill = bar.querySelector(".d-lpfill");
@@ -4114,7 +4264,85 @@ function endDuel(D, win){
   onSheet("shM", ()=>openDuelMenu());
 }
 
+/* =====================================================================
+   V4 — ICÔNES, NAVIGATION, PROFIL, ÉCRAN VS
+   ===================================================================== */
+const ICONS = { // dessinées sur une grille de 24
+  home:"M3 11l9-7 9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6", swords:"M4 4l10.5 10.5M20 4L9.5 14.5M6 13l5 5M18 13l-5 5M7.5 16.5L4 20M16.5 16.5L20 20",
+  book:"M12 6C10 4.4 7 4 4 4v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14", cards:"M4 7l8-2.5 4 13L8 20zM14 5h6v14h-3", trophy:"M7 4h10v5a5 5 0 01-10 0zM7 5H4v2a3 3 0 003 3M17 5h3v2a3 3 0 01-3 3M12 14v4M8 20h8M9.5 18h5",
+  gem:"M6.500 4h11L22 10 12 21 2 10zM2 10h20", pack:"M6 3h12v18H6zM6 6.5h12M6 17.5h12M12 9l1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L9 11.300l2-.3z",
+  gear:"M4 7h8M18 7h2M4 17h2M12 17h8M15 4.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5zM9 14.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5z",
+  target:"M12 3a9 9 0 100 18 9 9 0 000-18zM12 7.500a4.500 4.500 0 100 9 4.500 4.500 0 000-9zM12 12h.01", shoe:"M3 8v9h18v-2c0-2-2-3-5-3.500L11 6 9 8c-2 1-4 1-6 0zM3 14h18M11.500 9l-2 1.500M13.500 11l-2 1.500",
+  flame:"M12 3c1 4 5 5.500 5 10.500A5 5 0 017 14c0-2 1-3 2-4 .3 1.500 1 2 2 2 1.500-2 .5-5.500 1-9z", spark:"M12 3l1.800 7.200L21 12l-7.200 1.800L12 21l-1.800-7.200L3 12l7.200-1.800z", save:"M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-7h8v7",
+  shelf:"M4 4h4v16H4zM8 6h4v14H8zM13 6.500l4-1 3.500 14-4 1z", sound:"M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.500 6.500a8 8 0 010 11", vibe:"M8 4h8v16H8zM4.500 8v8M19.500 8v8", trade:"M4 8h14l-4-4M20 16H6l4 4", chart:"M4 20h16M7 20v-7M12 20V6M17 20v-10",
+  back:"M19 12H5M11 6l-6 6 6 6", close:"M6 6l12 12M18 6L6 18", map:"M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14", arena:"M3 9c0-2 4-4 9-4s9 2 9 4-4 4-9 4-9-2-9-4zM3 9v6c0 2 4 4 9 4s9-2 9-4V9M8 13v5M16 13v5",
+  crown:"M4 18L3 7l5 4 4-7 4 7 5-4-1 11z", fusion:"M4 6h4l8 12h4M4 18h4l2-3M14 9l2-3h4M17.500 3.500L20 6l-2.500 2.500M17.500 15.500L20 18l-2.500 2.500", flag:"M5 21V4M5 4c5-2.500 8 2.500 14 0v9c-6 2.500-9-2.500-14 0", search:"M10.500 4a6.500 6.500 0 100 13 6.500 6.500 0 000-13zM15.500 15.500L20 20",
+  shield:"M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z", dagger:"M20 4l-9.500 9.500M20 4l-1 4-8 7-2-2 7-8zM6.500 12l5.500 5.500M8.500 15.500L4 20", grave:"M6 21V10a6 6 0 0112 0v11zM4 21h16M12 8v7M9.500 10.500h5", heart:"M12 20C5 15 3 12 3 8.500A4.500 4.500 0 0112 7a4.500 4.500 0 019 1.500C21 12 19 15 12 20z",
+  star:"M12 3l2.700 5.800 6.300.7-4.700 4.300 1.300 6.200L12 16.900 6.400 20l1.300-6.200L3 9.500l6.300-.7z", burst:"M12 2l2 6 5-3-2 5 6 2-6 2 2 5-5-3-2 6-2-6-5 3 2-5-6-2 6-2-2-5 5 3z", hammer:"M14 4l6 6-3 3-6-6zM12.500 8.500L4 17l3 3 8.500-8.500", users:"M9 5a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5.500a3 3 0 010 6M18 14.500c2.500.7 3.500 2.700 3.500 5.500",
+  lock:"M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3", check:"M5 12.500l4.500 4.500L19 7.500", user:"M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-5 3.500-7 8-7s8 2 8 7", card:"M6 3h12v18H6zM8.500 6h7v7h-7zM8.500 16h7M8.500 18.500h4" };
+const EMOJI = { "💎":"gem","🎁":"pack","📦":"pack","📖":"book","🃏":"cards","⚔":"swords","🏆":"trophy","⚙":"gear","🎯":"target","👟":"shoe","🚶":"shoe","🔥":"flame","✨":"spark","💿":"spark","💾":"save","📚":"shelf","🔊":"sound","📳":"vibe","🤝":"trade","📊":"chart","⬅":"back","✕":"close",
+  "🗺":"map","🏟":"arena","👑":"crown","🔀":"fusion","🏳":"flag","🔍":"search","🔎":"search","🛡":"shield","🗡":"dagger","🪦":"grave","❤":"heart","🤍":"heart0","⭐":"star","🌟":"star","🎉":"star","💥":"burst","🔨":"hammer","👥":"users","🔴":"burst","🎴":"card" };
+const EMO_RE = new RegExp("(?:" + Object.keys(EMOJI).join("|") + ")(?:\\u200d[\\u2642\\u2640])?\\ufe0f?", "gu");
+const icon = n => `<svg class="ic ic-${n}" aria-hidden="true"><use href="#i-${n.replace("0","")}"/></svg>`;
+document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(ICONS).map(([k,d])=>`<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${d}"/></symbol>`).join("")}</svg>`);
+/* Remplace les emojis par nos icônes, partout et au fil de l'eau */
+function iconize(root){
+  if(root.nodeType === 3){ swapIcons(root); return; }
+  if(root.nodeType !== 1 || root.namespaceURI.endsWith("svg")) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
+  while(w.nextNode()) list.push(w.currentNode);
+  list.forEach(swapIcons);
+}
+function swapIcons(t){
+  const p = t.parentNode; EMO_RE.lastIndex = 0;
+  if(!p || /^(SCRIPT|STYLE|OPTION|TEXTAREA|TITLE)$/.test(p.nodeName) || !EMO_RE.test(t.data)) return;
+  const f = document.createElement("span");
+  f.innerHTML = esc(t.data).replace(EMO_RE, m=> icon(EMOJI[m.replace(/[\u200d\u2642\u2640\ufe0f]/gu,"")]));
+  t.replaceWith(...f.childNodes);
+}
+iconize(document.body);
+new MutationObserver(ms=> ms.forEach(m=> m.type === "characterData" ? swapIcons(m.target) : m.addedNodes.forEach(iconize))).observe(document.body, { childList:true, subtree:true, characterData:true });
+
+/* ----- Barre du bas ----- */
+const NAV_OF = { home:"home", questsScreen:"home", settingsScreen:"home", profileScreen:"home", duelMenu:"duel", deckPicker:"album", albumScreen:"album", deckBuilder:"decks", savedDecks:"decks", trophyScreen:"trophy" };
+function syncNav(id){
+  const tab = id === "deckPicker" && pickerMode === "pick" ? "home" : NAV_OF[id];
+  document.body.classList.toggle("has-nav", !!tab);
+  document.querySelectorAll("#mainNav button").forEach(b=>{ const on = b.dataset.tab === tab; b.classList.toggle("on", on); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  document.getElementById(id).classList.toggle("root-screen", ["duelMenu","deckBuilder","trophyScreen"].includes(id) || (id === "deckPicker" && pickerMode === "album"));
+}
+
+/* ----- Profil ----- */
+const PROFILE_KEY = "duelAlbum_profile_v1";
+const profile = { name:"Duelliste", avatar:0, ...readJSON(PROFILE_KEY, {}) };
+const artUrl = id => `https://images.ygoprodeck.com/images/cards_cropped/${Number(id)}.jpg`;
+function paintAva(el){ el.style.backgroundImage = profile.avatar ? `url("${artUrl(profile.avatar)}")` : ""; el.innerHTML = profile.avatar ? "" : icon("user"); }
+function renderProfile(){ paintAva(document.getElementById("hudAva")); paintAva(document.getElementById("proAva")); document.getElementById("hudName").textContent = profile.name; }
+function setProfile(p){
+  Object.assign(profile, p); profile.name = String(profile.name).trim().slice(0,14) || "Duelliste";
+  writeJSON(PROFILE_KEY, profile); document.getElementById("proName").value = profile.name; renderProfile(); renderAvatars();
+}
+function openProfile(){ document.getElementById("proName").value = profile.name; document.getElementById("avaSearch").value = ""; renderProfile(); renderAvatars(); goTo("profileScreen"); }
+function renderAvatars(){
+  const q = document.getElementById("avaSearch").value.toLowerCase().trim(), g = document.getElementById("avaGrid");
+  const l = ownedCards().filter(c=>!q || c.name.toLowerCase().includes(q)).sort((a,b)=> favs.has(b.id)-favs.has(a.id) || RARITY_WEIGHT[b.rarity]-RARITY_WEIGHT[a.rarity] || a.name.localeCompare(b.name)).slice(0,60);
+  g.innerHTML = (q ? "" : `<button data-id="0" aria-label="Sans carte">${icon("user")}</button>`) + l.map(c=>`<button data-id="${c.id}" aria-label="${esc(c.name)}" style="background-image:url('${artUrl(c.id)}')"></button>`).join("");
+  g.querySelectorAll("button").forEach(b=>{ b.classList.toggle("on", Number(b.dataset.id) === Number(profile.avatar)); b.onclick = ()=>{ sfx("tap"); setProfile({ avatar:Number(b.dataset.id) }); }; });
+}
+
+/* ----- Écran VS (un appui pour passer) ----- */
+async function vsScreen(D){
+  const el = document.createElement("div"); el.className = "vs"; el.dataset.testid = "vs";
+  el.innerHTML = `<div class="half o" style="background-color:${D.ch.color};background-image:url('${artUrl(D.ch.iconCardId)}')"><b>${esc(D.ch.name)}</b><i>${D.op.lp} LP</i></div>
+    <div class="half m" style="${profile.avatar ? `background-image:url('${artUrl(profile.avatar)}')` : ""}">${profile.avatar ? "" : icon("user")}<b>${esc(profile.name)}</b><i>${D.me.lp} LP</i></div>
+    <div class="vv">VS</div>${D.mode.line ? `<p>« ${esc(D.mode.line)} »</p>` : ""}`;
+  document.getElementById("duelScreen").appendChild(el); sfx("secret");
+  await Promise.race([pause(D.mode.line ? 4200 : 2600), new Promise(r=> el.onclick = r)]);
+  el.remove();
+}
+
 /* ===== Init ===== */
+renderProfile(); syncNav("home");
 loadCards();
 refreshHud();
 resumeMotion();
