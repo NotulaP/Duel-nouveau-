@@ -725,6 +725,131 @@ html,body{
 .chip-odds{ font-size:9px; font-weight:800; opacity:.75; margin-left:3px; }
 .filter-chip.active .chip-odds{ opacity:1; }
 
+
+/* =====================================================================
+   V2 — AJOUTS (accueil, duel, succès, réglages, atelier)
+   ===================================================================== */
+html{ padding-top:0; padding-bottom:0; }
+.screen.active{ height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+@supports (height:100dvh){ .screen.active{ height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); } }
+button:focus-visible, select:focus-visible, input:focus-visible{ outline:2px solid var(--gold-2); outline-offset:2px; }
+#home{ overflow-y:auto; padding-bottom:88px; }
+#home > *{ flex-shrink:0; }
+.hud-gear{ width:32px; height:32px; border-radius:50%; background:rgba(0,0,0,0.35); border:1px solid var(--panel-border); color:#f2f1fb; font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
+.pity-line{ font-size:11px; color:#b8b3de; text-align:center; margin-top:10px; }
+.pity-line b{ color:var(--rar-ultra); }
+.home-tiles{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; width:100%; max-width:400px; margin-top:14px; }
+.home-tile{ position:relative; padding:11px 2px 9px; border-radius:14px; border:1px solid var(--panel-border); background:rgba(255,255,255,0.05); color:#f2f1fb; font-size:11.5px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; font-family:inherit; }
+.home-tile span:first-child{ font-size:21px; line-height:1; }
+.home-tile:active{ transform:scale(.96); }
+.home-tile.duel{ background:linear-gradient(160deg,rgba(239,68,68,0.38),rgba(168,85,247,0.25)); border-color:rgba(255,150,150,0.4); }
+.home-tile .fab-dot{ animation:none; }
+@media (max-height:740px){ #home .pack{ width:112px; height:158px; } #home .pack-zone{ padding:9px 0; } #home .pack-emblem{ width:44px; height:44px; margin-bottom:34px; } #home .pack-caption{ font-size:9px; letter-spacing:1px; } #home .pack-caption-char{ font-size:8px; letter-spacing:1px; } #home .progress-wrap{ margin-top:8px; } #home .home-title{ font-size:24px; } #home .bottom-nav{ margin-top:4px !important; padding-bottom:0 !important; } #home .home-tiles, #home .pity-line{ margin-top:8px; } }
+#summaryScreen{ justify-content:flex-start; overflow-y:auto; padding-top:40px; }
+#summaryScreen::before, #summaryScreen::after{ content:""; margin:auto; }
+#summaryScreen > *{ flex-shrink:0; }
+.summary-card .sum-dot{ position:absolute; bottom:4px; left:4px; width:10px; height:10px; border-radius:50%; }
+.summary-btns{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+.lock{ cursor:pointer; }
+.cardMini .fav-ico{ position:absolute; top:2px; right:4px; font-size:11px; }
+.craft-ghost{ filter:grayscale(1) brightness(.55); }
+.lb-actions{ display:flex; gap:8px; margin-top:10px; }
+.lb-actions .convert-btn{ margin-top:0; }
+.fav-btn{ flex:0 0 48px; border-radius:14px; border:1px solid var(--panel-border); background:rgba(255,255,255,0.07); font-size:18px; color:#fff; cursor:pointer; min-height:42px; }
+.card-info .desc{ white-space:pre-line; }
+
+/* Deck builder : la zone du deck défile, la collection reste visible */
+.db-current{ max-height:36vh; overflow-y:auto; flex-shrink:0; }
+.db-filters{ display:flex; gap:6px; padding:8px 12px 0; }
+.db-filters .search-input{ flex:1; min-width:0; }
+.db-filters .sort-select{ flex:0 0 118px; }
+.search-input{ font-size:14px; }
+.sort-select{ font-size:12px; min-width:0; }
+.sort-row{ width:100%; }
+.pack-caption{ left:16px; right:16px; text-align:center; line-height:1.35; }
+.toast{ bottom:auto; top:calc(env(safe-area-inset-top) + 58px); transform:translateX(-50%) translateY(-20px); width:max-content; max-width:86vw; text-align:center; pointer-events:none; }
+
+/* Succès et réglages */
+.list-screen{ justify-content:flex-start !important; }
+.list-body{ width:100%; max-width:480px; flex:1; overflow-y:auto; padding:12px 14px 40px; display:flex; flex-direction:column; gap:12px; }
+.list-body > *{ flex-shrink:0; }
+.stat-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.stat-cell{ background:rgba(0,0,0,0.25); border-radius:10px; padding:8px 4px; text-align:center; font-size:10.5px; color:#b8b3de; }
+.stat-cell b{ display:block; font-size:17px; color:#fff; font-variant-numeric:tabular-nums; }
+.tro-ico{ font-size:22px; width:30px; text-align:center; }
+.tier-pips{ letter-spacing:1px; color:var(--gold); }
+.set-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; font-size:13px; font-weight:600; }
+.set-row + .set-row{ border-top:1px dashed rgba(255,255,255,0.08); }
+.switch{ width:50px; height:28px; border-radius:14px; border:none; background:rgba(255,255,255,0.18); position:relative; cursor:pointer; flex-shrink:0; }
+.switch::after{ content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:transform .2s; }
+.switch[aria-checked="true"]{ background:#3fa87a; }
+.switch[aria-checked="true"]::after{ transform:translateX(22px); }
+.set-help{ font-size:12px; line-height:1.45; color:#b8b3de; margin:0 0 10px; }
+
+/* Choix de l'adversaire */
+.seg{ display:flex; gap:6px; }
+.seg button{ flex:1; padding:10px 4px; border-radius:12px; border:1px solid var(--panel-border); background:var(--panel); color:#c9c4ee; font-size:12px; font-weight:800; cursor:pointer; font-family:inherit; }
+.seg button.active{ background:linear-gradient(135deg,var(--gold),#c88a19); color:#241a00; border-color:transparent; }
+.opp-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.opp{ border-radius:14px; border:1.5px solid rgba(255,255,255,0.09); background:linear-gradient(160deg, rgba(255,255,255,0.07), rgba(0,0,0,0.35)); padding:10px 4px 8px; color:#f2f1fb; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:5px; font-family:inherit; }
+.opp:active{ transform:scale(.97); }
+.opp-face{ width:58px; height:58px; border-radius:50%; border:2px solid var(--charColor); background-color:var(--charColor); background-size:cover; background-position:center 18%; display:flex; align-items:center; justify-content:center; font-size:24px; }
+.opp-name{ font-family:Georgia,serif; font-weight:800; font-size:13px; }
+.opp-stars{ font-size:11px; letter-spacing:1px; color:rgba(255,255,255,0.25); }
+.opp-stars i{ font-style:normal; color:var(--gold); }
+
+/* Terrain de duel */
+#duelScreen{ justify-content:flex-start; align-items:stretch; padding:8px 8px 10px; gap:6px; overflow:hidden; background:radial-gradient(ellipse at 50% 42%, rgba(120,70,200,0.28), transparent 62%); }
+.d-bar{ display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.d-face{ width:36px; height:36px; border-radius:50%; background-size:cover; background-position:center 18%; border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+.d-who{ flex:1; min-width:0; }
+.d-line{ display:flex; justify-content:space-between; font-size:12px; font-weight:800; margin-bottom:3px; font-variant-numeric:tabular-nums; }
+.d-lpbar{ height:7px; border-radius:4px; background:rgba(255,255,255,0.1); overflow:hidden; }
+.d-lpfill{ height:100%; background:linear-gradient(90deg,#3fa87a,#4ade80); transition:width .5s; }
+.d-lpfill.low{ background:linear-gradient(90deg,#b91c1c,#ef4444); }
+.d-counts{ font-size:11px; color:#c9c4ee; white-space:nowrap; }
+.d-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; width:100%; max-width:400px; margin:0 auto; }
+.d-row.mon{ flex:1 1 0; min-height:0; max-height:205px; }
+.d-row.trap{ height:26px; flex-shrink:0; }
+.d-zone{ border:1px dashed rgba(255,255,255,0.16); border-radius:10px; min-height:0; min-width:0; position:relative; display:flex; align-items:center; justify-content:center; }
+.d-trap{ width:100%; height:100%; border-radius:8px; background:linear-gradient(135deg,#a15477,#5c2742); border:1px solid rgba(255,255,255,0.25); color:#fff; font-size:10px; font-weight:800; cursor:pointer; padding:0; font-family:inherit; }
+.d-card{ position:relative; height:100%; width:100%; border-radius:9px; overflow:hidden; border:2px solid #c47a3d; background:#1b1440; padding:0; color:#fff; cursor:pointer; display:flex; flex-direction:column; font-family:inherit; }
+.d-card.f-normal{ border-color:#dcbf5c; } .d-card.f-fusion{ border-color:#9a78b6; } .d-card.f-synchro{ border-color:#ddd; } .d-card.f-xyz{ border-color:#666; }
+.d-card.f-link{ border-color:#5a7db8; } .d-card.f-ritual{ border-color:#8aa6d0; } .d-card.f-spell{ border-color:#3fa88b; } .d-card.f-trap{ border-color:#c06f93; }
+.d-art{ flex:1; min-height:0; width:100%; background-size:cover; background-position:center; background-color:#2a2158; }
+.d-nm{ font-size:9.5px; line-height:1.15; font-weight:700; padding:2px 3px; height:26px; overflow:hidden; text-align:center; background:rgba(0,0,0,0.55); width:100%; }
+.d-st{ font-size:11px; font-weight:800; padding:2px 0 3px; text-align:center; background:rgba(0,0,0,0.8); width:100%; font-variant-numeric:tabular-nums; }
+.d-st.up{ color:#7ef0a6; } .d-st.down{ color:#ff9a9a; }
+.d-card.def .d-art{ filter:saturate(.45) brightness(.7); }
+.d-card.def{ border-style:double; border-width:4px; }
+.d-tag{ position:absolute; top:3px; left:3px; font-size:9px; font-weight:800; background:rgba(0,0,0,0.75); border-radius:6px; padding:2px 5px; }
+.d-card.can{ box-shadow:0 0 0 2px rgba(255,232,154,0.75), 0 0 14px rgba(240,193,75,0.55); }
+.d-card.target{ box-shadow:0 0 0 3px #ff5a5a, 0 0 18px rgba(255,80,80,0.8); }
+.d-card.src{ box-shadow:0 0 0 3px #5cd0ff; }
+.d-mid{ flex-shrink:0; min-height:36px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:12px; font-weight:700; color:var(--gold-2); padding:2px 6px; border-top:1px solid rgba(240,193,75,0.25); border-bottom:1px solid rgba(240,193,75,0.25); }
+.d-hand{ display:flex; gap:6px; overflow-x:auto; height:116px; flex-shrink:0; padding:4px 2px; scrollbar-width:none; }
+.d-hand::-webkit-scrollbar{ display:none; }
+.d-hand .d-card{ flex:0 0 74px; }
+.d-hand .d-card:first-child{ margin-left:auto; } .d-hand .d-card:last-child{ margin-right:auto; }
+.d-hand .d-card.no{ opacity:.6; }
+.d-btns{ display:flex; gap:8px; flex-shrink:0; }
+.d-btns .nav-btn{ flex:1; padding:12px 8px; }
+.d-btns .nav-btn.quit{ flex:0 0 48px; }
+.lunge-me{ animation:lunge-me .38s ease; z-index:4; } .lunge-op{ animation:lunge-op .38s ease; z-index:4; }
+@keyframes lunge-me{ 55%{ transform:translateY(-34px) scale(1.08); } }
+@keyframes lunge-op{ 55%{ transform:translateY(34px) scale(1.08); } }
+.summon-in{ animation:summon-in .4s ease-out; }
+@keyframes summon-in{ 0%{ transform:scale(1.35); opacity:0; filter:brightness(3); } }
+.lp-hit{ animation:lp-hit .4s; }
+@keyframes lp-hit{ 25%{ transform:translateX(-7px); } 50%{ transform:translateX(7px); } 75%{ transform:translateX(-4px); } }
+.sheet-card{ width:170px; height:244px; margin:0 auto 10px; text-align:left; }
+.sheet-eff{ font-size:13px; line-height:1.4; color:#e6dfff; margin-bottom:6px; }
+.modal-btn.alt{ background:rgba(255,255,255,0.09); color:#f2f1fb; border:1px solid var(--panel-border); }
+.modal-btn:disabled{ opacity:.4; }
+.rules{ text-align:left; font-size:13px; line-height:1.45; color:#e6dfff; padding-left:18px; margin:0 0 6px; }
+.rules li{ margin-bottom:6px; }
+.modal-box{ max-height:88vh; overflow-y:auto; }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation-duration:.01s !important; animation-iteration-count:1 !important; } }
 </style>
 </head>
 <body>
@@ -740,6 +865,7 @@ html,body{
     </div>
     <div style="display:flex; gap:6px;">
       <div class="hud-badge gems" data-testid="hud-gems"><span class="ico">💎</span><span id="hudGems">0</span></div>
+      <button class="hud-gear" onclick="openSettings()" aria-label="Réglages" data-testid="btn-settings">⚙️</button>
     </div>
   </div>
 
@@ -785,8 +911,13 @@ html,body{
     <button class="nav-btn secondary" data-testid="open-x10" onclick="startOpening(10)">
       Ouvrir ×10 <span class="pack-price">💎1000</span>
     </button>
-    <button class="nav-btn" data-testid="btn-album" onclick="openDeckPicker('album')">📖 Album</button>
-    <button class="nav-btn" data-testid="btn-deckbuilder" onclick="openDeckBuilder()">🃏 Deck Builder</button>
+  </div>
+  <div class="pity-line" id="pityLine"></div>
+  <div class="home-tiles">
+    <button class="home-tile duel" data-testid="btn-duel" onclick="openDuelMenu()"><span>⚔️</span><span>Duel</span></button>
+    <button class="home-tile" data-testid="btn-album" onclick="openDeckPicker('album')"><span>📖</span><span>Album</span></button>
+    <button class="home-tile" data-testid="btn-deckbuilder" onclick="openDeckBuilder()"><span>🃏</span><span>Decks</span></button>
+    <button class="home-tile" data-testid="btn-trophies" onclick="openTrophies()"><span>🏆</span><span>Succès</span><span class="fab-dot hidden-el" id="trophyDot">0</span></button>
   </div>
   <div class="loading-note" id="loadingNote">Chargement des cartes…</div>
 
@@ -800,7 +931,7 @@ html,body{
 <!-- QUESTS SCREEN -->
 <div id="questsScreen" class="screen">
   <div class="album-header">
-    <button class="icon-btn" onclick="goTo('home')" data-testid="qs-back">⬅</button>
+    <button class="icon-btn" onclick="goHome()" data-testid="qs-back">⬅</button>
     <div class="col">
       <div class="album-title">Quêtes du jour</div>
       <div style="font-size:11px; color:#b8b3de; margin-top:2px;">Rotées toutes les 24h · <span id="questsDoneBadge">0/0</span></div>
@@ -840,11 +971,14 @@ html,body{
 
 <!-- SUMMARY -->
 <div id="summaryScreen" class="screen">
-  <p class="summary-title display-font">Booster ouvert !</p>
+  <p class="summary-title display-font" id="summaryTitle">Booster ouvert !</p>
   <p class="summary-sub" id="summarySub"></p>
   <div class="summary-grid" id="summaryGrid"></div>
   <div class="rewards-line" id="rewardsLine"></div>
-  <button class="nav-btn primary" data-testid="btn-continue" onclick="finishPack()">Continuer</button>
+  <div class="summary-btns">
+    <button class="nav-btn primary" data-testid="btn-continue" onclick="finishPack()">Continuer</button>
+    <button class="nav-btn secondary hidden-el" id="openAllBtn" data-testid="btn-open-all" onclick="openAllRemaining()">Tout ouvrir</button>
+  </div>
 </div>
 
 <!-- ALBUM -->
@@ -867,6 +1001,8 @@ html,body{
       <button class="filter-chip" data-rar="Ultra" onclick="setRarityFilter('Ultra', this)">Ultra</button>
       <button class="filter-chip" data-rar="Secret" onclick="setRarityFilter('Secret', this)">Secret</button>
       <button class="filter-chip" data-rar="owned" onclick="setRarityFilter('owned', this)" data-testid="filter-owned">Possédées</button>
+      <button class="filter-chip" data-rar="missing" onclick="setRarityFilter('missing', this)" data-testid="filter-missing">Manquantes</button>
+      <button class="filter-chip" data-rar="fav" onclick="setRarityFilter('fav', this)" data-testid="filter-fav">❤️ Favoris</button>
     </div>
   </div>
   <div class="sort-row">
@@ -877,6 +1013,10 @@ html,body{
       <option value="recent">Récentes (obtenues en dernier)</option>
       <option value="oldest">Anciennes (obtenues en premier)</option>
       <option value="name">Nom (A → Z)</option>
+      <option value="atk">ATK (plus forte d'abord)</option>
+    </select>
+    <select class="sort-select" id="albumKind" style="flex:0 0 112px;" aria-label="Type de carte" onchange="renderAlbum()">
+      <option value="all">Tout type</option><option value="monster">Monstres</option><option value="spell">Magies</option><option value="trap">Pièges</option>
     </select>
   </div>
   <div id="albumGrid"></div>
@@ -885,7 +1025,7 @@ html,body{
 <!-- DECK PICKER -->
 <div id="deckPicker" class="screen">
   <div class="album-header">
-    <button class="icon-btn" onclick="goTo('home')" data-testid="dp-back">⬅</button>
+    <button class="icon-btn" onclick="goHome()" data-testid="dp-back">⬅</button>
     <div class="col">
       <div class="album-title">Choisis un deck</div>
       <div style="font-size:11px; color:#b8b3de; margin-top:2px;">Le booster ne contiendra que des cartes de ce personnage</div>
@@ -897,7 +1037,7 @@ html,body{
 <!-- DECK BUILDER -->
 <div id="deckBuilder" class="screen">
   <div class="album-header db-header">
-    <button class="icon-btn" onclick="goTo('home')" data-testid="db-back">⬅</button>
+    <button class="icon-btn" onclick="goHome()" data-testid="db-back">⬅</button>
     <div class="col">
       <div class="db-title" id="dbCurrentName">Nouveau deck</div>
       <div class="db-stats">
@@ -909,11 +1049,18 @@ html,body{
   </div>
   <div class="db-actions" style="padding:6px 12px 0;">
     <button class="db-btn" onclick="clearDeck()" data-testid="db-clear">Vider</button>
+    <button class="db-btn" onclick="autoDeck()" data-testid="db-auto">✨ Auto</button>
     <button class="db-btn primary" onclick="saveCurrentDeck()" data-testid="db-save">💾 Sauvegarder</button>
   </div>
   <div class="db-current">
     <div class="db-current-title" id="dbCurrentTitle">Deck en cours</div>
     <div class="db-current-grid" id="dbCurrentGrid"></div>
+  </div>
+  <div class="db-filters">
+    <input id="dbSearch" class="search-input" placeholder="🔎 Rechercher…" aria-label="Rechercher dans ta collection" oninput="renderDbCollectionGrid()">
+    <select id="dbKind" class="sort-select" aria-label="Type de carte" onchange="renderDbCollectionGrid()">
+      <option value="all">Tout type</option><option value="monster">Monstres</option><option value="spell">Magies</option><option value="trap">Pièges</option>
+    </select>
   </div>
   <div class="db-collection">
     <div class="db-col-title">Ta collection (touche pour ajouter, max 3 par carte)</div>
@@ -954,6 +1101,77 @@ html,body{
   </div>
 </div>
 
+<!-- SUCCÈS -->
+<div id="trophyScreen" class="screen list-screen">
+  <div class="album-header">
+    <button class="icon-btn" onclick="goHome()" aria-label="Retour">⬅</button>
+    <div class="col"><div class="album-title">Succès et statistiques</div></div>
+  </div>
+  <div class="list-body">
+    <div class="panel-card"><div class="panel-title"><span>📊 Ta progression</span></div><div class="stat-grid" id="statGrid"></div></div>
+    <div class="panel-card"><div class="panel-title"><span>🏆 Succès</span></div><div id="trophyList"></div></div>
+  </div>
+</div>
+
+<!-- RÉGLAGES -->
+<div id="settingsScreen" class="screen list-screen">
+  <div class="album-header">
+    <button class="icon-btn" onclick="goHome()" aria-label="Retour">⬅</button>
+    <div class="col"><div class="album-title">Réglages</div></div>
+  </div>
+  <div class="list-body">
+    <div class="panel-card">
+      <div class="set-row"><span>🔊 Sons</span><button class="switch" id="swSound" role="switch" aria-label="Sons" onclick="toggleSetting('sound')"></button></div>
+      <div class="set-row"><span>📳 Vibrations (Android)</span><button class="switch" id="swVibe" role="switch" aria-label="Vibrations" onclick="toggleSetting('vibe')"></button></div>
+    </div>
+    <div class="panel-card">
+      <div class="panel-title"><span>💾 Sauvegarde</span></div>
+      <p class="set-help">Ta partie est enregistrée seulement dans ce navigateur. Exporte-la de temps en temps pour ne rien perdre, ou pour changer de téléphone.</p>
+      <button class="modal-btn" onclick="exportSave()">Exporter ma partie</button>
+      <button class="modal-btn alt" onclick="document.getElementById('importFile').click()">Importer une partie</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importSave(this)">
+    </div>
+  </div>
+</div>
+
+<!-- DUEL : choix de l'adversaire -->
+<div id="duelMenu" class="screen list-screen">
+  <div class="album-header">
+    <button class="icon-btn" onclick="goHome()" aria-label="Retour">⬅</button>
+    <div class="col"><div class="album-title">Duel</div><div style="font-size:11px; color:#b8b3de; margin-top:2px;" id="duelRecord"></div></div>
+    <button class="icon-btn" onclick="showDuelRules()" aria-label="Règles">?</button>
+  </div>
+  <div class="list-body">
+    <div class="panel-card">
+      <div class="panel-title"><span>Ton deck</span></div>
+      <select class="sort-select" id="duelDeckSelect" style="width:100%; padding:10px 28px 10px 12px;" aria-label="Ton deck"></select>
+    </div>
+    <div class="seg" id="duelDiff"></div>
+    <div style="font-size:12px; color:#b8b3de; text-align:center;" id="duelReward"></div>
+    <div class="opp-grid" id="oppGrid"></div>
+  </div>
+</div>
+
+<!-- DUEL : terrain -->
+<div id="duelScreen" class="screen">
+  <div class="d-bar" id="barOp"></div>
+  <div class="d-row trap" id="trapOp"></div>
+  <div class="d-row mon" id="monOp"></div>
+  <div class="d-mid" id="duelLog" aria-live="polite"></div>
+  <div class="d-row mon" id="monMe"></div>
+  <div class="d-row trap" id="trapMe"></div>
+  <div class="d-bar" id="barMe"></div>
+  <div class="d-hand" id="duelHand"></div>
+  <div class="d-btns">
+    <button class="nav-btn quit" onclick="quitDuel()" aria-label="Abandonner">🏳️</button>
+    <button class="nav-btn primary" id="duelEndBtn" onclick="duelEndButton()">Fin du tour</button>
+  </div>
+</div>
+
+<div id="sheet" class="modal-overlay" onclick="if(event.target.id==='sheet' && !sheetLocked) closeSheet()">
+  <div class="modal-box" id="sheetBox"></div>
+</div>
+
 <!-- Lightbox -->
 <div id="lightbox" onclick="if(event.target.id==='lightbox') closeLightbox()">
   <div class="lb-tap-zone left" onclick="closeLightbox()"></div>
@@ -989,7 +1207,7 @@ function refreshHud(){
   document.getElementById("hudXp").textContent = `${player.xp}/${player.level*100} xp`;
   document.getElementById("hudGems").textContent = player.gems;
 }
-function addXP(a){ player.xp += a; while(player.xp >= player.level*100){ player.xp -= player.level*100; player.level++; toast("🎉 Niveau "+player.level+" !"); } savePlayer(); }
+function addXP(a){ player.xp += a; while(player.xp >= player.level*100){ player.xp -= player.level*100; player.level++; player.gems += 100; if(player.level%5===0){ stepState.freePacks = (stepState.freePacks||0)+1; saveSteps(); renderSteps(); } toast("🎉 Niveau "+player.level+" ! +100 💎"+(player.level%5===0?" +1 🎁":"")); } savePlayer(); }
 function addGems(a){ player.gems += a; savePlayer(); }
 
 /* ===== State ===== */
@@ -1006,6 +1224,7 @@ let albumCharacterFilter = null; // null = tous, sinon character id
 let albumSort = "rarity-desc"; // rarity-desc | rarity-asc | recent | oldest | name
 let pickerMode = "pick";        // "pick" ou "album"
 let pendingPacks = 1; // pour ouverture ×10
+let sessionTotal = 1;
 let sessionRewards = { xp:0, gems:0 };
 
 function loadCollection(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }catch(e){ return {}; } }
@@ -1017,13 +1236,20 @@ function goTo(id){
 }
 
 /* ===== Toast ===== */
-let toastTimer;
+const toastQueue = [];
+let toastOn = false;
 function toast(msg){
+  if(toastQueue.includes(msg) || toastQueue.length >= 4) return;
+  toastQueue.push(msg);
+  if(!toastOn) nextToast();
+}
+function nextToast(){
   const t = document.getElementById("toast");
-  t.textContent = msg;
+  if(!toastQueue.length){ toastOn = false; return; }
+  toastOn = true;
+  t.textContent = toastQueue[0];
   t.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=> t.classList.remove("show"), 1800);
+  setTimeout(()=>{ toastQueue.shift(); t.classList.remove("show"); setTimeout(nextToast, 200); }, 1500);
 }
 
 /* ===== Load cards: API FR -> fallback local JSON ===== */
@@ -1051,15 +1277,14 @@ async function loadCards(){
       def: (c.def ?? ""),
       image: c.card_images[0].image_url
     }));
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ ts:Date.now(), cards: allCards }));
+    writeJSON(CACHE_KEY, { ts:Date.now(), cards: allCards });
     loaded = true; onCardsReady(); return;
   }catch(e){ /* fallback */ }
   // 2) fallback local JSON (offline / API bloquée)
   try{
     const res2 = await fetch("cards_fr.json");
     const local = await res2.json();
-    allCards = local;
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ ts:Date.now(), cards: allCards }));
+    allCards = local; // volontairement pas mis en cache : on réessaiera l'API au prochain lancement
     loaded = true; onCardsReady();
   }catch(err){
     document.getElementById("loadingNote").textContent = "Impossible de charger les cartes. Vérifie ta connexion.";
@@ -1069,6 +1294,9 @@ function getCachedPool(){ try{ const raw = JSON.parse(localStorage.getItem(CACHE
 function onCardsReady(){
   document.getElementById("loadingNote").classList.add("hidden-el");
   autoConvertLegacyDuplicates();
+  hydrateCachedPools();
+  restorePending();
+  syncAbsoluteQuests();
   updateHomeProgress();
   renderCharStrip();
   updatePackForCharacter();
@@ -1106,7 +1334,7 @@ function rarityForCard(card){
   const id = Number(card.id);
   if(ICONIC_SECRET_IDS.has(id)) return "Secret";
   // Bêtes divines (Dieux Égyptiens etc.)
-  if(card.attribute === "DIVINE" || card.race === "Divine-Beast") return "Secret";
+  if(card.attribute === "DIVINE" || card.attribute === "DIVIN" || card.race === "Divine-Beast") return "Secret";
   const lvl = Number(card.level) || 0;
   const bucket = id % 1000;
   // Cartes Magie / Piège (pas de niveau)
@@ -1152,7 +1380,7 @@ const TYPE_FR = {
   "Pendulum Normal Monster":"Monstre Pendule Normal","Tuner Monster":"Monstre Syntoniseur",
   "Spirit Monster":"Monstre Esprit","Toon Monster":"Monstre Toon","Union Effect Monster":"Monstre d'Union",
   "Flip Effect Monster":"Monstre à Effet de Flip","Gemini Monster":"Monstre Gémeaux",
-  "Spell Card":"Carte Magie","Trap Card":"Carte Piège","Token":"Jeton",
+  "Spell Card":"Carte Magie","Trap Card":"Carte Piège","Token":"Jeton","Skill Card":"Carte Compétence","Synchro Tuner Monster":"Monstre Synchro Syntoniseur",
   "Normal Spell":"Magie Normale","Quick-Play Spell":"Magie Rapide","Continuous Spell":"Magie Continue",
   "Ritual Spell":"Magie Rituelle","Field Spell":"Magie de Terrain","Equip Spell":"Magie Équipement",
   "Normal Trap":"Piège Normal","Continuous Trap":"Piège Continu","Counter Trap":"Contre-Piège"
@@ -1189,7 +1417,11 @@ function croppedImageUrl(card){
   const id = m ? m[1] : String(card.id||"");
   return `https://images.ygoprodeck.com/images/cards_cropped/${id}.jpg`;
 }
+// L'API renvoie parfois les attributs en anglais
+const ATTR_FR = { LIGHT:"LUMIÈRE", DARK:"TÉNÈBRES", FIRE:"FEU", WATER:"EAU", WIND:"VENT", EARTH:"TERRE", DIVINE:"DIVIN" };
+function attrFr(a){ return ATTR_FR[a] || a || ""; }
 function attrShort(a){
+  a = attrFr(a);
   const map = { "TÉNÈBRES":"TÉN","LUMIÈRE":"LUM","FEU":"FEU","EAU":"EAU","VENT":"VNT","TERRE":"TER","DIVIN":"DIV" };
   return map[a] || (a ? a.substring(0,3).toUpperCase() : "");
 }
@@ -1198,7 +1430,7 @@ function renderFrenchCard(card){
   const isMonster = frame === "f-normal" || frame === "f-effect" || frame === "f-ritual" ||
                     frame === "f-fusion" || frame === "f-synchro" || frame === "f-xyz" || frame === "f-link";
   const attrHtml = card.attribute
-    ? `<div class="fr-attribute fr-attr-${card.attribute}">${attrShort(card.attribute)}</div>` : "";
+    ? `<div class="fr-attribute fr-attr-${attrFr(card.attribute)}">${attrShort(card.attribute)}</div>` : "";
   const levelHtml = (isMonster && card.level && card.level !== "")
     ? `<div class="fr-level">${"★".repeat(Math.min(card.level,12))}</div>`
     : (frame === "f-spell" || frame === "f-trap")
@@ -1332,7 +1564,7 @@ async function loadCharacterPool(char){
   pool.forEach(c=> map.set(c.id, c));
   pool = Array.from(map.values());
   if(pool.length === 0) return null; // aucun résultat
-  localStorage.setItem(cacheKey, JSON.stringify(pool));
+  writeJSON(cacheKey, pool);
   return pool;
 }
 
@@ -1445,6 +1677,7 @@ function renderDeckPicker(){
       : "Le booster ne contiendra que des cartes de ce personnage";
   }
   const groups = [
+    { label:"Général", chars:CHARACTERS.filter(c=>c.id==="all") },
     { label:"Duel Monsters", chars:CHARACTERS.filter(c=>CHAR_SERIES[c.id]==="dm") },
     { label:"Yu-Gi-Oh! GX", chars:CHARACTERS.filter(c=>CHAR_SERIES[c.id]==="gx") },
     { label:"Yu-Gi-Oh! 5D's", chars:CHARACTERS.filter(c=>CHAR_SERIES[c.id]==="5ds") }
@@ -1471,7 +1704,7 @@ function renderDeckPicker(){
       const ownedCount = ch.id === "all"
         ? Object.keys(collection).length
         : (pool ? pool.filter(c=>collection[c.id]).length : 0);
-      const totalCount = ch.id === "all" ? allCards.length : (pool ? pool.length : "…");
+      const totalCount = ch.id === "all" ? knownCards().length : (pool ? pool.length : "…");
       const bottomLabel = pickerMode === "album"
         ? `${ownedCount}/${totalCount} possédées`
         : `${count} cartes`;
@@ -1523,6 +1756,7 @@ async function openCharacterAlbum(charId){
   renderAlbum();
   goTo("albumScreen");
   refreshHud();
+  trackQuestEvent("album", 1); syncAbsoluteQuests();
 }
 
 async function pickDeckAndReturn(id){
@@ -1554,7 +1788,9 @@ function buildPack(){
   const nonCommon = pool.filter(c => rarityForCard(c) !== "Commune");
   const cards = [];
   for(let i=0;i<4;i++) cards.push(pickRandom(pool));
-  cards.push(nonCommon.length ? pickRandom(nonCommon) : pickRandom(pool));
+  // Garantie : Ultra ou Secret au plus tard au 15e booster sans
+  const top = stats.pity >= PITY_MAX-1 ? pool.filter(c => RARITY_WEIGHT[rarityForCard(c)] >= 3) : [];
+  cards.push(pickRandom(top.length ? top : nonCommon.length ? nonCommon : pool));
 
   workingCollection = JSON.parse(JSON.stringify(collection));
   let duplicateGems = 0;
@@ -1587,6 +1823,7 @@ function buildPack(){
 /* ===== Open ===== */
 function startOpening(count){
   if(!loaded){ toast("Chargement en cours…"); return; }
+  if(openingBusy) return; // évite de payer deux fois sur un double appui
   count = count || 1;
   // Utilise d'abord les boosters gratuits (pas)
   let freeUsed = 0;
@@ -1607,7 +1844,10 @@ function startOpening(count){
   }
   if(cost.gems) addGems(-cost.gems);
 
+  openingBusy = true;
   pendingPacks = count;
+  sessionTotal = count;
+  setPending(count);
   sessionRewards = { xp:0, gems:0 };
   const packEl = document.getElementById("packEl");
   const flash = document.getElementById("packFlash");
@@ -1629,6 +1869,7 @@ function startOpening(count){
       packEl.style.transform = "";
       if(flash) flash.classList.remove("show");
       if(count >= 10) trackQuestEvent("open10", 1);
+      openingBusy = false;
       openNextPack();
     }, 1000);
   }, 380);
@@ -1693,6 +1934,8 @@ function handleCardTap(){
   const card = currentPack[currentIndex];
   if(!card3d.classList.contains("flipped")){
     card3d.classList.add("flipped");
+    sfx(card.rarity === "Secret" ? "secret" : (card.rarity === "Ultra" || card.rarity === "Super") ? "rare" : "flip");
+    if(card.rarity === "Secret" || card.rarity === "Ultra") buzz([30,50,90]);
     hint.textContent = "Touche pour continuer";
     const isRare = (card.rarity === "Super" || card.rarity === "Ultra" || card.rarity === "Secret");
     if(isRare){
@@ -1721,8 +1964,7 @@ function handleCardTap(){
 }
 
 function skipReveals(){
-  // Révèle toutes les cartes restantes instantanément
-  for(let i=currentIndex; i<currentPack.length; i++){ /* déjà appliqué dans workingCollection */ }
+  if(!document.getElementById("opening").classList.contains("active")) return;
   showSummary();
 }
 
@@ -1745,64 +1987,37 @@ function burstParticles(){
 
 /* ===== Summary ===== */
 function showSummary(){
-  collection = workingCollection;
-  saveCollection();
-
+  if(!document.getElementById("opening").classList.contains("active")) return;
+  const r = commitPack(currentPack);
+  renderSummary(currentPack, r, sessionTotal > 1 ? `Booster ${sessionTotal+1-pendingPacks} / ${sessionTotal}` : "");
+  goTo("summaryScreen");
+}
+function renderSummary(cards, r, sub){
   const grid = document.getElementById("summaryGrid");
   grid.innerHTML = "";
-  currentPack.forEach(c=>{
+  cards.forEach(c=>{
     const div = document.createElement("div");
     div.className = "summary-card" + (c.isNew ? " new" : "");
     div.style.backgroundImage = `url(${c.image})`;
     div.style.cursor = "pointer";
     div.title = c.name;
+    div.innerHTML = `<span class="sum-dot rar-dot ${c.rarity}"></span>`;
     div.onclick = ()=> openLightbox(c);
     grid.appendChild(div);
   });
-
-  // Rewards du booster courant
-  const xpGain = 40;
-  let gemGain = 12;
-  if(currentPack.some(c=>c.rarity==="Secret")) gemGain = 60;
-  else if(currentPack.some(c=>c.rarity==="Ultra")) gemGain = 35;
-  else if(currentPack.some(c=>c.rarity==="Super")) gemGain = 20;
-  addXP(xpGain); addGems(gemGain);
-  sessionRewards.xp += xpGain; sessionRewards.gems += gemGain;
-
-  // Suivi des quêtes
-  trackQuestEvent("open", 1);
-  trackQuestEvent("openPack", 1);
-  const chId = currentCharacter().id;
-  if(chId !== "all"){
-    trackQuestEvent("char:"+chId, 1);
-    const s = CHAR_SERIES[chId];
-    if(s && s !== "misc") trackQuestEvent("series:"+s, 1);
-  }
-  const newCount = currentPack.filter(c=>c.isNew).length;
-  if(newCount > 0) trackQuestEvent("new", newCount);
-  if(currentPack.some(c=>c.rarity==="Super" || c.rarity==="Ultra" || c.rarity==="Secret")) trackQuestEvent("super", 1);
-  if(currentPack.some(c=>c.rarity==="Ultra" || c.rarity==="Secret")) trackQuestEvent("ultra", 1);
-  if(currentPack.some(c=>c.rarity==="Secret")) trackQuestEvent("secret", 1);
-  // Collection cumulée
-  trackQuestEvent("collection", Object.keys(collection).length - (quests.items.find(i=>questDef(i.id)?.evt==="collection")?.progress || 0));
-  // Niveau
-  trackQuestEvent("level", player.level);
-
-  // Doublons de ce booster convertis en gemmes
-  const dupBonus = pendingDuplicateGems || 0;
-  if(dupBonus > 0){ addGems(dupBonus); sessionRewards.gems += dupBonus; }
-  pendingDuplicateGems = 0;
-
-  document.getElementById("summarySub").textContent =
-    (pendingPacks > 1) ? `Booster ${11-pendingPacks} / 10` : "";
+  document.getElementById("summarySub").textContent = sub;
   document.getElementById("rewardsLine").innerHTML =
-    `<span>+<b>${xpGain}</b> XP</span> <span>+<b>${gemGain}</b> 💎</span>`
-    + (dupBonus > 0 ? ` <span>+<b>${dupBonus}</b> 💎 doublons</span>` : "");
-
-  goTo("summaryScreen");
+    `<span>+<b>${r.xp}</b> XP</span> <span>+<b>${r.gems}</b> 💎</span>`
+    + (r.dup > 0 ? ` <span>+<b>${r.dup}</b> 💎 doublons</span>` : "");
+  const all = document.getElementById("openAllBtn"), left = pendingPacks - 1;
+  all.classList.toggle("hidden-el", left < 1);
+  all.textContent = left > 1 ? `Ouvrir les ${left} restants` : "Ouvrir le dernier";
+  document.getElementById("summaryScreen").scrollTop = 0;
 }
 
 function finishPack(){
+  // un double appui ne doit pas sauter un booster
+  if(!document.getElementById("summaryScreen").classList.contains("active")) return;
   pendingPacks--;
   if(pendingPacks > 0){
     openNextPack();
@@ -1823,8 +2038,9 @@ function backFromAlbum(){
   }
 }
 function updateHomeProgress(){
-  const total = allCards.length;
+  const total = knownCards().length;
   const owned = Object.keys(collection).length;
+  renderPity(); renderTrophyDot();
   const pct = total ? Math.round((owned/total)*100) : 0;
   document.getElementById("progressCount").textContent = `${owned} / ${total} cartes`;
   document.getElementById("progressPercent").textContent = pct + "%";
@@ -1846,6 +2062,7 @@ function albumSortComparator(a, b){
     case "rarity-asc":  return (RARITY_WEIGHT[a.rarity]-RARITY_WEIGHT[b.rarity]) || a.name.localeCompare(b.name);
     case "recent":      return ((collection[b.id]?.obtainedAt||0) - (collection[a.id]?.obtainedAt||0)) || (RARITY_WEIGHT[b.rarity]-RARITY_WEIGHT[a.rarity]);
     case "oldest":      return ((collection[a.id]?.obtainedAt||Number.MAX_SAFE_INTEGER) - (collection[b.id]?.obtainedAt||Number.MAX_SAFE_INTEGER)) || (RARITY_WEIGHT[b.rarity]-RARITY_WEIGHT[a.rarity]);
+    case "atk":         return (num(b.atk)-num(a.atk)) || a.name.localeCompare(b.name);
     case "name":        return a.name.localeCompare(b.name);
     case "rarity-desc":
     default:            return (RARITY_WEIGHT[b.rarity]-RARITY_WEIGHT[a.rarity]) || a.name.localeCompare(b.name);
@@ -1858,7 +2075,7 @@ function renderAlbum(){
   // Détermine le pool actif : deck spécifique ou pool global
   const activePool = albumCharacterFilter && characterPools[albumCharacterFilter]
     ? characterPools[albumCharacterFilter]
-    : allCards;
+    : knownCards();
 
   const total = activePool.length;
   const owned = activePool.filter(c => collection[c.id]).length;
@@ -1867,7 +2084,7 @@ function renderAlbum(){
   document.getElementById("albumProgressText").textContent = `${owned}/${total} cartes possédées`;
 
   // En-tête du deck si filtré
-  const albumTitle = document.querySelector(".album-title");
+  const albumTitle = document.querySelector("#albumScreen .album-title");
   if(albumCharacterFilter){
     const ch = CHARACTERS.find(c=>c.id===albumCharacterFilter);
     if(albumTitle) albumTitle.textContent = `Album de ${ch.name}`;
@@ -1881,7 +2098,11 @@ function renderAlbum(){
     .map(c => ({ ...c, rarity: rarityForCard(c) }))
     .filter(c => {
       if(q && !c.name.toLowerCase().includes(q)) return false;
+      const kind = document.getElementById("albumKind").value;
+      if(kind !== "all" && cardKind(c) !== kind) return false;
       if(currentRarityFilter === "all") return true;
+      if(currentRarityFilter === "missing") return !collection[c.id];
+      if(currentRarityFilter === "fav") return favs.has(Number(c.id));
       if(currentRarityFilter === "owned") return !!collection[c.id];
       return c.rarity === currentRarityFilter;
     })
@@ -1898,10 +2119,12 @@ function renderAlbum(){
     if(entry){
       div.className = "cardMini";
       div.setAttribute("data-testid", "card-mini-"+card.id);
-      div.innerHTML = `<span class="rar-dot ${card.rarity}"></span><img src="${card.image}" alt="${card.name}">`;
+      div.innerHTML = `<span class="rar-dot ${card.rarity}"></span><img src="${esc(card.image)}" alt="${esc(card.name)}" loading="lazy" decoding="async">${favs.has(Number(card.id)) ? '<span class="fav-ico">❤️</span>' : ''}`;
       div.onclick = ()=> openLightbox(card);
     }else{
       div.className = "lock";
+      div.innerHTML = `<span class="rar-dot ${card.rarity}" style="position:absolute;top:4px;left:4px;width:10px;height:10px;border-radius:50%;opacity:.7;"></span>`;
+      div.onclick = ()=> openCraft(card);
     }
     grid.appendChild(div);
   });
@@ -1931,12 +2154,14 @@ function openLightbox(card){
       <p><b>Rareté :</b> ${RARITY_LABEL[rarity]}</p>
       <p><b>Type :</b> ${trType(card.humanReadableCardType || card.type)}</p>
       ${card.race ? `<p><b>Catégorie :</b> ${trRace(card.race)}</p>` : ""}
-      ${card.attribute ? `<p><b>Attribut :</b> ${card.attribute}</p>` : ""}
+      ${card.attribute ? `<p><b>Attribut :</b> ${attrFr(card.attribute)}</p>` : ""}
       ${card.level !== "" && card.level != null ? `<p><b>Niveau :</b> ⭐ ${card.level}</p>` : ""}
       ${statLine}
       <hr>
-      <p class="desc">${card.desc || ""}</p>
+      <p class="desc">${esc(card.desc)}</p>
       <p><b>Valeur si doublon :</b> +${DUPE_VALUE[rarity] || 10} 💎</p>
+      <p><b>En duel :</b> ${cardKind(card)==="monster" ? (tributesFor(card) ? tributesFor(card)+" sacrifice"+(tributesFor(card)>1?"s":"") : "invocation directe") : cardKind(card)==="other" ? "non jouable" : duelEffect(card).txt}</p>
+      ${entry ? `<div class="lb-actions"><button class="convert-btn" onclick="closeLightbox()">Fermer</button><button class="fav-btn" aria-label="Favori" aria-pressed="${favs.has(Number(card.id))}" onclick="toggleFav(${Number(card.id)}, this)">${favs.has(Number(card.id)) ? "❤️" : "🤍"}</button></div>` : ""}
     </div>`;
   document.getElementById("lightbox").classList.add("show");
   trackQuestEvent("detail", 1);
@@ -1988,6 +2213,11 @@ const QUEST_DEFS = [
   { id:"gx3",      title:"Ouvre 3 boosters GX",           target:3,  reward:{gems:60},   evt:"series:gx" },
   { id:"5ds3",     title:"Ouvre 3 boosters 5D's",         target:3,  reward:{gems:60},   evt:"series:5ds" },
   { id:"allseries",title:"Ouvre 1 booster de chaque série",target:3, reward:{gems:200, freePacks:1}, evt:"series:each" },
+  /* Duels et atelier */
+  { id:"duel2",    title:"Joue 2 duels",                  target:2,  reward:{gems:40},   evt:"duel" },
+  { id:"duelw1",   title:"Gagne 1 duel",                  target:1,  reward:{gems:50},   evt:"duelwin" },
+  { id:"duelw3",   title:"Gagne 3 duels",                 target:3,  reward:{gems:120, freePacks:1}, evt:"duelwin" },
+  { id:"craft1",   title:"Crée 1 carte manquante",        target:1,  reward:{gems:60},   evt:"craft" },
   /* Meta */
   { id:"album1",   title:"Consulte l'album",              target:1,  reward:{gems:10},   evt:"album" },
   { id:"detail3",  title:"Consulte 3 fiches de carte",    target:3,  reward:{gems:15},   evt:"detail" },
@@ -2105,7 +2335,7 @@ function claimQuest(id){
     stepState.freePacks = (stepState.freePacks||0) + def.reward.freePacks;
     saveSteps(); renderSteps();
   }
-  toast("Récompense reçue !");
+  toast("Récompense reçue !"); sfx("coin");
   saveQuests(); renderQuests();
 }
 function trackQuestEvent(evt, amount){
@@ -2196,6 +2426,7 @@ function renderSteps(){
   }
 }
 function addSteps(n){
+  if(stepState.date !== todayKey()) stepState = loadSteps(); // passage de minuit
   stepState.steps += n;
   stepState.totalSteps = (stepState.totalSteps||0) + n;
   // Vérifier les paliers atteints
@@ -2245,6 +2476,18 @@ function enableMotion(){
   } else {
     toast("Capteur non disponible sur cet appareil");
   }
+}
+
+/* Le capteur s'arrête à chaque fermeture : on le relance s'il avait été activé */
+function resumeMotion(){
+  if(!stepState.enabled || typeof DeviceMotionEvent === "undefined") return;
+  if(typeof DeviceMotionEvent.requestPermission === "function"){ // iOS : il faut un appui
+    document.addEventListener("click", ()=>{
+      DeviceMotionEvent.requestPermission()
+        .then(p=>{ if(p === "granted") window.addEventListener("devicemotion", onMotion, false); else { stepState.enabled = false; saveSteps(); renderSteps(); } })
+        .catch(()=>{});
+    }, { once:true });
+  } else window.addEventListener("devicemotion", onMotion, false);
 }
 
 /* Bouton test dev : simule des pas (double-tap sur l'icône 👟) */
@@ -2352,7 +2595,11 @@ const DECKS_KEY = "duelAlbum_decks_v1";
 let currentDeck = { name:"Nouveau deck", cards:[] };
 
 function openDeckBuilder(){
-  currentDeck = { name:"Nouveau deck", cards:[] };
+  // On reprend le brouillon en cours au lieu de l'effacer
+  const d = readJSON(DRAFT_KEY, null);
+  currentDeck = d && Array.isArray(d.cards) ? d : { name:"Nouveau deck", cards:[] };
+  document.getElementById("dbSearch").value = "";
+  document.getElementById("dbKind").value = "all";
   renderDeckBuilder();
   goTo("deckBuilder");
 }
@@ -2399,10 +2646,9 @@ function buildCardTile(entry, inDeck){
 function renderDbCollectionGrid(){
   const cgrid = document.getElementById("dbCollectionGrid");
   cgrid.innerHTML = "";
-  const ownedList = Object.entries(collection).map(([id,e])=>({id:parseInt(id), ...e}))
-    .sort((a,b)=> (RARITY_WEIGHT[b.rarity]-RARITY_WEIGHT[a.rarity]) || a.name.localeCompare(b.name));
+  const ownedList = filteredOwned();
   if(ownedList.length === 0){
-    cgrid.innerHTML = `<div class="db-empty" style="grid-column:1/-1;">Aucune carte encore.<br>Ouvre des boosters pour construire ton deck.</div>`;
+    cgrid.innerHTML = `<div class="db-empty" style="grid-column:1/-1;">${Object.keys(collection).length ? "Aucune carte trouvée." : "Aucune carte encore.<br>Ouvre des boosters pour construire ton deck."}</div>`;
     return;
   }
   ownedList.forEach(entry=>{
@@ -2454,6 +2700,11 @@ function refreshCardTile(id){
 }
 function renderDeckSlots(){
   document.getElementById("dbCurrentName").textContent = currentDeck.name;
+  saveDraft();
+  const kinds = { monster:0, spell:0, trap:0, other:0 };
+  currentDeck.cards.forEach(id=>{ const c = cardByIdAny(id); if(c) kinds[cardKind(c)]++; });
+  document.getElementById("dbCurrentTitle").textContent = currentDeck.cards.length
+    ? `${kinds.monster} monstres · ${kinds.spell} magies · ${kinds.trap} pièges` : "Deck en cours";
   const n = currentDeck.cards.length;
   const countEl = document.getElementById("dbCount");
   countEl.textContent = n + "/40 cartes";
@@ -2501,10 +2752,9 @@ function closeDeckPicker(){
 function renderDeckPickerGrid(){
   const grid = document.getElementById("deckPickerGrid");
   grid.innerHTML = "";
-  const ownedList = Object.entries(collection).map(([id,e])=>({id:parseInt(id), ...e}))
-    .sort((a,b)=> (RARITY_WEIGHT[b.rarity]-RARITY_WEIGHT[a.rarity]) || a.name.localeCompare(b.name));
+  const ownedList = filteredOwned();
   if(ownedList.length === 0){
-    grid.innerHTML = `<div class="db-empty" style="grid-column:1/-1;">Aucune carte encore.<br>Ouvre des boosters pour construire ton deck.</div>`;
+    grid.innerHTML = `<div class="db-empty" style="grid-column:1/-1;">${Object.keys(collection).length ? "Aucune carte trouvée." : "Aucune carte encore.<br>Ouvre des boosters pour construire ton deck."}</div>`;
     return;
   }
   if(currentDeck.cards.length >= 60){
@@ -2530,7 +2780,7 @@ function renderDeckPickerGrid(){
 function clearDeck(){
   if(!currentDeck.cards.length) return;
   if(!confirm("Vider le deck en cours ?")) return;
-  currentDeck.cards = [];
+  currentDeck = { name:"Nouveau deck", cards:[] };
   renderDeckBuilder();
 }
 function loadDecks(){ try{ return JSON.parse(localStorage.getItem(DECKS_KEY)) || []; }catch(e){ return []; } }
@@ -2548,7 +2798,10 @@ function saveCurrentDeck(){
   const name = prompt("Nom du deck ?", currentDeck.name || "Mon deck");
   if(!name) return;
   const decks = loadDecks();
-  decks.push({ name, cards:[...currentDeck.cards], savedAt:Date.now() });
+  const same = decks.findIndex(d=>d.name === name);
+  if(same >= 0 && name !== currentDeck.name && !confirm("Un deck porte déjà ce nom. Le remplacer ?")) return;
+  const entry = { name, cards:[...currentDeck.cards], savedAt:Date.now() };
+  if(same >= 0) decks[same] = entry; else decks.push(entry);
   saveDecks(decks);
   currentDeck.name = name;
   renderDeckBuilder();
@@ -2568,7 +2821,7 @@ function openSavedDecks(){
       const date = new Date(d.savedAt).toLocaleDateString("fr-FR");
       row.innerHTML = `
         <div style="flex:1; min-width:0;">
-          <div class="sd-name">${d.name}</div>
+          <div class="sd-name">${esc(d.name)}</div>
           <div class="sd-count">${d.cards.length} cartes · ${date}</div>
         </div>
         <div class="sd-actions">
@@ -2595,9 +2848,770 @@ function deleteDeckByIndex(idx){
   openSavedDecks();
 }
 
+/* =====================================================================
+   V2 — AJOUTS
+   Les sauvegardes existantes sont conservées (mêmes clés localStorage).
+   ===================================================================== */
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, m=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+function readJSON(k, def){ try{ return JSON.parse(localStorage.getItem(k)) || def; }catch(e){ return def; } }
+function writeJSON(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ console.warn("Stockage plein :", k); return false; } }
+function goHome(){ updateHomeProgress(); goTo("home"); }
+
+/* ----- Réglages, sons, vibrations ----- */
+const SETTINGS_KEY = "duelAlbum_settings_v1";
+const settings = { sound:true, vibe:true, ...readJSON(SETTINGS_KEY, {}) };
+function openSettings(){ renderSettings(); goTo("settingsScreen"); }
+function renderSettings(){
+  document.getElementById("swSound").setAttribute("aria-checked", settings.sound);
+  document.getElementById("swVibe").setAttribute("aria-checked", settings.vibe);
+}
+function toggleSetting(k){ settings[k] = !settings[k]; writeJSON(SETTINGS_KEY, settings); renderSettings(); sfx("tap"); }
+let audioCtx = null;
+const SFX = { // [fréquence, départ, durée, forme]
+  tap:[[520,0,.05,"sine"]], flip:[[300,0,.07,"triangle"],[560,.05,.09,"triangle"]],
+  coin:[[880,0,.07,"sine"],[1320,.07,.14,"sine"]],
+  rare:[[523,0,.12,"triangle"],[659,.1,.12,"triangle"],[784,.2,.3,"triangle"]],
+  secret:[[523,0,.14,"triangle"],[659,.1,.14,"triangle"],[784,.2,.14,"triangle"],[1047,.3,.6,"triangle"]],
+  summon:[[180,0,.16,"sawtooth"],[360,.1,.2,"triangle"]], hit:[[150,0,.14,"square"],[70,.06,.2,"sawtooth"]],
+  trap:[[640,0,.1,"square"],[320,.09,.22,"square"]],
+  win:[[523,0,.15,"triangle"],[659,.14,.15,"triangle"],[784,.28,.15,"triangle"],[1047,.42,.6,"triangle"]],
+  lose:[[330,0,.25,"triangle"],[262,.22,.25,"triangle"],[196,.44,.6,"triangle"]]
+};
+function sfx(name){
+  if(!settings.sound || !SFX[name]) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    SFX[name].forEach(([f,at,dur,type])=>{
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + at;
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(type==="sine"||type==="triangle" ? .13 : .05, t+.012);
+      g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+dur+.03);
+    });
+  }catch(e){}
+}
+function buzz(p){ if(settings.vibe && navigator.vibrate) try{ navigator.vibrate(p); }catch(e){} }
+
+/* ----- Export / import de la partie ----- */
+const isSaveKey = k => k.startsWith("duelAlbum_") && !/_cardpool_|_charpool_/.test(k);
+async function exportSave(){
+  const data = {};
+  Object.keys(localStorage).filter(isSaveKey).forEach(k=> data[k] = localStorage.getItem(k));
+  const name = "duel-album-" + new Date().toISOString().slice(0,10) + ".json";
+  const file = new File([JSON.stringify({ app:"duel-album", version:2, data })], name, { type:"application/json" });
+  if(/iPhone|iPad|Android/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files:[file] })){
+    try{ await navigator.share({ files:[file] }); return; }
+    catch(e){ if(e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+  toast("Partie exportée");
+}
+async function importSave(input){
+  const f = input.files[0]; input.value = "";
+  if(!f) return;
+  let entries;
+  try{
+    const o = JSON.parse(await f.text());
+    if(o.app !== "duel-album" || !o.data) throw 0;
+    entries = Object.entries(o.data).filter(([k,v])=> isSaveKey(k) && typeof v === "string");
+    entries.forEach(([k,v])=>{ if(k !== CHAR_KEY) JSON.parse(v); });
+    if(!entries.length) throw 0;
+  }catch(e){ toast("Ce fichier n'est pas une sauvegarde valide"); return; }
+  if(!confirm("Remplacer la partie actuelle par celle du fichier ?")) return;
+  const old = Object.keys(localStorage).filter(isSaveKey).map(k=>[k, localStorage.getItem(k)]);
+  try{
+    old.forEach(([k])=>localStorage.removeItem(k));
+    entries.forEach(([k,v])=>localStorage.setItem(k,v));
+  }catch(e){
+    entries.forEach(([k])=>localStorage.removeItem(k));
+    old.forEach(([k,v])=>localStorage.setItem(k,v));
+    toast("Import impossible : stockage plein"); return;
+  }
+  location.reload();
+}
+
+/* ----- Pools déjà connus (cache) et liste complète des cartes ----- */
+function hydrateCachedPools(){
+  CHARACTERS.forEach(ch=>{
+    if(ch.id === "all" || characterPools[ch.id]) return;
+    const p = readJSON("duelAlbum_charpool_" + ch.id + "_v2", null);
+    if(Array.isArray(p) && p.length) characterPools[ch.id] = p;
+  });
+}
+function knownCards(){
+  const m = new Map();
+  allCards.forEach(c=>m.set(Number(c.id), c));
+  Object.values(characterPools).forEach(p=> p && p.forEach(c=>{ if(!m.has(Number(c.id))) m.set(Number(c.id), c); }));
+  Object.entries(collection).forEach(([id,e])=>{ if(!m.has(Number(id))) m.set(Number(id), { ...e, id:Number(id) }); });
+  return Array.from(m.values());
+}
+
+/* ----- Statistiques ----- */
+const STATS_KEY = "duelAlbum_stats_v1";
+const stats = { packs:0, crafted:0, wins:0, losses:0, hardWins:0, beaten:{}, completed:{}, pity:0, claimed:{}, ...readJSON(STATS_KEY, {}) };
+function saveStats(){ writeJSON(STATS_KEY, stats); }
+function noteCompletedDecks(){
+  Object.entries(characterPools).forEach(([id,p])=>{
+    if(p && p.length && !stats.completed[id] && p.every(c=>collection[c.id])){
+      stats.completed[id] = 1; saveStats();
+      toast("✨ Deck de " + CHARACTERS.find(c=>c.id===id).name + " complet !");
+    }
+  });
+}
+
+/* ----- Garantie Ultra ----- */
+const PITY_MAX = 15;
+function renderPity(){
+  const el = document.getElementById("pityLine");
+  const left = Math.max(1, PITY_MAX - stats.pity);
+  el.innerHTML = left === 1 ? "<b>Ultra Rare ou mieux garantie</b> au prochain booster" : `<b>Ultra Rare ou mieux</b> garantie d'ici ${left} boosters`;
+}
+
+/* ----- Boosters payés mais pas encore ouverts (appli fermée en cours de route) ----- */
+const PENDING_KEY = "duelAlbum_pending_v1";
+let openingBusy = false;
+function setPending(n){ if(n > 0) writeJSON(PENDING_KEY, n); else localStorage.removeItem(PENDING_KEY); }
+function restorePending(){
+  const n = Number(readJSON(PENDING_KEY, 0)) || 0;
+  if(n <= 0) return;
+  setPending(0);
+  stepState.freePacks = (stepState.freePacks||0) + n;
+  saveSteps(); renderSteps();
+  toast("🎁 " + n + (n>1 ? " boosters non ouverts rendus" : " booster non ouvert rendu"));
+}
+
+/* Enregistre un booster : collection, récompenses, quêtes, statistiques */
+function commitPack(pack){
+  collection = workingCollection;
+  saveCollection();
+  const has = (...r)=> pack.some(c=>r.includes(c.rarity));
+  const xp = 40;
+  const gems = has("Secret") ? 60 : has("Ultra") ? 35 : has("Super") ? 20 : 12;
+  const dup = pendingDuplicateGems || 0;
+  pendingDuplicateGems = 0;
+  stats.packs++;
+  stats.pity = has("Ultra","Secret") ? 0 : stats.pity + 1;
+  saveStats();
+  setPending(readJSON(PENDING_KEY, 0) - 1);
+  addXP(xp); addGems(gems + dup);
+  sessionRewards.xp += xp; sessionRewards.gems += gems + dup;
+
+  trackQuestEvent("open", 1);
+  const chId = currentCharacter().id;
+  if(chId !== "all"){
+    trackQuestEvent("char:"+chId, 1);
+    const s = CHAR_SERIES[chId];
+    trackQuestEvent("series:"+s, 1);
+    quests.series = quests.series || [];
+    if(!quests.series.includes(s)){ quests.series.push(s); saveQuests(); trackQuestEvent("series:each", 1); }
+  }
+  const n = pack.filter(c=>c.isNew).length;
+  if(n) trackQuestEvent("new", n);
+  // « Obtiens 3 cartes Super Rare » compte bien les cartes, pas les boosters
+  const cnt = (...r)=> pack.filter(c=>r.includes(c.rarity)).length;
+  if(cnt("Super","Ultra","Secret")) trackQuestEvent("super", cnt("Super","Ultra","Secret"));
+  if(cnt("Ultra","Secret")) trackQuestEvent("ultra", cnt("Ultra","Secret"));
+  if(cnt("Secret")) trackQuestEvent("secret", cnt("Secret"));
+  syncAbsoluteQuests();
+  noteCompletedDecks();
+  return { xp, gems, dup };
+}
+function syncAbsoluteQuests(){
+  trackQuestEvent("collection", Object.keys(collection).length);
+  trackQuestEvent("level", player.level);
+}
+/* Ouvre d'un coup tous les boosters restants du ×10 */
+function openAllRemaining(){
+  if(!document.getElementById("summaryScreen").classList.contains("active") || pendingPacks <= 1) return;
+  const all = [], tot = { xp:0, gems:0, dup:0 }, n = pendingPacks - 1;
+  while(pendingPacks > 1){
+    pendingPacks--;
+    const p = buildPack(); all.push(...p);
+    const r = commitPack(p);
+    tot.xp += r.xp; tot.gems += r.gems; tot.dup += r.dup;
+  }
+  all.sort((a,b)=> (b.isNew - a.isNew) || (RARITY_WEIGHT[b.rarity]-RARITY_WEIGHT[a.rarity]));
+  sfx(all.some(c=>c.rarity==="Secret") ? "secret" : "rare");
+  renderSummary(all, tot, n + " boosters ouverts · " + all.filter(c=>c.isNew).length + " nouvelles cartes");
+}
+
+/* ----- Favoris et atelier (créer une carte manquante) ----- */
+const FAV_KEY = "duelAlbum_favs_v1";
+const favs = new Set(readJSON(FAV_KEY, []));
+function toggleFav(id, btn){
+  id = Number(id);
+  favs.has(id) ? favs.delete(id) : favs.add(id);
+  writeJSON(FAV_KEY, [...favs]);
+  btn.textContent = favs.has(id) ? "❤️" : "🤍";
+  btn.setAttribute("aria-pressed", favs.has(id));
+  if(document.getElementById("albumScreen").classList.contains("active")) renderAlbum();
+}
+const CRAFT_COST = { Commune:100, Rare:250, Super:600, Ultra:1500, Secret:3000 };
+function openCraft(card){
+  const rarity = rarityForCard(card), cost = CRAFT_COST[rarity], ok = player.gems >= cost;
+  openSheet(`<div class="sheet-card craft-ghost">${renderFrenchCard(card)}</div>
+    <div class="modal-title">${esc(card.name)}</div>
+    <div class="modal-sub">${RARITY_LABEL[rarity]} · pas encore obtenue</div>
+    <button class="modal-btn" id="craftBtn" ${ok?"":"disabled"}>Créer pour ${cost} 💎</button>
+    ${ok ? "" : `<div class="modal-sub" style="margin:8px 0 0;">Il te manque ${cost-player.gems} 💎</div>`}
+    <button class="modal-btn alt" onclick="closeSheet()">Fermer</button>`);
+  document.getElementById("craftBtn").onclick = ()=>{
+    if(collection[card.id] || player.gems < cost) return;
+    addGems(-cost);
+    collection[card.id] = collectionEntry(card, rarity);
+    saveCollection();
+    stats.crafted++; saveStats();
+    trackQuestEvent("craft", 1); trackQuestEvent("new", 1); syncAbsoluteQuests();
+    closeSheet(); renderAlbum(); sfx("secret"); noteCompletedDecks();
+    openLightbox({ ...card, rarity });
+  };
+}
+function collectionEntry(c, rarity){
+  return { count:1, rarity, name:c.name, desc:c.desc, image:c.image, type:c.type,
+    humanReadableCardType:c.humanReadableCardType, race:c.race, attribute:c.attribute,
+    level:c.level, atk:c.atk, def:c.def, obtainedAt:Date.now() };
+}
+
+/* ----- Fenêtre générique ----- */
+let sheetLocked = false;
+function openSheet(html, locked){ sheetLocked = !!locked; const b = document.getElementById("sheetBox"); b.innerHTML = html; b.scrollTop = 0; document.getElementById("sheet").classList.add("show"); }
+function closeSheet(){ sheetLocked = false; document.getElementById("sheet").classList.remove("show"); }
+
+/* ----- Succès ----- */
+const ownedByRarity = r => Object.values(collection).filter(e=>e.rarity===r).length;
+const TROPHIES = [
+  { id:"col",   ico:"🎴", name:"Collectionneur", unit:"cartes différentes", val:()=>Object.keys(collection).length, tiers:[[25,100],[100,250],[250,500],[500,1000]] },
+  { id:"packs", ico:"📦", name:"Déballeur",      unit:"boosters ouverts",   val:()=>stats.packs, tiers:[[10,100],[50,250],[150,500],[500,1500]] },
+  { id:"ultra", ico:"🌟", name:"Chasseur d'Ultra", unit:"Ultra Rares",      val:()=>ownedByRarity("Ultra"), tiers:[[1,100],[5,250],[15,600]] },
+  { id:"sec",   ico:"🔴", name:"Légendaire",     unit:"Secret Rares",       val:()=>ownedByRarity("Secret"), tiers:[[1,200],[5,600],[10,1500]] },
+  { id:"wins",  ico:"⚔️", name:"Duelliste",      unit:"duels gagnés",       val:()=>stats.wins, tiers:[[1,100],[10,300],[30,700],[100,2000]] },
+  { id:"opp",   ico:"👥", name:"Tour du monde",  unit:"adversaires battus", val:()=>Object.keys(stats.beaten).length, tiers:[[3,150],[8,400],[17,1000]] },
+  { id:"hard",  ico:"👑", name:"Roi des duels",  unit:"victoires en Difficile", val:()=>stats.hardWins, tiers:[[1,200],[10,700],[30,2000]] },
+  { id:"full",  ico:"✨", name:"Deck complet",   unit:"albums de personnage complets", val:()=>Object.keys(stats.completed).length, tiers:[[1,500],[5,2000]] },
+  { id:"craft", ico:"🔨", name:"Artisan",        unit:"cartes créées",      val:()=>stats.crafted, tiers:[[1,50],[10,300]] },
+  { id:"lvl",   ico:"⭐", name:"Expérience",     unit:"niveau",             val:()=>player.level, tiers:[[5,150],[10,400],[20,1000]] },
+  { id:"walk",  ico:"👟", name:"Marcheur",       unit:"pas au total",       val:()=>stepState.totalSteps||0, tiers:[[10000,150],[50000,500],[200000,1500]] }
+];
+const nextTier = t => t.tiers[stats.claimed[t.id]||0];
+function renderTrophyDot(){
+  const n = TROPHIES.filter(t=>{ const x = nextTier(t); return x && t.val() >= x[0]; }).length;
+  const d = document.getElementById("trophyDot");
+  d.textContent = n; d.classList.toggle("hidden-el", !n);
+}
+function openTrophies(){ renderTrophies(); goTo("trophyScreen"); }
+function renderTrophies(){
+  const games = stats.wins + stats.losses, f = n=>Number(n).toLocaleString("fr-FR");
+  document.getElementById("statGrid").innerHTML = [
+    [f(Object.keys(collection).length),"cartes"], [f(stats.packs),"boosters"], [f(player.level),"niveau"],
+    [f(stats.wins),"victoires"], [games ? Math.round(100*stats.wins/games)+" %" : "–","de réussite"], [f(stepState.totalSteps||0),"pas"]
+  ].map(([v,l])=>`<div class="stat-cell"><b>${v}</b>${l}</div>`).join("");
+  document.getElementById("trophyList").innerHTML = TROPHIES.map(t=>{
+    const got = stats.claimed[t.id]||0, x = nextTier(t), v = t.val(), goal = (x || t.tiers[t.tiers.length-1])[0];
+    const right = !x ? `<span class="quest-reward">Terminé</span>`
+      : v >= x[0] ? `<button class="quest-claim" onclick="claimTrophy('${t.id}')">Récupérer +${x[1]}💎</button>`
+      : `<span class="quest-reward">+${x[1]}💎</span>`;
+    return `<div class="quest-row"><div class="tro-ico">${t.ico}</div><div class="quest-info">
+      <div class="quest-label">${t.name} <span class="tier-pips">${"★".repeat(got)}${"☆".repeat(t.tiers.length-got)}</span></div>
+      <div class="quest-progress"><div class="qbar"><div class="qfill" style="width:${Math.min(100,100*v/goal)}%"></div></div><span>${f(Math.min(v,goal))}/${f(goal)}</span></div>
+      <div style="font-size:10.5px;color:#9d97c9;margin-top:2px;">${t.unit}</div></div>${right}</div>`;
+  }).join("");
+  renderTrophyDot();
+}
+function claimTrophy(id){
+  const t = TROPHIES.find(t=>t.id===id), x = nextTier(t);
+  if(!x || t.val() < x[0]) return;
+  stats.claimed[id] = (stats.claimed[id]||0) + 1; saveStats();
+  addGems(x[1]); sfx("coin"); toast("🏆 +" + x[1] + " 💎"); renderTrophies();
+}
+
+/* ----- Deck builder : brouillon, filtres, deck automatique ----- */
+const DRAFT_KEY = "duelAlbum_draft_v1";
+function saveDraft(){ writeJSON(DRAFT_KEY, currentDeck); }
+function cardKind(c){ const t = String(c.type||""); return /monster/i.test(t) ? "monster" : /spell/i.test(t) ? "spell" : /trap/i.test(t) ? "trap" : "other"; }
+function filteredOwned(){
+  const q = document.getElementById("dbSearch").value.toLowerCase().trim(), k = document.getElementById("dbKind").value;
+  return Object.entries(collection).map(([id,e])=>({ ...e, id:Number(id) }))
+    .filter(c=> (!q || c.name.toLowerCase().includes(q)) && (k === "all" || cardKind(c) === k))
+    .sort((a,b)=> (RARITY_WEIGHT[b.rarity]-RARITY_WEIGHT[a.rarity]) || a.name.localeCompare(b.name));
+}
+function autoDeck(){
+  const own = ownedCards();
+  if(!own.length){ toast("Ouvre d'abord quelques boosters"); return; }
+  if(currentDeck.cards.length && !confirm("Remplacer le deck en cours par un deck automatique ?")) return;
+  currentDeck.cards = makeDuelDeck(own, "hard", 40, 3).map(c=>c.id);
+  renderDeckBuilder();
+  toast("Deck de " + currentDeck.cards.length + " cartes prêt");
+}
+
+/* =====================================================================
+   DUEL — règles simplifiées contre les personnages du jeu
+   ===================================================================== */
+const LP_MAX = 4000;
+const DIFFS = { easy:{ label:"Facile", gems:30, xp:30 }, normal:{ label:"Normal", gems:60, xp:50 }, hard:{ label:"Difficile", gems:120, xp:80 } };
+let duelDiff = "easy", duel = null, duelSpeed = 1, duelStarting = false;
+const num = v => { const n = Number(v); return n > 0 ? n : 0; };
+const ownedCards = () => Object.entries(collection).map(([id,e])=>({ ...e, id:Number(id) }));
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function tributesFor(c){
+  const l = num(c.level);
+  if(l) return l >= 7 ? 2 : l >= 5 ? 1 : 0;
+  return num(c.atk) >= 2500 ? 2 : num(c.atk) >= 2000 ? 1 : 0; // monstres Lien
+}
+/* Effets simplifiés : dépendent de la catégorie de la carte */
+function duelEffect(c){
+  const r = c.race, k = cardKind(c), v = Number(c.id) % 4;
+  if(k === "trap"){
+    if(r === "Counter")    return { kind:"negDraw", txt:"Quand l'adversaire attaque : annule l'attaque et pioche 1 carte." };
+    if(r === "Continuous") return { kind:"weaken",  txt:"Quand l'adversaire attaque : l'attaquant perd 800 ATK." };
+    return v % 2 ? { kind:"negBurn", txt:"Quand l'adversaire attaque : annule l'attaque et inflige 500 points." }
+                 : { kind:"destroy", txt:"Quand l'adversaire attaque : détruit l'attaquant." };
+  }
+  if(r === "Equip")      return { kind:"equip", txt:"Un de tes monstres gagne 700 ATK." };
+  if(r === "Quick-Play") return { kind:"rush",  txt:"Un de tes monstres gagne 1000 ATK jusqu'à la fin du tour." };
+  if(r === "Field")      return { kind:"field", txt:"Tous tes monstres en jeu gagnent 300 ATK et DEF." };
+  if(r === "Continuous") return { kind:"heal",  amount:800, txt:"Tu gagnes 800 LP." };
+  if(r === "Ritual")     return { kind:"extra", txt:"Tu peux invoquer un monstre de plus ce tour." };
+  return [ { kind:"draw", txt:"Pioche 2 cartes." }, { kind:"burn", txt:"Inflige 600 points à l'adversaire." },
+           { kind:"heal", amount:1000, txt:"Tu gagnes 1000 LP." }, { kind:"kill", txt:"Détruit le monstre adverse qui a le moins d'ATK." } ][v];
+}
+/* Construit un deck équilibré : ~70 % de monstres, surtout sans sacrifice */
+function makeDuelDeck(pool, mode, size, maxCopies){
+  const power = c => Math.max(num(c.atk), num(c.def)*.8);
+  const order = list => {
+    if(mode === "normal") return shuffle(list);
+    const s = shuffle(list).sort((a,b)=>power(b)-power(a));
+    return mode === "hard" ? s : s.slice(Math.floor(s.length*.45)).concat(s.slice(0, Math.floor(s.length*.45)).reverse());
+  };
+  const mon = pool.filter(c=>cardKind(c)==="monster");
+  const low = order(mon.filter(c=>tributesFor(c)===0)), high = order(mon.filter(c=>tributesFor(c)>0));
+  const spells = shuffle(pool.filter(c=>cardKind(c)==="spell")), traps = shuffle(pool.filter(c=>cardKind(c)==="trap"));
+  const deck = [], count = {};
+  const add = (list, n)=>{
+    let left = n;
+    for(let copy=0; copy<maxCopies && left>0; copy++)
+      for(const c of list){ if(left<=0) break; if((count[c.id]||0) > copy) continue; count[c.id] = (count[c.id]||0)+1; deck.push(c); left--; }
+  };
+  add(low, Math.round(size*.5)); add(high, Math.round(size*.2));
+  add(spells, Math.round(size*.2)); add(traps, size - deck.length > 0 ? Math.min(Math.round(size*.1), size-deck.length) : 0);
+  [low, high, spells, traps].forEach(l=> add(l, size - deck.length));
+  return deck.slice(0, size);
+}
+
+function openDuelMenu(){
+  if(!loaded){ toast("Chargement en cours…"); return; }
+  const sel = document.getElementById("duelDeckSelect"), prev = sel.value;
+  sel.innerHTML = `<option value="auto">Automatique (mes meilleures cartes)</option>` +
+    loadDecks().map((d,i)=> `<option value="${i}" ${d.cards.length<20?"disabled":""}>${esc(d.name)} (${d.cards.length} cartes${d.cards.length<20?", 20 minimum":""})</option>`).join("");
+  if([...sel.options].some(o=>o.value===prev && !o.disabled)) sel.value = prev;
+  renderDuelMenu();
+  goTo("duelMenu");
+  if(!readJSON("duelAlbum_rulesSeen_v1", 0)){ writeJSON("duelAlbum_rulesSeen_v1", 1); showDuelRules(); }
+}
+function setDuelDiff(d){ duelDiff = d; sfx("tap"); renderDuelMenu(); }
+function renderDuelMenu(){
+  const d = DIFFS[duelDiff];
+  document.getElementById("duelRecord").textContent = `${stats.wins} victoire${stats.wins>1?"s":""} · ${stats.losses} défaite${stats.losses>1?"s":""}`;
+  document.getElementById("duelDiff").innerHTML = Object.entries(DIFFS).map(([k,v])=>`<button class="${k===duelDiff?"active":""}" onclick="setDuelDiff('${k}')">${v.label}</button>`).join("");
+  document.getElementById("duelReward").textContent = `Victoire : +${d.gems} 💎 · première victoire contre chacun : +1 🎁`;
+  document.getElementById("oppGrid").innerHTML = CHARACTERS.filter(c=>c.id!=="all").map(c=>{
+    const b = stats.beaten[c.id] || {};
+    return `<button class="opp" style="--charColor:${c.color}" data-testid="opp-${c.id}" onclick="startDuel('${c.id}')">
+      <div class="opp-face" style="background-image:url('https://images.ygoprodeck.com/images/cards/${c.iconCardId}.jpg')"></div>
+      <div class="opp-name">${c.name}</div>
+      <div class="opp-stars">${Object.keys(DIFFS).map(k=> b[k] ? "<i>★</i>" : "★").join("")}</div></button>`;
+  }).join("");
+}
+function showDuelRules(){
+  openSheet(`<div class="modal-title">Règles du duel</div><ul class="rules">
+    <li>Chacun a ${LP_MAX} LP. Le premier à 0, ou sans carte à piocher, perd.</li>
+    <li>1 invocation par tour. Niveau 5-6 : 1 sacrifice. Niveau 7 et plus : 2 sacrifices (tes monstres les plus faibles).</li>
+    <li>Chaque monstre en attaque peut attaquer une fois par tour, sauf au tout premier tour.</li>
+    <li>Un monstre en défense protège tes LP.</li>
+    <li>Les pièges posés se déclenchent tout seuls.</li>
+    <li>Les effets des cartes sont simplifiés : touche une carte pour lire le sien.</li>
+    </ul><button class="modal-btn" onclick="closeSheet()">Compris</button>`);
+}
+
+async function startDuel(chId){
+  if(duelStarting) return;
+  const ch = CHARACTERS.find(c=>c.id===chId), choice = document.getElementById("duelDeckSelect").value;
+  let mine;
+  if(choice === "auto") mine = makeDuelDeck(ownedCards(), "hard", 20, 3);
+  else { const d = loadDecks()[Number(choice)]; mine = d ? d.cards.map(cardByIdAny).filter(c=>c && cardKind(c)!=="other") : []; }
+  if(mine.length < 20 || mine.filter(c=>cardKind(c)==="monster" && tributesFor(c)===0).length < 5){
+    toast(choice === "auto" ? "Ouvre encore quelques boosters pour avoir un deck" : "Ce deck manque de monstres de niveau 4 ou moins"); return;
+  }
+  duelStarting = true;
+  try{
+    if(!characterPools[chId]){
+      toast("Préparation du deck de " + ch.name + "…");
+      const p = await loadCharacterPool(ch);
+      if(p && p.length) characterPools[chId] = p;
+    }
+  } finally { duelStarting = false; }
+  if(!document.getElementById("duelMenu").classList.contains("active")) return; // le joueur est parti entre-temps
+  // Deck adverse : ses cartes d'abord, complétées par le pool général
+  const own = characterPools[chId] || [], ids = new Set(own.map(c=>c.id));
+  let theirs = makeDuelDeck(own, duelDiff, 20, duelDiff==="hard" ? 3 : 2);
+  const lows = theirs.filter(c=>cardKind(c)==="monster" && tributesFor(c)===0).length;
+  if(theirs.length < 20 || lows < 8){
+    const rest = makeDuelDeck(allCards.filter(c=>!ids.has(c.id)), duelDiff, 20, 3);
+    const keep = shuffle(theirs).slice(0, 10);
+    theirs = keep.concat(rest.filter(c=>cardKind(c)==="monster" && tributesFor(c)===0).slice(0, 8), rest.filter(c=>cardKind(c)!=="monster")).slice(0,20);
+    theirs = theirs.concat(rest.slice(0, Math.max(0, 20-theirs.length)));
+  }
+  beginDuel(ch, mine, theirs, duelDiff);
+}
+function newSide(deck){ return { lp:LP_MAX, deck:shuffle(deck), hand:[], field:[null,null,null], traps:[null,null,null], summons:1 }; }
+function beginDuel(ch, mine, theirs, diff){
+  const D = duel = { ch, diff, me:newSide(mine), op:newSide(theirs), turn:null, n:0, over:false, busy:true, pick:null, log:"" };
+  ["me","op"].forEach(s=>{ // main de départ : au moins un monstre jouable
+    const S = D[s];
+    const i = S.deck.findIndex(c=>cardKind(c)==="monster" && tributesFor(c)===0);
+    if(i > 0) S.deck.unshift(S.deck.splice(i,1)[0]);
+    S.hand = S.deck.splice(0,5);
+  });
+  toastQueue.length = 0; document.getElementById("toast").classList.remove("show"); // rien ne doit cacher le terrain
+  goTo("duelScreen");
+  nextTurn(D, Math.random() < .5 ? "me" : "op");
+}
+const other = s => s === "me" ? "op" : "me";
+const alive = D => duel === D && !D.over;
+const pause = ms => new Promise(r=>setTimeout(r, ms*duelSpeed));
+const say = (D, t) => { D.log = t; document.getElementById("duelLog").textContent = t; };
+const atkOf = u => Math.max(0, u.atk + u.tmp);
+const units = S => S.field.filter(Boolean);
+const weakest = S => units(S).sort((a,b)=>atkOf(a)-atkOf(b))[0];
+
+function draw(D, s){
+  const c = D[s].deck.shift();
+  if(!c) return false;
+  D[s].hand.push(c); return true;
+}
+async function nextTurn(D, s){
+  if(!alive(D)) return;
+  D.n++; D.turn = s; D.busy = true; D.pick = null;
+  const S = D[s];
+  S.summons = 1;
+  units(S).forEach(u=>{ u.acted = false; u.moved = false; });
+  units(D.me).concat(units(D.op)).forEach(u=> u.tmp = 0);
+  if(D.n > 1 && !draw(D, s)){ say(D, s==="me" ? "Tu n'as plus de cartes à piocher" : D.ch.name + " n'a plus de cartes"); renderDuel(D); await pause(900); return endDuel(D, s!=="me"); }
+  say(D, s==="me" ? (D.n===1 ? "Tu commences (pas d'attaque à ce tour)" : "À toi de jouer") : "Tour de " + D.ch.name);
+  renderDuel(D);
+  if(s === "me"){ D.busy = false; sfx("tap"); renderDuel(D); }
+  else { await pause(800); await aiTurn(D, "op"); }
+}
+function damage(D, s, n){
+  if(n <= 0) return;
+  D[s].lp = Math.max(0, D[s].lp - n);
+  sfx("hit"); buzz(40);
+  D.hit = s;
+}
+function checkEnd(D){
+  if(D.over) return true;
+  if(D.me.lp <= 0){ endDuel(D, false); return true; }
+  if(D.op.lp <= 0){ endDuel(D, true); return true; }
+  return false;
+}
+function canSummon(D, s, c){
+  const S = D[s], t = tributesFor(c);
+  if(S.summons < 1) return "Tu as déjà invoqué ce tour";
+  if(units(S).length < t) return `Il faut ${t} monstre${t>1?"s":""} à sacrifier`;
+  if(t === 0 && !S.field.includes(null)) return "Tes 3 zones sont occupées";
+  return "";
+}
+function tributeList(S, n){ return units(S).sort((a,b)=>atkOf(a)-atkOf(b)).slice(0,n); }
+function summon(D, s, card, pos){
+  const S = D[s];
+  tributeList(S, tributesFor(card)).forEach(u=> S.field[S.field.indexOf(u)] = null);
+  S.hand.splice(S.hand.indexOf(card), 1);
+  S.summons--;
+  const z = S.field.indexOf(null);
+  S.field[z] = { c:card, atk:num(card.atk), def:num(card.def), base:num(card.atk), tmp:0, pos, acted:false, moved:true };
+  D.fresh = S.field[z];
+  sfx("summon");
+  say(D, `${s==="me" ? "Tu invoques" : D.ch.name + " invoque"} ${card.name}`);
+}
+/* Une carte Magie est-elle utile maintenant ? Renvoie "" ou la raison du refus */
+function spellBlock(D, s, kind){
+  if(["equip","rush","field"].includes(kind) && !units(D[s]).length) return "Il te faut un monstre en jeu";
+  if(kind === "kill" && !units(D[other(s)]).length) return "Aucun monstre adverse à détruire";
+  return "";
+}
+function playSpell(D, s, card, unit){
+  const S = D[s], O = D[other(s)], e = duelEffect(card);
+  S.hand.splice(S.hand.indexOf(card), 1);
+  sfx("coin");
+  let extra = "";
+  if(e.kind === "draw"){ draw(D,s); draw(D,s); }
+  else if(e.kind === "burn") damage(D, other(s), 600);
+  else if(e.kind === "heal") S.lp += e.amount;
+  else if(e.kind === "equip") unit.atk += 700;
+  else if(e.kind === "rush") unit.tmp += 1000;
+  else if(e.kind === "field") units(S).forEach(u=>{ u.atk += 300; u.def += 300; });
+  else if(e.kind === "extra") S.summons++;
+  else if(e.kind === "kill"){ const w = weakest(O); O.field[O.field.indexOf(w)] = null; extra = " : " + w.c.name + " est détruit"; }
+  say(D, `${s==="me" ? "Tu actives" : D.ch.name + " active"} ${card.name}${extra}`);
+}
+function setTrap(D, s, card){
+  const S = D[s], z = S.traps.indexOf(null);
+  if(z < 0) return false;
+  S.hand.splice(S.hand.indexOf(card), 1); S.traps[z] = card;
+  say(D, s==="me" ? "Tu poses un piège" : D.ch.name + " pose une carte");
+  return true;
+}
+/* Attaque : u attaque la cible t (ou directement si t est vide) */
+async function attack(D, s, u, t){
+  const S = D[s], o = other(s), O = D[o];
+  D.busy = true; D.pick = null; u.acted = true;
+  say(D, t ? `${u.c.name} attaque ${t.c.name}` : `${u.c.name} attaque directement !`);
+  renderDuel(D);
+  const el = document.querySelector(`#mon${s==="me"?"Me":"Op"} .d-zone:nth-child(${S.field.indexOf(u)+1})`);
+  if(el) el.classList.add("lunge-"+s);
+  await pause(480); if(!alive(D)) return;
+  // Piège du défenseur
+  const z = O.traps.findIndex(Boolean);
+  if(z >= 0){
+    const c = O.traps[z], e = duelEffect(c); O.traps[z] = null;
+    let stop = true, txt = "attaque annulée";
+    if(e.kind === "destroy"){ S.field[S.field.indexOf(u)] = null; txt = u.c.name + " est détruit"; }
+    else if(e.kind === "negBurn") { damage(D, s, 500); txt = "attaque annulée, 500 points de dégâts"; }
+    else if(e.kind === "negDraw") draw(D, o);
+    else { u.atk = Math.max(0, u.atk-800); stop = false; txt = u.c.name + " perd 800 ATK"; }
+    sfx("trap"); say(D, `Piège ! ${c.name} : ${txt}`); renderDuel(D);
+    await pause(1300); if(!alive(D) || checkEnd(D)) return;
+    if(stop) return;
+  }
+  const kill = (X, x)=>{ const i = X.field.indexOf(x); if(i >= 0) X.field[i] = null; };
+  const a = atkOf(u);
+  if(!t) { damage(D, o, a); say(D, `${a} points de dégâts directs`); }
+  else if(t.pos === "atk"){
+    const b = atkOf(t);
+    if(a > b){ kill(O,t); damage(D, o, a-b); say(D, `${t.c.name} est détruit (−${a-b} LP)`); }
+    else if(a < b){ kill(S,u); damage(D, s, b-a); say(D, `${u.c.name} est détruit (−${b-a} LP)`); }
+    else { kill(O,t); kill(S,u); sfx("hit"); say(D, "Égalité : les deux monstres sont détruits"); }
+  } else {
+    if(a > t.def){ kill(O,t); sfx("hit"); say(D, `${t.c.name} est détruit`); }
+    else if(a < t.def){ damage(D, s, t.def-a); say(D, `La défense tient (−${t.def-a} LP)`); }
+    else say(D, "La défense tient");
+  }
+  renderDuel(D);
+  await pause(750);
+  if(alive(D)) checkEnd(D);
+}
+
+/* Intelligence adverse (utilisable pour les deux camps, pratique pour les tests) */
+async function aiTurn(D, s){
+  const S = D[s], O = D[other(s)];
+  const step = async ()=>{ renderDuel(D); await pause(850); return alive(D) && !checkEnd(D); };
+  const cast = async kinds => {
+    for(const c of S.hand.slice()){
+      if(cardKind(c) !== "spell" || !S.hand.includes(c)) continue;
+      const k = duelEffect(c).kind;
+      if(!kinds.includes(k) || spellBlock(D, s, k)) continue;
+      if(k === "extra" && !S.hand.some(x=>cardKind(x)==="monster" && tributesFor(x)===0)) continue;
+      if(k === "rush" && D.n === 1) continue;
+      playSpell(D, s, c, units(S).sort((a,b)=>atkOf(b)-atkOf(a))[0]);
+      if(!await step()) return false;
+    }
+    return true;
+  };
+  if(!await cast(["draw","burn","heal","kill","extra"])) return;
+  while(S.summons > 0){
+    const opts = S.hand.filter(c=>cardKind(c)==="monster" && !canSummon(D, s, c)).filter(c=>{
+      const t = tributeList(S, tributesFor(c)); return t.every(u=>atkOf(u) < num(c.atk));
+    }).sort((a,b)=> Math.max(num(b.atk),num(b.def)) - Math.max(num(a.atk),num(a.def)));
+    if(!opts.length) break;
+    const c = opts[0], top = Math.max(0, ...units(O).filter(u=>u.pos==="atk").map(atkOf));
+    summon(D, s, c, num(c.atk) >= top || (num(c.atk) >= num(c.def) && num(c.atk) > 1500) ? "atk" : "def");
+    if(!await step()) return;
+  }
+  if(!await cast(["field","equip","rush"])) return;
+  for(const c of S.hand.slice()) if(cardKind(c)==="trap" && setTrap(D, s, c)){ if(!await step()) return; }
+  // Positions : attaque si c'est rentable, défense si le monstre est dépassé
+  units(S).forEach(u=>{
+    if(u.moved) return;
+    const beat = !units(O).length || units(O).some(t=> atkOf(u) > (t.pos==="atk" ? atkOf(t) : t.def));
+    const want = beat ? "atk" : "def";
+    if(u.pos !== want){ u.pos = want; u.moved = true; }
+  });
+  if(D.n > 1){
+    for(const u of units(S).sort((a,b)=>atkOf(b)-atkOf(a))){
+      if(!S.field.includes(u) || u.pos !== "atk" || u.acted) continue;
+      const targets = units(O);
+      let t = null;
+      if(targets.length){
+        t = targets.filter(x=> atkOf(u) > (x.pos==="atk" ? atkOf(x) : x.def)).sort((a,b)=>atkOf(b)-atkOf(a))[0];
+        if(!t) continue;
+      } else if(atkOf(u) === 0) continue;
+      await attack(D, s, u, t);
+      if(!alive(D)) return;
+    }
+  }
+  await pause(350);
+  if(alive(D)) return nextTurn(D, other(s));
+}
+
+/* ----- Affichage du duel ----- */
+function miniCard(c, cls, stat, statCls, tag){
+  return `<button class="d-card ${frameClassFor(c)} ${cls}" aria-label="${esc(c.name)}">
+    ${tag ? `<span class="d-tag">${tag}</span>` : ""}
+    <div class="d-art" style="background-image:url('${esc(croppedImageUrl(c))}')"></div>
+    <div class="d-nm">${esc(c.name)}</div><div class="d-st ${statCls||""}">${stat}</div></button>`;
+}
+function renderDuel(D){
+  if(duel !== D) return;
+  const mine = D.turn === "me" && !D.busy && !D.over;
+  ["op","me"].forEach(s=>{
+    const S = D[s], cap = s==="me" ? "Me" : "Op", bar = document.getElementById("bar"+cap);
+    const face = s==="me" ? `<div class="d-face" style="background:rgba(0,0,0,.4)">🧑</div>`
+      : `<div class="d-face" style="border-color:${D.ch.color};background-color:${D.ch.color};background-image:url('https://images.ygoprodeck.com/images/cards/${D.ch.iconCardId}.jpg')"></div>`;
+    if(!bar.firstChild || bar.dataset.ch !== D.ch.id){ bar.dataset.ch = D.ch.id;
+      bar.innerHTML = `${face}<div class="d-who"><div class="d-line"><span>${s==="me"?"Toi":D.ch.name}</span><span class="lp"></span></div><div class="d-lpbar"><div class="d-lpfill"></div></div></div><div class="d-counts"></div>`; }
+    bar.querySelector(".lp").textContent = S.lp + " LP";
+    const fill = bar.querySelector(".d-lpfill");
+    fill.style.width = Math.min(100, 100*S.lp/LP_MAX) + "%"; fill.classList.toggle("low", S.lp <= LP_MAX/4);
+    bar.querySelector(".d-counts").innerHTML = s==="me" ? `🂠 ${S.deck.length}` : `✋ ${S.hand.length} · 🂠 ${S.deck.length}`;
+    if(D.hit === s){ bar.classList.remove("lp-hit"); void bar.offsetWidth; bar.classList.add("lp-hit"); }
+    const row = document.getElementById("mon"+cap); row.innerHTML = "";
+    S.field.forEach((u,i)=>{
+      const z = document.createElement("div"); z.className = "d-zone";
+      if(u){
+        let cls = u.pos;
+        if(D.pick){
+          if(D.pick.unit === u) cls += " src";
+          else if(D.pick.type === "attack" ? s === "op" : s === "me") cls += " target";
+        } else if(mine && s==="me" && canAttack(D,u)) cls += " can";
+        const v = u.pos==="atk" ? atkOf(u) : u.def;
+        z.innerHTML = miniCard(u.c, cls, (u.pos==="atk"?"ATK ":"DEF ")+v, u.pos==="atk" ? (v>u.base?"up":v<u.base?"down":"") : "", u.pos==="def"?"🛡️":"");
+        if(D.fresh === u) z.firstElementChild.classList.add("summon-in");
+        z.firstElementChild.onclick = ()=> tapUnit(D, s, u);
+      }
+      row.appendChild(z);
+    });
+    const tr = document.getElementById("trap"+cap); tr.innerHTML = "";
+    S.traps.forEach(c=>{
+      const z = document.createElement("div"); z.className = "d-zone";
+      if(c){
+        const b = document.createElement("button"); b.className = "d-trap"; b.textContent = s==="me" ? "Piège posé" : "?";
+        b.setAttribute("aria-label", s==="me" ? c.name : "Carte posée");
+        if(s==="me") b.onclick = ()=> cardSheet(c, "Posé : se déclenchera tout seul.", "");
+        z.appendChild(b);
+      }
+      tr.appendChild(z);
+    });
+  });
+  D.hit = null; D.fresh = null;
+  const hand = document.getElementById("duelHand"), sc = hand.scrollLeft; hand.innerHTML = "";
+  D.me.hand.forEach(c=>{
+    const k = cardKind(c), no = k==="monster" ? canSummon(D,"me",c) : k==="spell" ? spellBlock(D,"me",duelEffect(c).kind) : !D.me.traps.includes(null);
+    hand.insertAdjacentHTML("beforeend", miniCard(c, mine && !no ? "" : "no", k==="monster" ? num(c.atk)+"/"+num(c.def) : k==="spell" ? "Magie" : "Piège", "", k==="monster" ? "★"+(num(c.level)||"–") : ""));
+    hand.lastElementChild.onclick = ()=> tapHand(D, c);
+  });
+  hand.scrollLeft = sc;
+  const btn = document.getElementById("duelEndBtn");
+  btn.disabled = !mine;
+  btn.textContent = D.pick ? "Annuler" : mine ? "Fin du tour" : "Tour adverse…";
+}
+const canAttack = (D,u)=> D.n > 1 && u.pos === "atk" && !u.acted;
+function duelEndButton(){
+  const D = duel; if(!D || D.busy || D.over || D.turn !== "me") return;
+  if(D.pick){ D.pick = null; say(D, "À toi de jouer"); renderDuel(D); return; }
+  D.busy = true; nextTurn(D, "op");
+}
+function cardSheet(c, note, buttons){
+  const k = cardKind(c);
+  openSheet(`<div class="sheet-card">${renderFrenchCard(c)}</div>
+    <div class="sheet-eff"><b>${esc(c.name)}</b><br>${k==="monster" ? `Niveau ${num(c.level)||"–"} · ATK ${num(c.atk)} · DEF ${num(c.def)}` : duelEffect(c).txt}</div>
+    ${note ? `<div class="modal-sub" style="margin-bottom:4px;">${esc(note)}</div>` : ""}${buttons}
+    <button class="modal-btn alt" onclick="closeSheet()">Fermer</button>`);
+}
+function onSheet(id, fn){ const b = document.getElementById(id); if(b) b.onclick = ()=>{ closeSheet(); fn(); }; }
+const myTurn = D => alive(D) && !D.busy && D.turn === "me";
+function tapHand(D, c){
+  if(D.pick){ D.pick = null; renderDuel(D); }
+  const k = cardKind(c);
+  if(!myTurn(D)) return cardSheet(c, "Attends ton tour pour la jouer.", "");
+  if(k === "monster"){
+    const no = canSummon(D,"me",c), t = tributeList(D.me, tributesFor(c));
+    cardSheet(c, no || (t.length ? "Sacrifie : " + t.map(u=>u.c.name).join(", ") : ""), no ? "" :
+      `<button class="modal-btn" id="shA">Invoquer en attaque</button><button class="modal-btn alt" id="shD">Invoquer en défense</button>`);
+    const go = pos => { if(!myTurn(D) || canSummon(D,"me",c)) return; summon(D,"me",c,pos); renderDuel(D); };
+    onSheet("shA", ()=>go("atk")); onSheet("shD", ()=>go("def"));
+  } else if(k === "spell"){
+    const e = duelEffect(c), no = spellBlock(D,"me",e.kind);
+    cardSheet(c, no, no ? "" : `<button class="modal-btn" id="shA">Activer</button>`);
+    onSheet("shA", ()=>{
+      if(!myTurn(D)) return;
+      const us = units(D.me);
+      if((e.kind === "equip" || e.kind === "rush") && us.length > 1){ D.pick = { type:"boost", card:c }; say(D, "Choisis le monstre à renforcer"); renderDuel(D); return; }
+      playSpell(D,"me",c,us[0]); renderDuel(D); checkEnd(D);
+    });
+  } else {
+    const full = !D.me.traps.includes(null);
+    cardSheet(c, full ? "Tes 3 zones Piège sont occupées" : "", full ? "" : `<button class="modal-btn" id="shA">Poser le piège</button>`);
+    onSheet("shA", ()=>{ if(myTurn(D) && setTrap(D,"me",c)){ sfx("flip"); renderDuel(D); } });
+  }
+}
+async function playerAttack(D, u, t){
+  if(!myTurn(D) || !canAttack(D,u)) return;
+  await attack(D, "me", u, t);
+  if(alive(D)){ D.busy = false; renderDuel(D); }
+}
+function tapUnit(D, s, u){
+  if(D.pick && myTurn(D)){
+    const p = D.pick;
+    if(p.type === "attack" && s === "op") return playerAttack(D, p.unit, u);
+    if(p.type === "boost" && s === "me"){ D.pick = null; playSpell(D,"me",p.card,u); renderDuel(D); return; }
+    D.pick = null; say(D, "À toi de jouer"); renderDuel(D); return;
+  }
+  const info = `En jeu : ATK ${atkOf(u)} · DEF ${u.def}`;
+  if(s === "op" || !myTurn(D)) return cardSheet(u.c, info, "");
+  const why = canAttack(D,u) ? "" : D.n === 1 ? " · pas d'attaque au premier tour" : u.acted ? " · a déjà attaqué" : "";
+  cardSheet(u.c, info + why,
+    (canAttack(D,u) ? `<button class="modal-btn" id="shA">Attaquer</button>` : "") +
+    (!u.moved && !u.acted ? `<button class="modal-btn alt" id="shP">Passer en ${u.pos==="atk"?"défense":"attaque"}</button>` : ""));
+  onSheet("shA", ()=>{
+    if(!myTurn(D)) return;
+    if(!units(D.op).length) return playerAttack(D, u, null);
+    D.pick = { type:"attack", unit:u }; say(D, "Choisis la cible"); renderDuel(D);
+  });
+  onSheet("shP", ()=>{ if(!myTurn(D)) return; u.pos = u.pos==="atk" ? "def" : "atk"; u.moved = true; sfx("flip"); renderDuel(D); });
+}
+function quitDuel(){
+  const D = duel; if(!D || D.over) return;
+  if(!confirm("Abandonner ? Le duel comptera comme une défaite.")) return;
+  if(D.over) return;
+  D.over = true; stats.losses++; saveStats();
+  openDuelMenu();
+}
+function endDuel(D, win){
+  if(D.over) return;
+  D.over = true; renderDuel(D);
+  const d = DIFFS[D.diff], b = stats.beaten[D.ch.id] || {}, first = win && !Object.keys(b).length;
+  const gems = win ? d.gems : 10, xp = win ? d.xp : 15;
+  if(win){ stats.wins++; if(D.diff==="hard") stats.hardWins++; b[D.diff] = 1; stats.beaten[D.ch.id] = b; } else stats.losses++;
+  saveStats(); addGems(gems); addXP(xp);
+  if(first){ stepState.freePacks = (stepState.freePacks||0)+1; saveSteps(); renderSteps(); }
+  trackQuestEvent("duel", 1); if(win) trackQuestEvent("duelwin", 1); trackQuestEvent("level", player.level);
+  sfx(win ? "win" : "lose"); buzz(win ? [40,60,120] : 200);
+  openSheet(`<div style="font-size:46px;">${win?"🏆":"💥"}</div><div class="modal-title">${win?"Victoire !":"Défaite"}</div>
+    <div class="modal-sub">${win ? `${D.ch.name} est battu en ${d.label}` : `${D.ch.name} l'emporte cette fois`}</div>
+    <div class="rewards-line"><span>+<b>${gems}</b> 💎</span><span>+<b>${xp}</b> XP</span>${first?"<span>+<b>1</b> 🎁</span>":""}</div>
+    <button class="modal-btn" style="margin-top:16px;" id="shR">Rejouer</button><button class="modal-btn alt" id="shM">Retour aux adversaires</button>`, true);
+  onSheet("shR", ()=>{ openDuelMenu(); startDuel(D.ch.id); });
+  onSheet("shM", openDuelMenu);
+}
+
 /* ===== Init ===== */
 loadCards();
 refreshHud();
+resumeMotion();
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 setTimeout(maybeShowDailyReward, 800);
 if("serviceWorker" in navigator){
   navigator.serviceWorker.register("service-worker.js").catch(()=>{});
