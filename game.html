@@ -2182,7 +2182,7 @@ function buildPack(){
     if(holoUp){ existing.holo = true; }
     else if(existing){
       // Doublon → converti automatiquement en gemmes selon la rareté
-      duplicateGems += (DUPE_VALUE[rarity] || 10);
+      duplicateGems += (DUPE_VALUE[rarity] || 2);
     } else {
       workingCollection[c.id] = {
         count:1, rarity,
@@ -2193,7 +2193,7 @@ function buildPack(){
         obtainedAt: Date.now(), ...(holo ? { holo:true } : {})
       };
     }
-    return { ...c, rarity, isNew, holo:holo && (isNew || holoUp), dupGems: existing && !holoUp ? (DUPE_VALUE[rarity] || 10) : 0 };
+    return { ...c, rarity, isNew, holo:holo && (isNew || holoUp), dupGems: existing && !holoUp ? (DUPE_VALUE[rarity] || 2) : 0 };
   });
   // Applique le gain de gemmes de doublons pour le pack
   if(duplicateGems > 0){
@@ -2974,7 +2974,7 @@ function claimDailyReward(){
 }
 
 /* ===== DUPLICATE → GEMS (auto-conversion à l'obtention) ===== */
-const DUPE_VALUE = { Commune:10, Rare:25, Super:50, Ultra:100, Secret:200 };
+const DUPE_VALUE = { Commune:2, Rare:5, Super:10, Ultra:25, Secret:50 };
 let pendingDuplicateGems = 0;
 // Legacy: si un joueur a déjà des doublons stockés (count > 1) en localStorage,
 // on les convertit automatiquement au chargement.
