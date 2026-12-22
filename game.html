@@ -1049,6 +1049,13 @@ button.chip2{ cursor:pointer; } .chip2 > .ic, .chip2 .step-icon .ic{ width:26px;
 @media (max-height:620px){ #home .home-header .home-title{ display:none; } #home .pack-zone{ min-height:170px; } #home .pack{ min-height:150px; } #home .pity-line{ margin:7px 0 6px; } }
 .ic-gem,.ic-pack{ width:1.35em; height:1.35em; vertical-align:-.28em; } .nav-btn.secondary .ic-gem{ fill:#fff; color:#1a4a8c; }
 #questsScreen{ padding:0; } .quests-screen-body{ width:auto; align-self:stretch; padding:0 14px 24px; margin:14px auto 0; width:100%; } .quest-reward .r-pack{ background:none; padding:0; color:inherit; }
+
+#duelScreen.t-zexal{ --slab:#6b5a8f; --slab2:#3f3363; --edge:#231a3d; --ground:#5a2a1a; --engrave:rgba(255,190,90,.45); }
+#duelScreen.t-arcv{ --slab:#6f8a54; --slab2:#4a5f36; --edge:#2a3820; --ground:#7a3a1a; --engrave:rgba(30,40,20,.5); }
+#duelScreen.t-vrains{ --slab:#22385a; --slab2:#142440; --edge:#0a1428; --ground:#0f3f52; --engrave:rgba(60,230,210,.5); }
+.t-vrains .d-zone, .t-zexal .d-zone{ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><g fill='none' stroke='%2366f0dc' stroke-opacity='.45' stroke-width='1.4'><path d='M20 4H40L56 20V40L40 56H20L4 40V20z'/><circle cx='30' cy='30' r='13'/></g></svg>"); }
+#home[data-series="zexal"]{ --slab:#6b5a8f; --slab2:#3f3363; --sky:#6b3a1f; } #home[data-series="arcv"]{ --slab:#6f8a54; --slab2:#3c4f2b; --sky:#7a3a1a; } #home[data-series="vrains"]{ --slab:#22385a; --slab2:#101c33; --sky:#0f5060; }
+.srs-seg{ overflow-x:auto; scrollbar-width:none; } .srs-seg::-webkit-scrollbar{ display:none; } .srs-seg button{ flex:0 0 auto; padding:9px 12px; font-size:12px; }
 </style>
 </head>
 <body>
@@ -1458,44 +1465,96 @@ function nextToast(){
 }
 
 /* ===== Load cards: API FR -> fallback local JSON ===== */
-async function loadCards(){
-  const cached = getCachedPool();
-  if(cached && cached.length){
-    allCards = cached;
-    loaded = true; onCardsReady(); return;
+/* Base IndexedDB : le catalogue complet (~11 000 cartes) ne tient pas dans le localStorage */
+const idb = (()=>{
+  let p;
+  const open = ()=> p = p || new Promise((res,rej)=>{ const q = indexedDB.open("duelAlbum", 1); q.onupgradeneeded = ()=> q.result.createObjectStore("kv"); q.onsuccess = ()=> res(q.result); q.onerror = ()=> rej(q.error); });
+  const run = (mode, fn)=> open().then(db=> new Promise((res,rej)=>{ const t = db.transaction("kv", mode), st = t.objectStore("kv"), q = fn(st); t.oncomplete = ()=> res(q && q.result); t.onerror = t.onabort = ()=> rej(t.error); }));
+  return { get:k=> run("readonly", st=> st.get(k)), set:(k,v)=> run("readwrite", st=>{ st.put(v,k); }) };
+})();
+const CATALOG_KEY = "catalog_fr_v1", CATALOG_TTL = 14*24*60*60*1000, PAGE = 2000;
+let CARD_INDEX = new Map(), catalogFull = false;
+function rebuildIndex(){ CARD_INDEX = new Map(allCards.map(c=>[Number(c.id), c])); }
+function compactCard(c){
+  const o = mapApiCard(c);
+  if(c.name_en && c.name_en !== c.name) o.en = c.name_en;
+  if(c.archetype) o.archetype = c.archetype;
+  return o;
+}
+const playable = c => c.type !== "Skill Card" && c.type !== "Token" && c.card_images && c.card_images.length;
+async function fetchCatalog(onProgress){
+  const get = async off => {
+    for(let t=0; t<3; t++){
+      try{ const r = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?language=fr&num=${PAGE}&offset=${off}`); if(r.ok) return r.json(); }catch(e){}
+      await new Promise(r=>setTimeout(r, 1500*(t+1)));
+    }
+    throw new Error("page " + off);
+  };
+  const first = await get(0), total = first.meta ? first.meta.total_rows : first.data.length;
+  const pages = [first.data], offs = [];
+  for(let o=PAGE; o<total; o+=PAGE) offs.push(o);
+  let done = first.data.length; onProgress(done, total);
+  for(let i=0; i<offs.length; i+=3){ // 3 pages à la fois
+    const got = await Promise.all(offs.slice(i,i+3).map(get));
+    got.forEach(j=>{ pages.push(j.data); done += j.data.length; }); onProgress(done, total);
   }
-  // 1) tentative API YGOPRODeck en français
+  const cards = pages.flat().filter(playable).map(compactCard);
+  if(cards.length < 5000) throw new Error("incomplet");
+  return cards;
+}
+function setNote(t){ const n = document.getElementById("loadingNote"); n.textContent = t; n.classList.remove("hidden-el"); }
+function catalogReady(){
+  catalogFull = allCards.length >= 5000;
+  rebuildIndex(); loaded = true;
+  setupCharacters(); slimCollection();
+  onCardsReady();
+}
+async function loadCards(){
+  // anciens caches devenus inutiles : on libère le stockage
+  Object.keys(localStorage).filter(k=>/^duelAlbum_(cardpool_|charpool_(?!legends))/.test(k)).forEach(k=>localStorage.removeItem(k));
+  let cat = null;
+  try{ cat = await idb.get(CATALOG_KEY); }catch(e){}
+  if(cat && cat.cards && cat.cards.length >= 5000){
+    allCards = cat.cards; catalogReady();
+    if(Date.now() - cat.ts > CATALOG_TTL) refreshCatalog();
+    return;
+  }
+  setNote("Téléchargement de toutes les cartes…");
+  try{
+    allCards = await fetchCatalog((d,t)=> setNote(`Téléchargement des cartes… ${Math.round(100*d/t)} %`));
+    catalogReady();
+    idb.set(CATALOG_KEY, { ts:Date.now(), cards:allCards }).catch(()=>{});
+    return;
+  }catch(e){ /* repli */ }
+  // Repli : petit paquet de cartes (sans connexion ou API bloquée)
   try{
     const res = await fetch("https://db.ygoprodeck.com/api/v7/cardinfo.php?language=fr&num=600&offset=0&sort=name");
-    if(!res.ok) throw new Error("api");
-    const data = await res.json();
-    allCards = data.data.slice(0,600).map(c => ({
-      id: c.id,
-      name: c.name,
-      desc: c.desc || "",
-      type: c.type || "",
-      humanReadableCardType: c.humanReadableCardType || c.type || "",
-      race: c.race || "",
-      attribute: c.attribute || "",
-      level: c.level || "",
-      atk: (c.atk ?? ""),
-      def: (c.def ?? ""),
-      image: c.card_images[0].image_url
-    }));
-    writeJSON(CACHE_KEY, { ts:Date.now(), cards: allCards });
-    loaded = true; onCardsReady(); return;
-  }catch(e){ /* fallback */ }
-  // 2) fallback local JSON (offline / API bloquée)
-  try{
-    const res2 = await fetch("cards_fr.json");
-    const local = await res2.json();
-    allCards = local; // volontairement pas mis en cache : on réessaiera l'API au prochain lancement
-    loaded = true; onCardsReady();
-  }catch(err){
-    document.getElementById("loadingNote").textContent = "Impossible de charger les cartes. Vérifie ta connexion.";
+    if(!res.ok) throw 0;
+    allCards = (await res.json()).data.filter(playable).map(compactCard);
+  }catch(e){
+    try{ allCards = await (await fetch("cards_fr.json")).json(); }
+    catch(err){ setNote("Impossible de charger les cartes. Vérifie ta connexion."); return; }
   }
+  catalogReady();
 }
-function getCachedPool(){ try{ const raw = JSON.parse(localStorage.getItem(CACHE_KEY)); if(raw && Date.now()-raw.ts < CACHE_TTL_MS) return raw.cards; }catch(e){} return null; }
+/* Mise à jour discrète du catalogue tous les 14 jours */
+async function refreshCatalog(){
+  try{
+    const cards = await fetchCatalog(()=>{});
+    const extra = allCards.filter(c=>!cards.some(x=>x.id===c.id) && LEGEND_IDS.includes(Number(c.id)));
+    allCards = cards.concat(extra); rebuildIndex(); computePools();
+    await idb.set(CATALOG_KEY, { ts:Date.now(), cards });
+    updateHomeProgress();
+  }catch(e){}
+}
+/* La collection n'a plus besoin de garder le texte des cartes : il est dans le catalogue */
+function slimCollection(){
+  if(!catalogFull) return;
+  let n = 0;
+  Object.entries(collection).forEach(([id,e])=>{ if(e.desc && CARD_INDEX.has(Number(id))){ delete e.desc; n++; } });
+  if(n) saveCollection();
+}
+function getCachedPool_unused(){ try{ const raw = JSON.parse(localStorage.getItem(CACHE_KEY)); if(raw && Date.now()-raw.ts < CACHE_TTL_MS) return raw.cards; }catch(e){} return null; }
 function onCardsReady(){
   document.getElementById("loadingNote").classList.add("hidden-el");
   autoConvertLegacyDuplicates();
@@ -1751,6 +1810,7 @@ async function fetchArchetype(a){
 
 async function loadCharacterPool(char){
   if(char.id === "all") return allCards;
+  if(catalogFull) return poolFromCatalog(char);
   const cacheKey = "duelAlbum_charpool_" + char.id + "_v2";
   const cached = localStorage.getItem(cacheKey);
   if(cached){
@@ -1771,7 +1831,7 @@ async function loadCharacterPool(char){
   pool.forEach(c=> map.set(c.id, c));
   pool = Array.from(map.values());
   if(pool.length === 0) return null; // aucun résultat
-  writeJSON(cacheKey, pool);
+  if(pool.length < 400) writeJSON(cacheKey, pool);
   return pool;
 }
 
@@ -1858,13 +1918,126 @@ function updatePackForCharacter(){
 }
 
 /* ===== DECK PICKER ===== */
-const SERIES_LABEL = { "dm":"Duel Monsters", "gx":"GX", "5ds":"5D's", "misc":"" };
+const SERIES_LABEL = { "dm":"Duel Monsters", "gx":"GX", "5ds":"5D's", "zexal":"ZEXAL", "arcv":"ARC-V", "vrains":"VRAINS", "misc":"" };
+const SERIES_ORDER = [["dm","Duel Monsters"],["gx","Yu-Gi-Oh! GX"],["5ds","Yu-Gi-Oh! 5D's"],["zexal","Yu-Gi-Oh! ZEXAL"],["arcv","Yu-Gi-Oh! ARC-V"],["vrains","Yu-Gi-Oh! VRAINS"]];
 const CHAR_SERIES = {
   yugi:"dm", kaiba:"dm", joey:"dm", mai:"dm", pegasus:"dm", marik:"dm", bakura:"dm",
   jaden:"gx", zane:"gx", chazz:"gx", aster:"gx", alexis:"gx", jesse:"gx",
   yusei:"5ds", jack:"5ds", aki:"5ds", crow:"5ds",
   all:"misc"
 };
+
+/* ===== Personnages supplémentaires (decks calculés depuis le catalogue complet) =====
+   archetypes : archétypes officiels ; races : types de monstres ; en : mots des noms anglais ; icon : nom anglais de l'image */
+const MORE_CHARACTERS = [
+  /* Duel Monsters */
+  { id:"weevil", name:"Weevil", series:"dm", color:"#6aa84f", icon:"Insect Queen", races:["Insect"], archetypes:["Moth","Parasite","Man-Eater Bug"], en:["Insect","Great Moth"] },
+  { id:"rex", name:"Rex", series:"dm", color:"#b8722c", icon:"Black Tyranno", races:["Dinosaur"], archetypes:["Jurrac"], en:["Two-Headed King Rex","Serpent Night Dragon"] },
+  { id:"mako", name:"Mako", series:"dm", color:"#2a7fb8", icon:"The Legendary Fisherman", races:["Fish","Sea Serpent"], archetypes:["Umi","Atlantean","Fortress Whale"], en:["Fisherman","A Legendary Ocean"] },
+  { id:"keith", name:"Bandit Keith", series:"dm", color:"#7d6b5d", icon:"Barrel Dragon", archetypes:["Gadget"], en:["Barrel Dragon","Revolver Dragon","Slot Machine","Launcher Spider","Robotic Knight","Blowback Dragon","Bolt Escargot","Metalzoa"] },
+  { id:"ishizu", name:"Ishizu", series:"dm", color:"#d8c27a", icon:"Gravekeeper's Chief", archetypes:["Gravekeeper's","Necrovalley"], en:["Necrovalley","Exchange of the Spirit","Mudora","Keldo","Kelbek","Agido","Zolga"] },
+  { id:"rafael", name:"Rafael", series:"dm", color:"#3d6e5a", icon:"Guardian Eatos", archetypes:["Guardian"], en:["Guardian"] },
+  /* GX */
+  { id:"syrus", name:"Syrus", series:"gx", color:"#5fa7e8", icon:"Super Vehicroid Jumbo Drill", archetypes:["Roid"], en:["roid"] },
+  { id:"bastion", name:"Bastion", series:"gx", color:"#d6b14a", icon:"Water Dragon", archetypes:["Bonding"], en:["Hydrogeddon","Oxygeddon","Carboneddon","Water Dragon","Duoterion","Litmus"] },
+  { id:"crowler", name:"Crowler", series:"gx", color:"#8e5ba8", icon:"Ancient Gear Golem", archetypes:["Ancient Gear"], en:["Ancient Gear"] },
+  { id:"axel", name:"Axel", series:"gx", color:"#d9512c", icon:"Volcanic Doomfire", archetypes:["Volcanic","Blaze Accelerator"], en:["Volcanic","Blaze Accelerator"] },
+  { id:"sartorius", name:"Sartorius", series:"gx", color:"#e7e2f5", icon:"Arcana Force EX - The Light Ruler", archetypes:["Arcana Force"], en:["Arcana Force","Light Barrier"] },
+  { id:"jim", name:"Jim", series:"gx", color:"#a3794b", icon:"Fossil Dyna Pachycephalo", archetypes:["Fossil"], en:["Fossil"] },
+  { id:"kagemaru", name:"Kagemaru", series:"gx", color:"#4a3a6e", icon:"Uria, Lord of Searing Flames", archetypes:["Sacred Beast","Phantasm","Phantasm Spiral"], en:["Uria","Hamon","Raviel","Phantasm"] },
+  { id:"yubel", name:"Yubel", series:"gx", color:"#b23a8a", icon:"Yubel", archetypes:["Yubel"], en:["Yubel"] },
+  { id:"supreme", name:"Roi Suprême", series:"gx", color:"#4b1f1f", icon:"Evil HERO Malicious Fiend", archetypes:["Evil HERO","Supreme King"], en:["Dark Fusion","Evil HERO"] },
+  /* 5D's */
+  { id:"leo", name:"Leo", series:"5ds", color:"#2fb36b", icon:"Power Tool Dragon", archetypes:["Morphtronic","Power Tool"], en:["Morphtronic","Power Tool"] },
+  { id:"luna", name:"Luna", series:"5ds", color:"#ef7fb2", icon:"Ancient Fairy Dragon", archetypes:["Ancient Fairy Dragon"], en:["Ancient Fairy","Sunlight Unicorn","Fairy Archer","Kuribon","Regulus","Sunny Pixie","Ancient Forest"] },
+  { id:"kalin", name:"Kalin", series:"5ds", color:"#5e5f6e", icon:"Infernity Doom Dragon", archetypes:["Infernity"], en:["Infernity"] },
+  { id:"goodwin", name:"Goodwin", series:"5ds", color:"#c9a227", icon:"Earthbound Immortal Wiraqocha Rasca", archetypes:["Earthbound"], en:["Earthbound"] },
+  { id:"misty", name:"Misty", series:"5ds", color:"#2f8f6f", icon:"Reptilianne Vaskii", archetypes:["Reptilianne"], en:["Reptilianne","Evil Thorn"] },
+  { id:"sherry", name:"Sherry", series:"5ds", color:"#d7a9c8", icon:"Chevalier de Fleur", archetypes:["Fleur"], en:["Fleur","Chevalier"] },
+  { id:"bruno", name:"Bruno", series:"5ds", color:"#3567c7", icon:"T.G. Blade Blaster", archetypes:["T.G."], en:["T.G."] },
+  { id:"primo", name:"Primo", series:"5ds", color:"#a8b4c4", icon:"Meklord Emperor Wisel", archetypes:["Meklord"], en:["Meklord","Wisel","Skiel","Granel"] },
+  { id:"zone", name:"Z-ONE", series:"5ds", color:"#d6d0a3", icon:"Sephylon, the Ultimate Timelord", archetypes:["Timelord"], en:["Timelord"] },
+  /* ZEXAL */
+  { id:"yuma", name:"Yuma", series:"zexal", color:"#ef4f4f", icon:"Number 39: Utopia", archetypes:["Gagaga","Zubaba","Gogogo","Dododo","Utopia","Utopic","Zexal","Onomat"], en:["Utopia","Gagaga","Zubaba","Gogogo","Dododo"] },
+  { id:"kite", name:"Kite", series:"zexal", color:"#3c7bd8", icon:"Galaxy-Eyes Photon Dragon", archetypes:["Galaxy","Galaxy-Eyes","Photon","Tachyon"], en:["Galaxy","Photon","Tachyon"] },
+  { id:"shark", name:"Shark", series:"zexal", color:"#2b6c8f", icon:"Number 32: Shark Drake", archetypes:["Shark","Barian's"], en:["Shark","Barian"] },
+  { id:"quattro", name:"IV", series:"zexal", color:"#a33d7c", icon:"Number 15: Gimmick Puppet Giant Grinder", archetypes:["Gimmick Puppet"], en:["Gimmick Puppet"] },
+  { id:"trey", name:"III", series:"zexal", color:"#c79c3a", icon:"Number 33: Chronomaly Machu Mech", archetypes:["Chronomaly"], en:["Chronomaly"] },
+  { id:"vector", name:"Vector", series:"zexal", color:"#7a3fbf", icon:"Number 65: Djinn Buster", archetypes:["Umbral Horror"], en:["Umbral Horror"] },
+  /* ARC-V */
+  { id:"yuya", name:"Yuya", series:"arcv", color:"#d43c4a", icon:"Odd-Eyes Pendulum Dragon", archetypes:["Performapal","Odd-Eyes","Magician","Pendulum Dragon"], en:["Performapal","Odd-Eyes","Smile"] },
+  { id:"declan", name:"Declan", series:"arcv", color:"#3b3f6b", icon:"D/D/D Doom King Armageddon", archetypes:["D/D","Dark Contract"], en:["D/D","Dark Contract"] },
+  { id:"yuto", name:"Yuto", series:"arcv", color:"#4b3a78", icon:"Dark Rebellion Xyz Dragon", archetypes:["Phantom Knights"], en:["Phantom Knights","Rebellion"] },
+  { id:"yugo", name:"Yugo", series:"arcv", color:"#4fc2d8", icon:"Clear Wing Synchro Dragon", archetypes:["Speedroid","Hi-Speedroid","Clear Wing"], en:["Speedroid","Clear Wing"] },
+  { id:"yuri", name:"Yuri", series:"arcv", color:"#8f3fa8", icon:"Starving Venom Fusion Dragon", archetypes:["Predaplant","Predap","Starving Venom"], en:["Predap","Starving Venom"] },
+  { id:"sora", name:"Sora", series:"arcv", color:"#5ab0e8", icon:"Frightfur Chimera", archetypes:["Frightfur","Fluffal","Edge Imp"], en:["Frightfur","Fluffal","Edge Imp"] },
+  { id:"shun", name:"Shun", series:"arcv", color:"#2e5a3a", icon:"Raidraptor - Rise Falcon", archetypes:["Raidraptor"], en:["Raidraptor"] },
+  { id:"gongenzaka", name:"Gongenzaka", series:"arcv", color:"#7b5a2f", icon:"Superheavy Samurai Big Benkei", archetypes:["Superheavy Samurai","Superheavy"], en:["Superheavy Samurai"] },
+  { id:"sylvio", name:"Sylvio", series:"arcv", color:"#c34f8f", icon:"Abyss Actor - Superstar", archetypes:["Abyss Actor","Abyss Script"], en:["Abyss Actor","Abyss Script"] },
+  { id:"zuzu", name:"Zuzu", series:"arcv", color:"#f08fb0", icon:"Bloom Prima the Melodious Choir", archetypes:["Melodious"], en:["Melodious"] },
+  /* VRAINS */
+  { id:"playmaker", name:"Playmaker", series:"vrains", color:"#21b8a0", icon:"Decode Talker", archetypes:["Code Talker","Cynet"], en:["Code Talker","Cynet","Cyberse"] },
+  { id:"soulburner", name:"Soulburner", series:"vrains", color:"#e0582a", icon:"Salamangreat Heatleo", archetypes:["Salamangreat"], en:["Salamangreat"] },
+  { id:"revolver", name:"Revolver", series:"vrains", color:"#8a2d3a", icon:"Borreload Dragon", archetypes:["Rokket","Borrel"], en:["Rokket","Borrel"] },
+  { id:"blueangel", name:"Blue Angel", series:"vrains", color:"#5a9cf0", icon:"Trickstar Holly Angel", archetypes:["Trickstar"], en:["Trickstar"] },
+  { id:"ghostgirl", name:"Ghost Girl", series:"vrains", color:"#8b8fa3", icon:"Altergeist Kunquery", archetypes:["Altergeist"], en:["Altergeist"] },
+  { id:"onizuka", name:"Go Onizuka", series:"vrains", color:"#c47a2a", icon:"Gouki The Great Ogre", archetypes:["Gouki"], en:["Gouki"] },
+  { id:"ai", name:"Ai", series:"vrains", color:"#6d4fd0", icon:"Dark Infant @Ignister", archetypes:["@Ignister"], en:["@Ignister","Ignister"] }
+];
+/* Plus de cartes pour les personnages d'origine */
+const MORE_FOR = {
+  yugi:{ archetypes:["Magician Girl","Black Luster Soldier","Gate Guardian","Chaos"], en:["Dark Magician","Celtic Guardian","Curse of Dragon","Beta The Magnet","Big Shield Gardna","Watapon"] },
+  kaiba:{ archetypes:["with Eyes of Blue"], en:["Kaiser Sea Horse","Lord of D","Saggi","Battle Ox","Obelisk","Crush Card","Ryu Senshi","Blade Knight","X-Head","Y-Dragon","Z-Metal","XYZ-Dragon"] },
+  joey:{ archetypes:["Flame Swordsman","Gearfried","Dice","Salamandra","Alligator"], en:["Time Wizard","Baby Dragon","Thousand Dragon","Rocket Warrior","Panther Warrior","Little-Winguard","Graceful Dice","Skull Dice","Gilford","Insect Soldiers","Jinzo"] },
+  mai:{ en:["Harpie","Cyber Harpie","Elegant Egotist","Amazoness","Hysteric"] },
+  pegasus:{ archetypes:["Relinquished","Millennium"], en:["Thousand-Eyes","Relinquished","Dark Rabbit","Bickuribox","Dragon Piper","Illusionist Faceless"] },
+  marik:{ archetypes:["Ra","Apophis","Slime"], en:["Lava Golem","Embodiment of Apophis","Revival Jam","Bowganian","Mystic Tomato","Nightmare Wheel","Makyura"] },
+  bakura:{ archetypes:["Spirit Message"], en:["Destiny Board","Dark Sanctuary","Headless Knight","Earl of Demise","Change of Heart","Morphing Jar","Dark Ruler","Necrofear","Diabound","Man-Eater Bug"] },
+  jaden:{ archetypes:["Neo-Spacian","Neo Space","Contact","HERO"], en:["Elemental HERO","Neos","Winged Kuriboh","Miracle Fusion"] },
+  zane:{ archetypes:["Cyber"], en:["Cyber Dragon","Cyberdark","Power Bond","Proto-Cyber"] },
+  chazz:{ archetypes:["Light and Darkness Dragon"], en:["XYZ-Dragon","VW-Tiger","Ojama","Armed Dragon","Chthonian"] },
+  aster:{ en:["Destiny HERO","Destiny Draw","Plasma","Clock Tower"] },
+  alexis:{ archetypes:["Machine Angel"], en:["Cyber Angel","Cyber Tutu","Cyber Prima","Blade Skater"] },
+  jesse:{ archetypes:["Advanced Crystal Beast","Crystal"], en:["Crystal Beast","Rainbow Dragon","Rainbow Neos"] },
+  yusei:{ archetypes:["Cosmic Synchro Monster"], en:["Stardust","Synchron","Junk","Shooting Star","Quasar","Nitro Warrior","Road Warrior"] },
+  jack:{ en:["Red Dragon Archfiend","Red Nova","Red Daemon","Scarlight","Hot Red","Red Wyvern","Exploder Dragonwing","Majestic Red"] },
+  aki:{ archetypes:["Rose","Rose Dragon"], en:["Black Rose","Rose","Twilight Rose","Fallen Angel of Roses"] },
+  crow:{ archetypes:["Assault Blackwing"], en:["Blackwing","Black-Winged"] }
+};
+MORE_CHARACTERS.forEach(c=>{ c.fresh = true; c.avatar = "★"; c.iconCardId = null; c.packSets = []; c.nameKeywords = []; CHAR_SERIES[c.id] = c.series; CHARACTERS.push(c); });
+CHARACTERS.forEach(c=>{ const m = MORE_FOR[c.id]; if(!m) return; c.archetypes = [...new Set([...(c.archetypes||[]), ...(m.archetypes||[])])]; c.en = m.en || []; });
+function poolFromCatalog(ch){
+  const arch = new Set(ch.archetypes || []), races = new Set(ch.races || []);
+  const en = (ch.en || []).map(k=>k.toLowerCase()), fr = (ch.nameKeywords || []).map(k=>k.toLowerCase());
+  return allCards.filter(c=>{
+    if(c.archetype && arch.has(c.archetype)) return true;
+    if(races.size && races.has(c.race) && /Monster/.test(c.type)) return true;
+    const e = (c.en || c.name).toLowerCase(), n = c.name.toLowerCase();
+    return en.some(k=>e.includes(k)) || fr.some(k=>n.includes(k));
+  });
+}
+function computePools(){
+  if(!catalogFull) return;
+  CHARACTERS.forEach(ch=>{
+    if(ch.id === "all") return;
+    const pool = poolFromCatalog(ch);
+    if(pool.length >= 15 || ch.fresh) characterPools[ch.id] = pool; // sinon on garde l'ancien chargement par archétype
+  });
+}
+/* Prépare les personnages : decks, images, et retire ceux qui n'ont pas assez de cartes */
+function setupCharacters(){
+  if(catalogFull) computePools();
+  for(let i=CHARACTERS.length-1; i>0; i--){
+    const ch = CHARACTERS[i];
+    if(!ch.fresh) continue;
+    const pool = characterPools[ch.id] || [];
+    if(!catalogFull || pool.length < 15){ CHARACTERS.splice(i,1); delete characterPools[ch.id]; continue; }
+    const want = String(ch.icon||"").toLowerCase();
+    const hit = pool.find(c=>(c.en||c.name).toLowerCase() === want) || pool.filter(c=>/Monster/.test(c.type)).sort((a,b)=>num(b.atk)-num(a.atk))[0] || pool[0];
+    ch.iconCardId = Number(hit.id);
+  }
+  if(!CHARACTERS.some(c=>c.id===selectedCharacter)){ selectedCharacter = "all"; localStorage.setItem(CHAR_KEY, "all"); }
+}
 function openDeckPicker(mode){
   pickerMode = (mode === "album") ? "album" : "pick";
   renderDeckPicker();
@@ -1886,9 +2059,7 @@ function renderDeckPicker(){
   }
   const groups = [
     { label:"Général", chars:CHARACTERS.filter(c=>c.id==="all") },
-    { label:"Duel Monsters", chars:CHARACTERS.filter(c=>CHAR_SERIES[c.id]==="dm") },
-    { label:"Yu-Gi-Oh! GX", chars:CHARACTERS.filter(c=>CHAR_SERIES[c.id]==="gx") },
-    { label:"Yu-Gi-Oh! 5D's", chars:CHARACTERS.filter(c=>CHAR_SERIES[c.id]==="5ds") }
+    ...SERIES_ORDER.map(([k,label])=>({ label, chars:CHARACTERS.filter(c=>CHAR_SERIES[c.id]===k) })).filter(g=>g.chars.length)
   ];
   groups.forEach(g=>{
     if(g.label){
@@ -2015,7 +2186,7 @@ function buildPack(){
     } else {
       workingCollection[c.id] = {
         count:1, rarity,
-        name:c.name, desc:c.desc, image:c.image,
+        name:c.name, desc:CARD_INDEX.has(Number(c.id)) ? undefined : c.desc, image:c.image,
         type:c.type, humanReadableCardType:c.humanReadableCardType,
         race:c.race, attribute:c.attribute,
         level:c.level, atk:c.atk, def:c.def,
@@ -2283,7 +2454,7 @@ function albumSortComparator(a, b){
 }
 function renderAlbum(){
   const grid = document.getElementById("albumGrid");
-  grid.innerHTML = "";
+  grid.innerHTML = ""; grid.scrollTop = 0;
 
   // Détermine le pool actif : deck spécifique ou pool global
   const activePool = albumCharacterFilter && characterPools[albumCharacterFilter]
@@ -2327,7 +2498,7 @@ function renderAlbum(){
     return;
   }
 
-  list.forEach((card,i)=>{
+  const tile = card=>{
     const entry = collection[card.id];
     const div = document.createElement("div");
     if(entry){
@@ -2340,9 +2511,22 @@ function renderAlbum(){
       div.innerHTML = `<span class="rar-dot ${card.rarity}" style="position:absolute;top:4px;left:4px;width:10px;height:10px;border-radius:50%;opacity:.7;"></span>`;
       div.onclick = ()=> openCraft(card);
     }
-    grid.appendChild(div);
-  });
+    return div;
+  };
+  // 11 000 cartes d'un coup bloqueraient le téléphone : on en affiche 160, puis la suite en descendant
+  if(albumIO) albumIO.disconnect();
+  let shown = 0;
+  const sentinel = document.createElement("div"); sentinel.style.cssText = "grid-column:1/-1;height:1px;";
+  const more = ()=>{
+    const f = document.createDocumentFragment();
+    list.slice(shown, shown += 160).forEach(c=>f.appendChild(tile(c)));
+    sentinel.remove(); grid.appendChild(f);
+    if(shown < list.length){ grid.appendChild(sentinel); }
+  };
+  albumIO = new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)) more(); }, { root:grid, rootMargin:"900px 0px" });
+  more(); albumIO.observe(sentinel);
 }
+let albumIO = null;
 function clearCharAlbum(){
   albumCharacterFilter = null;
   renderAlbum();
@@ -2428,7 +2612,7 @@ const QUEST_DEFS = [
   { id:"dm3",      title:"Ouvre 3 boosters Duel Monsters",target:3,  reward:{gems:60},   evt:"series:dm" },
   { id:"gx3",      title:"Ouvre 3 boosters GX",           target:3,  reward:{gems:60},   evt:"series:gx" },
   { id:"5ds3",     title:"Ouvre 3 boosters 5D's",         target:3,  reward:{gems:60},   evt:"series:5ds" },
-  { id:"allseries",title:"Ouvre 1 booster de chaque série",target:3, reward:{gems:200, freePacks:1}, evt:"series:each" },
+  { id:"allseries",title:"Ouvre des boosters de 3 séries",target:3, reward:{gems:200, freePacks:1}, evt:"series:each" },
   /* Duels et atelier */
   { id:"duel2",    title:"Joue 2 duels",                  target:2,  reward:{gems:40},   evt:"duel" },
   { id:"duelw1",   title:"Gagne 1 duel",                  target:1,  reward:{gems:50},   evt:"duelwin" },
@@ -2821,8 +3005,9 @@ function openDeckBuilder(){
   goTo("deckBuilder");
 }
 function cardByIdAny(id){
-  return allCards.find(c=>c.id===id)
-      || Object.values(characterPools).flat().find(c=>c && c.id===id)
+  id = Number(id);
+  return CARD_INDEX.get(id)
+      || Object.values(characterPools).flat().find(c=>c && Number(c.id)===id)
       || (collection[id] && { ...collection[id], id });
 }
 function renderDeckBuilder(){
@@ -3288,7 +3473,7 @@ function openCraft(card){
   };
 }
 function collectionEntry(c, rarity){
-  return { count:1, rarity, name:c.name, desc:c.desc, image:c.image, type:c.type,
+  return { count:1, rarity, name:c.name, desc:CARD_INDEX.has(Number(c.id)) ? undefined : c.desc, image:c.image, type:c.type,
     humanReadableCardType:c.humanReadableCardType, race:c.race, attribute:c.attribute,
     level:c.level, atk:c.atk, def:c.def, obtainedAt:Date.now() };
 }
@@ -3306,9 +3491,9 @@ const TROPHIES = [
   { id:"ultra", ico:"🌟", name:"Chasseur d'Ultra", unit:"Ultra Rares",      val:()=>ownedByRarity("Ultra"), tiers:[[1,100],[5,250],[15,600]] },
   { id:"sec",   ico:"🔴", name:"Légendaire",     unit:"Secret Rares",       val:()=>ownedByRarity("Secret"), tiers:[[1,200],[5,600],[10,1500]] },
   { id:"wins",  ico:"⚔️", name:"Duelliste",      unit:"duels gagnés",       val:()=>stats.wins, tiers:[[1,100],[10,300],[30,700],[100,2000]] },
-  { id:"opp",   ico:"👥", name:"Tour du monde",  unit:"adversaires battus", val:()=>Object.keys(stats.beaten).length, tiers:[[3,150],[8,400],[17,1000]] },
+  { id:"opp",   ico:"👥", name:"Tour du monde",  unit:"adversaires battus", val:()=>Object.keys(stats.beaten).length, tiers:[[3,150],[8,400],[17,1000],[35,2000],[60,4000]] },
   { id:"hard",  ico:"👑", name:"Roi des duels",  unit:"victoires en Difficile", val:()=>stats.hardWins, tiers:[[1,200],[10,700],[30,2000]] },
-  { id:"story", ico:"🗺️", name:"Héros de l'histoire", unit:"étapes du mode Histoire", val:()=>stats.story, tiers:[[7,500],[13,800],[17,1500]] },
+  { id:"story", ico:"🗺️", name:"Héros de l'histoire", unit:"étapes du mode Histoire", val:()=>stats.story, tiers:[[7,500],[13,800],[17,1500],[34,2000],[64,4000]] },
   { id:"cup",   ico:"🏟️", name:"Champion",       unit:"tournois gagnés",    val:()=>stats.cups, tiers:[[1,300],[5,1500]] },
   { id:"holo",  ico:"💿", name:"Éclat rare",     unit:"cartes brillantes",  val:()=>Object.values(collection).filter(e=>e.holo).length, tiers:[[1,100],[10,500],[40,1500]] },
   { id:"full",  ico:"✨", name:"Deck complet",   unit:"albums de personnage complets", val:()=>Object.keys(stats.completed).length, tiers:[[1,500],[5,2000]] },
@@ -3424,6 +3609,7 @@ let legendsReady = null;
 function addLegends(){
   const KEY = "duelAlbum_charpool_legends_v1";
   const merge = list => { const have = new Set(allCards.map(c=>Number(c.id))); list.forEach(c=>{ if(!have.has(Number(c.id))) allCards.push(c); }); };
+  if(!legendsReady && LEGEND_IDS.every(id=>CARD_INDEX.has(id))) legendsReady = Promise.resolve();
   return legendsReady = legendsReady || (async()=>{
     let list = readJSON(KEY, null);
     if(!list || !list.length){
@@ -3434,7 +3620,7 @@ function addLegends(){
         writeJSON(KEY, list);
       }catch(e){ legendsReady = null; return; }
     }
-    merge(list); updateHomeProgress();
+    merge(list); rebuildIndex(); updateHomeProgress();
   })();
 }
 
@@ -3532,9 +3718,19 @@ const SAGAS = [
   { t:"GX", s:[["chazz","Tu es face au meilleur, apprends mon nom."],["alexis","À l'Académie, on ne fait pas de cadeau."],["aster","Ton destin est déjà écrit."],["jesse","Mes Bêtes Cristallines veulent jouer avec toi !"],["zane","Seule la puissance compte.",1],["jaden","Un duel, c'est fait pour s'éclater !",1]] },
   { t:"5D's", s:[["crow","Essaie de suivre mon vol !"],["aki","Recule, ou mes épines s'en chargeront."],["jack","Un roi ne descend jamais de son trône.",1],["yusei","Le lien entre mes cartes est plus fort que tout.",1]] }
 ];
+/* Chapitres 4 à 9 : ajoutés après les 3 premiers pour garder la progression déjà faite */
+SAGAS.push(
+  { t:"Battle City", s:[["weevil","Mes insectes vont te dévorer, carte après carte !"],["rex","Mes dinosaures n'ont jamais faim qu'à moitié."],["mako","L'océan finit toujours par tout engloutir."],["keith","Ici, on joue pour gagner. Pas pour s'amuser."],["ishizu","J'ai déjà vu l'issue de ce duel."],["rafael","Mes Gardiens ne m'ont jamais abandonné.",1]] },
+  { t:"La Société de la Lumière", s:[["syrus","Je ne suis plus le petit frère qui avait peur !"],["bastion","J'ai calculé chacun de tes coups."],["crowler","Un élève qui me défie ? Quelle insolence !"],["axel","Sur le terrain, je ne recule jamais."],["jim","Mes fossiles ont survécu à tout. Toi aussi ?"],["sartorius","Les cartes du destin ont parlé : tu vas perdre.",1],["kagemaru","Les Bêtes Sacrées vont me rendre ma jeunesse."],["yubel","Je ferai tout pour qu'on ne soit plus jamais séparés.",1],["supreme","Il n'y a plus de place pour la pitié.",1]] },
+  { t:"Les Immortels Terrestres", s:[["leo","Mes Morphtroniques sont prêts, Luna regarde bien !"],["luna","Les esprits des cartes sont avec moi."],["sherry","Je ne laisserai personne se mettre entre moi et ma vengeance."],["misty","Tu vas sentir le poids de ma colère."],["kalin","La satisfaction, c'est te voir tomber.",1],["goodwin","Les Immortels Terrestres sont éveillés.",1],["bruno","Laisse-moi tester ce que vaut ton moteur."],["primo","Les Meklords ne connaissent pas l'échec."],["zone","Je suis venu du futur pour changer le destin.",1]] },
+  { t:"ZEXAL", s:[["shark","Personne ne me fait de cadeau. Alors moi non plus."],["trey","Les anciennes civilisations m'ont tout appris."],["quattro","Je vais te faire danser comme une marionnette."],["vector","Tu me faisais confiance ? Quelle erreur !",1],["kite","Je chasse les Numéros. Les tiens y compris."],["yuma","Kattobingu ! On va en faire un super duel !",1]] },
+  { t:"ARC-V", s:[["gongenzaka","Un vrai samouraï ne bouge pas d'un pouce !"],["zuzu","Mes Mélodieuses vont te faire chanter."],["sylvio","Le spectacle, c'est moi la vedette !"],["shun","Je n'ai plus que la rébellion."],["sora","On va s'amuser, enfin… moi surtout !"],["declan","Un vrai dirigeant gagne sans trembler.",1],["yuto","Je me bats pour sourire à nouveau."],["yugo","Personne ne va plus vite que moi !"],["yuri","Tu feras une belle carte pour ma collection.",1],["yuya","Mesdames et messieurs, place au spectacle !",1]] },
+  { t:"VRAINS", s:[["onizuka","La force brute, c'est tout ce qui compte !"],["ghostgirl","Tes secrets m'appartiennent déjà."],["blueangel","Prépare-toi à une pluie d'étoiles !"],["soulburner","Mon âme brûle plus fort que la tienne !"],["revolver","Les Ignis doivent disparaître. Toi avec.",1],["ai","Hé, on ne pourrait pas rester amis ?"],["playmaker","Je vais au bout de mon combat.",1]] }
+);
 const STAGES = SAGAS.flatMap((g,i)=> g.s.map(([ch,line,boss])=>({ ch, line, boss:!!boss, saga:i })));
 const PRIZE = { pegasus:ID.RELINQ, marik:ID.RA, yugi:ID.DM, zane:ID.CYEND, jaden:89943723, jack:ID.RDA, yusei:ID.STARDUST };
 const charOf = id => CHARACTERS.find(c=>c.id===id);
+const GHOST = { id:"?", name:"Connexion requise", color:"#333", iconCardId:46986414 };
 let duelDiff = "easy", duelTab = "free", duel = null, duelSpeed = 1, duelStarting = false;
 const num = v => { const n = Number(v); return n > 0 ? n : 0; };
 const ownedCards = () => Object.entries(collection).map(([id,e])=>({ ...e, id:Number(id) }));
@@ -3620,7 +3816,8 @@ function openDuelMenu(tab){
 }
 function setDuelDiff(d){ duelDiff = d; sfx("tap"); renderDuelMenu(); }
 function setDuelTab(t){ duelTab = t; selStage = null; sfx("tap"); renderDuelMenu(); scrollMap(); }
-let posterX = 0, selStage = null;
+let posterX = 0, selStage = null, freeSeries = "all";
+function setFreeSeries(k){ freeSeries = k; posterX = 0; sfx("tap"); renderDuelMenu(); }
 const faceBg = c => `--charColor:${c.color};background-image:url('https://images.ygoprodeck.com/images/cards/${c.iconCardId}.jpg')`;
 function renderDuelMenu(){
   document.getElementById("duelRecord").textContent = `${stats.wins} victoire${stats.wins>1?"s":""} · ${stats.losses} défaite${stats.losses>1?"s":""}`;
@@ -3638,13 +3835,14 @@ function freeHTML(){
   const d = DIFFS[duelDiff];
   return `<div class="seg">${Object.entries(DIFFS).map(([k,v])=>`<button class="${k===duelDiff?"active":""}" onclick="setDuelDiff('${k}')">${v.label}</button>`).join("")}</div>
     <div style="font-size:12px;color:#b8b3de;text-align:center;">Victoire : +${d.gems} 💎 · première victoire contre chacun : +1 🎁</div>
-    <div class="posters">${CHARACTERS.filter(c=>c.id!=="all").map(c=>{
+    <div class="seg srs-seg">${[["all","Toutes"],...SERIES_ORDER.filter(([k])=>CHARACTERS.some(c=>CHAR_SERIES[c.id]===k)).map(([k])=>[k,SERIES_LABEL[k]])].map(([k,l])=>`<button class="${k===freeSeries?"active":""}" onclick="setFreeSeries('${k}')">${l}</button>`).join("")}</div>
+    <div class="posters">${CHARACTERS.filter(c=>c.id!=="all" && (freeSeries==="all" || CHAR_SERIES[c.id]===freeSeries)).map(c=>{
       const b = stats.beaten[c.id] || {};
       return `<button class="poster" style="--charColor:${c.color};background-image:url('${artUrl(c.iconCardId)}')" data-testid="opp-${c.id}" onclick="startDuel('${c.id}')">
         <span class="srs">${SERIES_LABEL[CHAR_SERIES[c.id]]}</span><span class="opp-name">${c.name}</span>
         <span class="opp-stars" aria-label="Difficultés battues">${Object.keys(DIFFS).map(k=> b[k] ? "<i>★</i>" : "★").join("")}</span><span class="go">Défier</span></button>`; }).join("")}</div>`;
 }
-const stageGems = i => 60 + i*10;
+const stageGems = i => Math.min(250, 60 + i*10);
 function storyHTML(){ // une carte avec un chemin, une étape par adversaire
   const STEP = 112, HEAD = 74, cur = Math.min(stats.story, STAGES.length-1);
   if(selStage === null) selStage = cur;
@@ -3652,14 +3850,14 @@ function storyHTML(){ // une carte avec un chemin, une étape par adversaire
   SAGAS.forEach((g,k)=>{ const top = y; y += HEAD; g.s.forEach(()=>{ pts.push([50 + 27*Math.sin(pts.length*1.15), y + 46]); y += STEP; }); y += 14; bands.push([top, y-top, k]); });
   const seg = (a,b)=> `M${a[0]} ${a[1]}C${a[0]} ${a[1]+56} ${b[0]} ${b[1]-56} ${b[0]} ${b[1]}`;
   const path = (from,to)=> pts.slice(from,to).map((p,i)=> pts[from+i+1] ? seg(p, pts[from+i+1]) : "").join("");
-  const tints = ["linear-gradient(#5b6143,#3c4a35)","linear-gradient(#3d6b8f,#244a6b)","linear-gradient(#4a3a78,#251f4a)"];
-  const s = STAGES[selStage], c = charOf(s.ch), done = selStage < stats.story, open = selStage <= stats.story;
+  const tints = ["linear-gradient(#5b6143,#3c4a35)","linear-gradient(#3d6b8f,#244a6b)","linear-gradient(#4a3a78,#251f4a)","linear-gradient(#6a5a3a,#40351f)","linear-gradient(#5a6f9f,#2f4166)","linear-gradient(#5a3a3a,#2a1f2a)","linear-gradient(#6b4a8f,#33244f)","linear-gradient(#5f7a3a,#34451f)","linear-gradient(#1f4a6a,#0f2238)"];
+  const s = STAGES[selStage], c = charOf(s.ch) || GHOST, done = selStage < stats.story, open = selStage <= stats.story && !!charOf(s.ch);
   return `<div class="map-wrap"><div class="smap" style="height:${y}px">
     ${bands.map(([t,h,k])=>`<div class="band" style="top:${t}px;height:${h}px;--b:${tints[k]}"><h3>${SAGAS[k].t}</h3></div>`).join("")}
     <svg class="path" viewBox="0 0 100 ${y}" preserveAspectRatio="none" fill="none" stroke-linecap="round"><g style="vector-effect:non-scaling-stroke">
       <path d="${path(0,pts.length)}" stroke="#0a0e1c" stroke-opacity=".55" stroke-width="13" vector-effect="non-scaling-stroke"/><path d="${path(0,pts.length)}" stroke="#cfc6a4" stroke-opacity=".6" stroke-width="5" stroke-dasharray="2 13" vector-effect="non-scaling-stroke"/>
       <path d="${path(0,cur)}" stroke="#ffe28a" stroke-width="6" vector-effect="non-scaling-stroke"/></g></svg>
-    ${STAGES.map((s,i)=>{ const c = charOf(s.ch), p = pts[i], ok = i < stats.story, lk = i > stats.story;
+    ${STAGES.map((s,i)=>{ const c = charOf(s.ch) || GHOST, p = pts[i], ok = i < stats.story, lk = i > stats.story || c === GHOST;
       return `<button class="node ${s.boss?"boss":""} ${lk?"lk":""} ${i===stats.story?"now":""} ${i===selStage?"selx":""}" data-testid="stage-${i}" aria-label="${c.name}${ok?", battu":lk?", verrouillé":""}" onclick="pickStage(${i})" style="left:${p[0]}%;top:${p[1]}px;--charColor:${c.color};background-image:url('${artUrl(c.iconCardId)}')">${s.boss?icon("crown"):""}${ok||lk?`<span class="badge">${icon(ok?"check":"lock")}</span>`:""}</button>
         <span class="nlabel" style="left:${p[0]}%;top:${p[1]+(s.boss?47:37)}px">${c.name}</span>`; }).join("")}
     </div>
@@ -3687,8 +3885,9 @@ function cupHTML(){
 }
 function startStage(i){
   if(i > stats.story) return;
+  if(!charOf(STAGES[i].ch)){ toast("Ce chapitre a besoin de la connexion pour charger ses cartes"); return; }
   const s = STAGES[i], last = i === STAGES.length-1 || STAGES[i+1].saga !== s.saga;
-  startDuel(s.ch, { type:"story", stage:i, q:Math.min(1, .4 + i*.034), lp:last ? 6000 : s.boss ? 5000 : LP_MAX, line:s.line });
+  startDuel(s.ch, { type:"story", stage:i, q:Math.min(.95, .4 + i*.03), lp:last ? 6000 : s.boss ? 5000 : LP_MAX, line:s.line });
 }
 function startCup(){ const { open, s } = cupInfo(); if(!open || s.done){ renderDuelMenu(); return; } startDuel(s.opps[s.round], { type:"cup", key:s.key, q:[.6,.75,.9][s.round], lp:LP_MAX }); }
 function showDuelRules(){
@@ -4239,7 +4438,7 @@ function endDuel(D, win){
     if(m.type === "free"){ const d = DIFFS[m.diff]; gems = d.gems; xp = d.xp; sub += " en " + d.label; if(!Object.keys(DIFFS).some(k=>b[k])) packs = 1; b[m.diff] = 1; if(m.diff==="hard") stats.hardWins++; }
     else if(m.type === "story"){
       b.story = 1;
-      if(m.stage === stats.story){ gems = stageGems(m.stage); xp = 70; stats.story++; if(STAGES[m.stage].boss){ prize = cardByIdAny(PRIZE[D.ch.id]); if(!prize) gems += 300; } }
+      if(m.stage === stats.story){ gems = stageGems(m.stage); xp = 70; stats.story++; if(STAGES[m.stage].boss){ prize = cardByIdAny(PRIZE[D.ch.id] || D.ch.iconCardId); if(!prize) gems += 300; } }
       else gems = 20;
     }
     stats.beaten[D.ch.id] = b; stats.wins++;
