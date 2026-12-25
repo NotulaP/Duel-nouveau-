@@ -1491,7 +1491,7 @@ const idb = (()=>{
   let p;
   const open = ()=> p = p || new Promise((res,rej)=>{ const q = indexedDB.open("duelAlbum", 1); q.onupgradeneeded = ()=> q.result.createObjectStore("kv"); q.onsuccess = ()=> res(q.result); q.onerror = ()=> rej(q.error); });
   const run = (mode, fn)=> open().then(db=> new Promise((res,rej)=>{ const t = db.transaction("kv", mode), st = t.objectStore("kv"), q = fn(st); t.oncomplete = ()=> res(q && q.result); t.onerror = t.onabort = ()=> rej(t.error); }));
-  return { get:k=> run("readonly", st=> st.get(k)), set:(k,v)=> run("readwrite", st=>{ st.put(v,k); }) };
+  return { get:k=> run("readonly", st=> st.get(k)), set:(k,v)=> run("readwrite", st=>{ st.put(v,k); }), del:k=> run("readwrite", st=>{ st.delete(k); }) };
 })();
 const CATALOG_KEY = "catalog_fr_v2", CATALOG_TTL = 14*24*60*60*1000, PAGE = 2000;
 let CARD_INDEX = new Map(), catalogFull = false;
@@ -1540,6 +1540,13 @@ async function loadCards(){
     if(Date.now() - cat.ts > CATALOG_TTL) refreshCatalog();
     return;
   }
+  /* Mise à jour : on joue tout de suite avec les cartes déjà téléchargées, la nouvelle version arrive en arrière-plan */
+  let old = null; try{ old = await idb.get("catalog_fr_v1"); }catch(e){}
+  if(old && old.cards && old.cards.length >= 5000){
+    allCards = old.cards; catalogReady();
+    refreshCatalog().then(ok=>{ if(ok) idb.del("catalog_fr_v1").catch(()=>{}); });
+    return;
+  }
   setNote("Téléchargement de toutes les cartes…");
   try{
     allCards = await fetchCatalog((d,t)=> setNote(`Téléchargement des cartes… ${Math.round(100*d/t)} %`));
@@ -1563,10 +1570,10 @@ async function refreshCatalog(){
   try{
     const cards = await fetchCatalog(()=>{});
     const extra = allCards.filter(c=>!cards.some(x=>x.id===c.id) && LEGEND_IDS.includes(Number(c.id)));
-    allCards = cards.concat(extra); rebuildIndex(); computePools();
+    allCards = cards.concat(extra); NAME_MAP = null; rebuildIndex(); computePools();
     await idb.set(CATALOG_KEY, { ts:Date.now(), cards });
-    updateHomeProgress();
-  }catch(e){}
+    updateHomeProgress(); return true;
+  }catch(e){ return false; }
 }
 /* La collection n'a plus besoin de garder le texte des cartes : il est dans le catalogue */
 function slimCollection(){
