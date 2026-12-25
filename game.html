@@ -3654,7 +3654,7 @@ const GODS = new Set([ID.OBELISK, ID.RA, ID.SLIFER]);
 const FUSIONS = { // monstre Fusion : matériels exacts
   23995346:[ID.BEWD,ID.BEWD,ID.BEWD], 45231177:[34460851,44287299], 98502113:[ID.DM,ID.BUSTER], 66889139:[6368038,28279543],
   11901678:[ID.SKULL,ID.REBD], 41462083:[ID.TIMEWIZ,88819587], 35809262:[21844576,58932616], 61204971:[20721928,84327329],
-  74157028:[ID.CYDRA,ID.CYDRA], 1546123:[ID.CYDRA,ID.CYDRA,ID.CYDRA], 91998119:[62651957,65622692,64500000], 54752875:[31786629,31786629] };
+  74157028:[ID.CYDRA,ID.CYDRA], 47737087:[84327329,58932616], 83121692:[21844576,20721928,79979666], 25366484:[35809262,20721928], 81197327:[58932616,79979666], 1546123:[ID.CYDRA,ID.CYDRA,ID.CYDRA], 91998119:[62651957,65622692,64500000], 54752875:[31786629,31786629] };
 const isFusion = c => isExtra(c); // tout ce qui va dans l'Extra Deck
 /* Effets propres aux monstres cultes */
 const CULT = {
@@ -3841,7 +3841,7 @@ function duelEffect(c){
   const P = parseEffect(c);
   if(k === "monster") return { kind:"", txt:(isExtra(c) ? EXTRA_LABEL[extraKind(c)] + " : " + needText(c) + ". " : "") + (CULT[c.id] || P.txt) };
   if(k === "spell" && P.acts.length) return { kind:"acts", acts:P.acts, txt:(P.cond && P.cond.ctrl ? "Si tu contrôles " + ctrlTxt(P.cond.ctrl) + " : " : "") + (P.cond ? P.acts.map(actText).filter(Boolean).join(", ") : cap(P.acts.map(actText).filter(Boolean).join(", "))) + "." };
-  if(k === "trap" && P.kind) return { kind:P.kind, n:P.n, min:P.min, trig:P.trig, txt:(P.kind === "trapHole" && P.min ? `Quand l'adversaire ${P.normalOnly ? "invoque normalement" : "invoque"} un monstre de ${P.min} ATK ou plus : ${P.banish ? "le bannit" : "le détruit"}.` : TRAP_TXT[P.kind]) + (P.cost === "half" ? " Coût : la moitié de tes LP." : "") };
+  if(k === "trap" && P.kind) return { kind:P.kind, n:P.n, min:P.min, trig:P.trig, txt:P.condHero ? "Si tu contrôles un HÉROS Élémentaire face recto, quand l'adversaire attaque : annule l'attaque." :(P.kind === "trapHole" && P.min ? `Quand l'adversaire ${P.normalOnly ? "invoque normalement" : "invoque"} un monstre de ${P.min} ATK ou plus : ${P.banish ? "le bannit" : "le détruit"}.` : TRAP_TXT[P.kind]) + (P.cost === "half" ? " Coût : la moitié de tes LP." : "") };
   if(k === "trap" && P.acts.length) return { kind:"acts", acts:P.acts, trig:"attack", txt:"Quand l'adversaire attaque : " + P.acts.map(actText).join(", ") + "." };
   const g = genericEffect(c); return { ...g, txt:g.txt + " (effet simplifié)" };
 }
@@ -3896,11 +3896,12 @@ function fusionRecipe(f){
 const fits = (c, q)=> cardKind(c)==="monster" && (q.id ? Number(c.id)===q.id : (!q.race || c.race===q.race) && (!q.attr || c.attribute===q.attr));
 const weak = (a,b)=> num(a.atk)-num(b.atk);
 function fusionMats(S, f){
-  const hand = parseEffect(f).contact ? [] : S.hand.filter(c=>cardKind(c)==="monster").sort(weak), field = units(S).filter(u=>!u.from && !u.hidden).sort((a,b)=>weak(a.c,b.c)), mats = [];
+  const hand = parseEffect(f).contact || S.miracle ? [] : S.hand.filter(c=>cardKind(c)==="monster").sort(weak), field = units(S).filter(u=>!u.from && !u.hidden).sort((a,b)=>weak(a.c,b.c)), mats = [], gy = S.miracle ? S.gy.filter(c=>cardKind(c)==="monster") : [];
   const req = fusionRecipe(f).slice().sort((a,b)=> (!!b.id - !!a.id) || (!!(b.race||b.attr) - !!(a.race||a.attr)));
   for(const q of req){
     let i = hand.findIndex(c=>fits(c,q)); if(i >= 0){ mats.push({ h:hand.splice(i,1)[0] }); continue; }
-    i = field.findIndex(u=>fits(u.c,q)); if(i < 0) return null; mats.push({ u:field.splice(i,1)[0] });
+    i = field.findIndex(u=>fits(u.c,q)); if(i >= 0){ mats.push({ u:field.splice(i,1)[0] }); continue; }
+    i = gy.findIndex(c=>fits(c,q)); if(i < 0) return null; mats.push({ g:gy.splice(i,1)[0] });
   }
   return mats;
 }
@@ -3944,6 +3945,7 @@ function extraList(D, s){
     const k = extraKind(f); let why = "";
     if(!main) why = "Seulement pendant tes Main Phases";
     else if(S.curtain) why = "Rideau de Magie des Ténèbres : pas d'autre Invocation ce tour";
+    else if(k === "fusion" && S.miracle && !isHero(f) && S.fusions === 1) why = "Fusion Miraculeuse : seulement un HÉROS Élémentaire";
     else if(k === "fusion" && S.fusions < 1 && !parseEffect(f).contact) why = "Active d'abord une Polymérisation (ou une autre carte de Fusion)";
     const mats = why ? null : extraMats(S, f);
     if(!why && !mats) why = "Il faut : " + needText(f);
@@ -3954,7 +3956,8 @@ function extraList(D, s){
 const fusionOptions = (D, s)=> extraList(D, s).filter(o=>o.mats).sort((a,b)=>num(b.f.atk)-num(a.f.atk));
 async function doFusion(D, s, o){
   const S = D[s], contact = parseEffect(o.f).contact; if(o.k === "fusion" && !contact) S.fusions--;
-  o.mats.forEach(m=>{ if(m.h){ S.hand.splice(S.hand.indexOf(m.h),1); S.gy.push(m.h); } else { S.field[S.field.indexOf(m.u)] = null; D[m.u.from||s].gy.push(m.u.c); } });
+  if(S.miracle){ S.miracle = false; o.mats.forEach(m=>{ if(m.g){ S.gy.splice(S.gy.indexOf(m.g),1); (S.ban = S.ban || []).push(m.g); } }); }
+  o.mats.filter(m=>!m.g).forEach(m=>{ if(m.h){ S.hand.splice(S.hand.indexOf(m.h),1); S.gy.push(m.h); } else { S.field[S.field.indexOf(m.u)] = null; D[m.u.from||s].gy.push(m.u.c); } });
   S.extra.splice(S.extra.indexOf(o.f),1);
   const u = makeUnit(o.f, "atk"); S.field[freeZone(S)] = u; D.fresh = u;
   const word = EXTRA_LABEL[o.k];
@@ -3967,7 +3970,7 @@ function openFusion(){
   D.sel = D.pick = null; renderDuel(D);
   openSheet(`<div class="modal-title">Extra Deck · ${l.length} carte${l.length>1?"s":""}</div>` + (l.length ? "" : `<div class="modal-sub">Aucun monstre Fusion, Synchro, XYZ ou Lien dans ton Extra Deck.</div>`) +
     l.map((o,i)=>`<div class="xd-row ${o.mats?"ok":""}"><img src="${esc(smallImg(o.f))}" alt=""><div><b>${esc(o.f.name)}</b><span>${EXTRA_LABEL[o.k]} · ATK ${num(o.f.atk)}${o.k!=="link"?" · DEF "+num(o.f.def):""}</span>
-      <small>${o.mats ? "Matériels : " + o.mats.map(m=>esc((m.h||m.u.c).name)).join(" + ") : esc(o.why)}</small></div>
+      <small>${o.mats ? "Matériels : " + o.mats.map(m=>esc((m.h||m.g||m.u.c).name)).join(" + ") : esc(o.why)}</small></div>
       ${o.mats ? `<button class="modal-btn" id="fu${i}">Invoquer</button>` : `<button class="modal-btn alt" id="fi${i}">Voir</button>`}</div>`).join("") + `<button class="modal-btn alt" onclick="closeSheet()">Fermer</button>`);
   l.forEach((o,i)=>{ onSheet("fu"+i, ()=> act(D,{ t:"fusion", id:Number(o.f.id) })); onSheet("fi"+i, ()=> cardSheet(o.f,"","")); });
 }
@@ -4002,6 +4005,11 @@ const SCRIPT = {
   67227834:{ cond:{ ctrl:"DMDMG" }, acts:[["equip",700]] }, 63391643:{ cond:{ ctrl:"DM" }, acts:[["killBest"]] }, 76792184:{ acts:[["ritual",{ ids:[30208479] }]] },
   30603688:{ onSummon:[["search",{ ids:"DM" }]] }, 7084129:{ onNormal:[["search",{ st:1, mention:"magicien sombre" }]] },
   71703785:{ onDeath:[["summonFrom",{ ids:"DM", from:["hand","deck","gy"] }]] }, 42006475:{ onDeath:[["summonFrom",{ ids:"DMG", from:["hand","deck","gy"] }]] },
+  /* Deck de Jaden */
+  40044918:{ onSummon:[["airman"]] }, 79979666:{ onSummon:[["bubble"]] }, 86188410:{ trapImmune:1 }, 59793705:{ pierce:1 },
+  213326:{ acts:[["search",{ hero:1 }]] }, 45906428:{ acts:[["miracle"]] }, 63035430:{ acts:[["sky"]] },
+  22020907:{ trig:"battleLoss", kind:"heroSignal" }, 44676200:{ kind:"neg", condHero:1 },
+  61204971:{ ign:{ cost:"discard1", acts:[["killLower"]] } }, 47737087:{ rampart:1 }, 25366484:{ heroGY:1, onKill:[["burnAtk"]] }, 81197327:{ onKill:[["healAtk"]] }, 83121692:{ noNormal:1 },
   /* Deck de Joey */
   71625222:{ ign:{ acts:[["coinWizard"]] } }, 423705:{ noEquip:1 }, 42035044:{ panther:1 }, 30860696:{ rocket:1 }, 90790253:{},
   74137509:{ acts:[["dice"]] }, 52097679:{ acts:[["swapAll"]] }, 32268901:{ acts:[["equip",700]], equipAttr:"FIRE" }, 52684508:{ cond:{ ctrl:[74677422] }, acts:[["burnREBD"]] },
@@ -4015,6 +4023,7 @@ const SCRIPT = {
   91998119:{ contact:1, ign:{ cost:"discard1", acts:[["killAny"]] } }, 2129638:{ twice:1 },
   50725996:{ noNormal:1, onSummon:[["killBest"]] }, 30208479:{ noNormal:1 }
 };
+const isHero = c => !!c && /HÉROS/.test(c.name||"");
 const NAMED = { DM:[46986414,88570003,342673,35191415,47963370], DMG:[38033121], DMDMG:[46986414,88570003,342673,35191415,47963370,38033121] };
 const idsOf = x => Array.isArray(x) ? x : NAMED[x] || [];
 const ctrlTxt = x => NAMED_TXT[x] || "« " + idsOf(x).map(nameOf).join(" » ou « ") + " »";
@@ -4024,6 +4033,8 @@ function parseEffect(c){
   if(SCRIPT[id]){ const k = cardKind(c), sc = SCRIPT[id], r = { txt:"", acts:[], onSummon:[], onKill:[], onDeath:[], trig:"attack", n:800, ...sc, scripted:1 };
     r.onNormal = r.onNormal || [];
     if(k === "monster"){ const b = []; if(r.noNormal) b.push("ne peut pas être invoqué normalement");
+      if(r.trapImmune) b.push("insensible aux effets des Pièges"); if(r.rampart) b.push("peut attaquer directement en position de défense (dégâts divisés par 2)"); if(r.heroGY) b.push("gagne 300 ATK par HÉROS dans ton Cimetière");
+      if(r.onKill && r.onKill.length) b.push("quand il détruit un monstre au combat : " + r.onKill.map(actText).join(", "));
       if(r.noEquip) b.push("les Cartes Équipement qu'on lui équipe sont détruites"); if(r.panther) b.push("ne peut attaquer qu'en sacrifiant 1 autre monstre");
       if(r.rocket) b.push("pendant ta Battle Phase, il n'est pas détruit au combat et tu ne subis pas de dégâts de ses combats ; le monstre qu'il attaque perd 500 ATK ce tour");
       if(r.directIf) b.push("peut attaquer directement si l'adversaire ne contrôle que des monstres TERRE, EAU ou FEU face recto");
@@ -4105,9 +4116,10 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 function actText([k, n]){
   return ({ raigeki:"détruit tous les monstres adverses", hole:"détruit tous les monstres", allST:"détruit toutes les Magies/Pièges adverses", mst:"détruit 1 Magie/Piège adverse",
     killBest:"détruit 1 monstre adverse", bounce:"renvoie 1 monstre adverse dans sa main", reborn:"invoque 1 monstre d'un des Cimetières", rebornOwn:"invoque 1 monstre de ton Cimetière",
-    search: n && n.ids ? `ajoute ${NAMED_TXT[n.ids] || "« " + idsOf(n.ids).map(nameOf).join(" » ou « ") + " »"} de ton Deck à ta main` : n && n.st ? `ajoute 1 Magie/Piège qui mentionne « ${cap(n.mention)} » de ton Deck à ta main` : n && n.race ? `ajoute 1 Guerrier de Niveau ${n.maxLvl} max de ton Deck à ta main` : n && n.maxAtk ? `ajoute 1 monstre de ${n.maxAtk} ATK max de ton Deck à ta main` : n && n.maxDef ? `ajoute 1 monstre de ${n.maxDef} DEF max de ton Deck à ta main` : "ajoute un monstre de ton Deck à ta main",
+    search: n && n.hero ? "ajoute 1 HÉROS de ton Deck à ta main" : n && n.ids ? `ajoute ${NAMED_TXT[n.ids] || "« " + idsOf(n.ids).map(nameOf).join(" » ou « ") + " »"} de ton Deck à ta main` : n && n.st ? `ajoute 1 Magie/Piège qui mentionne « ${cap(n.mention)} » de ton Deck à ta main` : n && n.race ? `ajoute 1 Guerrier de Niveau ${n.maxLvl} max de ton Deck à ta main` : n && n.maxAtk ? `ajoute 1 monstre de ${n.maxAtk} ATK max de ton Deck à ta main` : n && n.maxDef ? `ajoute 1 monstre de ${n.maxDef} DEF max de ton Deck à ta main` : "ajoute un monstre de ton Deck à ta main",
     allSTboth:"détruit toutes les Magies/Pièges du terrain", oppHeal:`l'adversaire gagne ${n} LP`, setFace:"remet 1 monstre adverse face cachée en défense", killLowest:"détruit le monstre adverse face recto qui a le moins d'ATK",
-    pay:`tu paies ${n} LP`, coinWizard:"pile ou face : si c'est pile, détruit tous les monstres adverses ; sinon détruit les tiens et tu subis la moitié de leur ATK", dice:"lance un dé : tes monstres face recto gagnent 100 ATK/DEF × le résultat ce tour",
+    pay:`tu paies ${n} LP`, airman:"détruit autant de Magies/Pièges adverses que tu contrôles d'autres HÉROS, ou ajoute 1 HÉROS de ton Deck à ta main", bubble:"si tu n'as aucune autre carte en main ni sur le terrain : pioche 2 cartes",
+    miracle:"Invocation Fusion d'un HÉROS Élémentaire avec des matériels de ton terrain ou de ton Cimetière (bannis)", sky:"un HÉROS qui attaque un monstre plus fort gagne 1000 ATK pendant le combat", killLower:"détruit 1 monstre dont l'ATK d'origine est inférieure à la sienne", healAtk:"tu gagnes des LP égaux à l'ATK d'origine du monstre détruit", coinWizard:"pile ou face : si c'est pile, détruit tous les monstres adverses ; sinon détruit les tiens et tu subis la moitié de leur ATK", dice:"lance un dé : tes monstres face recto gagnent 100 ATK/DEF × le résultat ce tour",
     swapAll:"échange l'ATK et la DEF d'origine de tous les monstres face recto ce tour", burnREBD:"inflige des dégâts égaux à l'ATK d'origine du Dragon Noir aux Yeux Rouges, qui ne peut pas attaquer ce tour", trunade:"renvoie toutes les Magies/Pièges du terrain dans la main de leur propriétaire", burstLock:"ton Dragon Blanc aux Yeux Bleus ne peut pas attaquer ce tour", flipPos:"change la position d'1 monstre adverse face recto", shrink:"l'ATK d'1 monstre adverse est divisée par 2 ce tour",
     discardLv8:"défausse 1 monstre de Niveau 8", killAny:"détruit 1 carte adverse", summonFromTxt:"", payHalf:"tu paies la moitié de tes LP", raigekiUp:"détruit tous les monstres adverses face recto", curtain:"tu ne peux plus invoquer d'autre monstre ce tour (Poser reste possible)",
     summonFrom:`invoque ${n && n.race ? "jusqu'à " + (n.count||1) + " " + (n.race==="Dragon" ? "Dragons" : "monstres") : n && NAMED_TXT[n.ids] ? NAMED_TXT[n.ids] : n && Array.isArray(n.ids) ? "« " + n.ids.map(nameOf).join(" » ou « ") + " »" : "un monstre"} depuis ${n && n.from ? n.from.map(f=>({hand:"ta main",deck:"ton Deck",gy:"ton Cimetière"})[f]).join(", ") : ""}`,
@@ -4116,7 +4128,7 @@ function actText([k, n]){
 }
 const TRAP_TXT = { cylinder:"Quand l'adversaire attaque : annule l'attaque et lui inflige l'ATK de l'attaquant.", mirror:"Quand l'adversaire attaque : détruit tous ses monstres en attaque.",
   destroy:"Quand l'adversaire attaque : détruit l'attaquant.", neg:"Quand l'adversaire attaque : annule l'attaque.", negBurn:"Quand l'adversaire attaque : annule l'attaque et inflige des dégâts.",
-  negDraw:"Quand l'adversaire attaque : annule l'attaque et pioche.", toDef:"Quand l'adversaire attaque : l'attaquant passe en position de défense.", metal:"Quand l'adversaire attaque : un de tes monstres face recto gagne 300 ATK/DEF, et quand il attaque, il gagne la moitié de l'ATK de sa cible.", negEnd:"Quand l'adversaire attaque : annule l'attaque et termine sa Battle Phase.",
+  negDraw:"Quand l'adversaire attaque : annule l'attaque et pioche.", heroSignal:"Quand un de tes monstres est détruit au combat : invoque 1 HÉROS de Niveau 4 max de ta main ou de ton Deck.", toDef:"Quand l'adversaire attaque : l'attaquant passe en position de défense.", metal:"Quand l'adversaire attaque : un de tes monstres face recto gagne 300 ATK/DEF, et quand il attaque, il gagne la moitié de l'ATK de sa cible.", negEnd:"Quand l'adversaire attaque : annule l'attaque et termine sa Battle Phase.",
   drain:"Quand l'adversaire attaque : annule l'attaque et tu gagnes des LP égaux à l'ATK de l'attaquant.", bind:"Quand l'adversaire attaque : l'attaquant ne pourra plus attaquer ni changer de position.",
   banish:"Quand l'adversaire attaque : bannit l'attaquant.", waboku:"Quand l'adversaire attaque : tu ne subis aucun dégât de combat et tes monstres ne sont pas détruits au combat ce tour.",
   ring:"Quand l'adversaire attaque : détruit 1 monstre adverse face recto, et chaque joueur subit des dégâts égaux à son ATK.", torrential:"Quand un monstre est invoqué : détruit tous les monstres du terrain.", weaken:"Quand l'adversaire attaque : l'attaquant perd de l'ATK.", trapHole:"Quand l'adversaire invoque un monstre : le détruit." };
@@ -4137,12 +4149,13 @@ function ritualOptions(D, s, n, spell){
 /* Choix de la cible : le joueur choisit (sur son téléphone en duel entre amis), l'IA prend la meilleure */
 const PICK_TITLE = { killBest:"Choisis le monstre à détruire", bounce:"Choisis le monstre à renvoyer dans la main", debuff:"Choisis le monstre qui perd de l'ATK",
   mst:"Choisis la carte posée à détruire", reborn:"Choisis le monstre à invoquer", rebornOwn:"Choisis le monstre à invoquer", search:"Choisis le monstre à ajouter à ta main",
-  setFace:"Choisis le monstre à remettre face cachée", flipPos:"Choisis le monstre qui change de position", shrink:"Choisis le monstre dont l'ATK est divisée par 2", discardLv8:"Choisis le monstre de Niveau 8 à défausser", discard:"Choisis la carte à défausser", ring:"Choisis le monstre à détruire" };
+  setFace:"Choisis le monstre à remettre face cachée", killLower:"Choisis le monstre à détruire", flipPos:"Choisis le monstre qui change de position", shrink:"Choisis le monstre dont l'ATK est divisée par 2", discardLv8:"Choisis le monstre de Niveau 8 à défausser", discard:"Choisis la carte à défausser", ring:"Choisis le monstre à détruire" };
 async function pickTarget(D, s, k, auto, flt){
   const S = D[s], O = D[other(s)];
   let opts = [];
   const lord = units(D.me).concat(units(D.op)).some(x=>!x.hidden && parseEffect(x.c).lord), shielded = u => lord && !u.hidden && u.c.race === "Dragon";
   if(k === "discardLv8") opts = S.hand.filter(c=>cardKind(c)==="monster" && num(c.level)===8).map(c=>({ ref:c, c, sub:"ATK " + num(c.atk) }));
+  else if(k === "killLower") opts = byAtk(O).filter(u=>!shielded(u) && num(u.c.atk) < (flt ? atkOf(flt) : 0)).map(u=>({ ref:u, c:u.hidden ? null : u.c, sub:u.hidden ? "Face cachée" : "ATK d'origine " + num(u.c.atk) }));
   else if(k === "setFace" || k === "ring" || k === "flipPos" || k === "shrink") opts = byAtk(O).filter(u=>!u.hidden && !shielded(u) && (k !== "ring" || atkOf(u) <= O.lp)).map(u=>({ ref:u, c:u.c, sub:`ATK ${atkOf(u)} · DEF ${defOf(u)}` }));
   else if(k === "discard") opts = S.hand.slice().sort((a,b)=> (cardKind(a)==="monster" ? num(a.atk) : 1200) - (cardKind(b)==="monster" ? num(b.atk) : 1200)).map(c=>({ ref:c, c, sub:cardKind(c)==="monster" ? "ATK " + num(c.atk) : cardKind(c)==="spell" ? "Magie" : "Piège" }));
   else if(["killBest","bounce","debuff"].includes(k)) opts = byAtk(O).filter(u=>!shielded(u)).map(u=>({ ref:u, c:u.hidden ? null : u.c, sub:u.hidden ? "Face cachée" : `ATK ${atkOf(u)} · DEF ${defOf(u)}` }));
@@ -4151,7 +4164,7 @@ async function pickTarget(D, s, k, auto, flt){
     const f = flt || {}, g = (side, X)=> X.gy.filter(c=>cardKind(c)==="monster" && !GODS.has(Number(c.id)) && (!f.race || c.race === f.race) && (!f.normal || /Normal Monster/.test(c.type))).map(c=>({ ref:[X.gy, c], c, sub:(side===s ? "Ton Cimetière" : "Cimetière adverse") + " · ATK " + num(c.atk) }));
     opts = (k === "reborn" ? g(s,S).concat(g(other(s),O)) : g(s,S)).sort((a,b)=>num(b.c.atk)-num(a.c.atk));
   }
-  else if(k === "search"){ const seen = new Set(), f = flt || {}; opts = S.deck.filter(c=>(f.st ? cardKind(c)!=="monster" && normName(c.desc).includes(f.mention) : cardKind(c)==="monster") && (!f.ids || idsOf(f.ids).includes(Number(c.id))) && (!f.race || c.race === f.race) && (!f.maxLvl || num(c.level) <= f.maxLvl) && (!f.maxAtk || num(c.atk) <= f.maxAtk) && (!f.maxDef || num(c.def) <= f.maxDef) && !seen.has(Number(c.id)) && seen.add(Number(c.id))).sort((a,b)=> (tributesFor(a)-tributesFor(b)) || num(b.atk)-num(a.atk)).map(c=>({ ref:c, c, sub:`Niv. ${num(c.level)||"–"} · ATK ${num(c.atk)}` })); }
+  else if(k === "search"){ const seen = new Set(), f = flt || {}; opts = S.deck.filter(c=>(f.st ? cardKind(c)!=="monster" && normName(c.desc).includes(f.mention) : cardKind(c)==="monster") && (!f.ids || idsOf(f.ids).includes(Number(c.id))) && (!f.hero || isHero(c)) && (!f.race || c.race === f.race) && (!f.maxLvl || num(c.level) <= f.maxLvl) && (!f.maxAtk || num(c.atk) <= f.maxAtk) && (!f.maxDef || num(c.def) <= f.maxDef) && !seen.has(Number(c.id)) && seen.add(Number(c.id))).sort((a,b)=> (tributesFor(a)-tributesFor(b)) || num(b.atk)-num(a.atk)).map(c=>({ ref:c, c, sub:`Niv. ${num(c.level)||"–"} · ATK ${num(c.atk)}` })); }
   if(!opts.length) return null;
   const human = s === "me" && !D.mode.guest && !D.autoMe, remote = D.mode.type === "friend" && D.mode.host && s === "op" && net;
   if(auto || opts.length === 1 || (!human && !remote)) return opts[0].ref;
@@ -4191,6 +4204,13 @@ async function runActs(D, s, list, unit, auto){
     else if(k === "swords"){ O.bound = 3; units(O).forEach(u=>{ u.hidden = false; }); }
     else if(k === "allSTboth") [S,O].forEach(X=> X.traps.forEach((c,i)=>{ if(c){ X.gy.push(c); X.traps[i] = null; } }));
     else if(k === "oppHeal") O.lp += n;
+    else if(k === "airman"){ const h = units(S).filter(u=>u!==unit && !u.hidden && isHero(u.c)).length, st = O.traps.filter(Boolean).length;
+      if(h && st){ let n2 = Math.min(h, st); while(n2--){ const z = O.traps.findIndex(Boolean); if(z < 0) break; O.gy.push(O.traps[z]); O.traps[z] = null; } out.push(Math.min(h,st) + " Magie/Piège adverse détruite(s)"); }
+      else { const c = await pickTarget(D, s, "search", auto, { hero:1 }); if(c && S.deck.includes(c)){ S.hand.push(S.deck.splice(S.deck.indexOf(c),1)[0]); S.deck = shuffle(S.deck); out.push(s === "me" ? c.name + " ajouté à ta main" : "un HÉROS ajouté à la main"); } } }
+    else if(k === "bubble"){ if(!S.hand.length && units(S).length === 1 && !S.traps.some(Boolean)){ draw(D,s); draw(D,s); out.push("pioche 2 cartes"); } }
+    else if(k === "miracle"){ S.fusions++; S.miracle = true; }
+    else if(k === "sky"){ S.sky = true; out.push("Gratte-Ciel reste en jeu"); }
+    else if(k === "killLower"){ const w = await pickTarget(D, s, "killLower", auto, unit); if(w) out.push(w.c.name + (destroy(D,o,w) ? " est détruit" : " résiste")); }
     else if(k === "coinWizard"){ const win = Math.random() < .5;
       if(win){ units(O).forEach(u=>destroy(D,o,u)); out.push("Pile ! Les monstres adverses sont détruits"); }
       else { const l = units(S).filter(u=>!u.hidden || true), tot = l.reduce((t,u)=>t+atkOf(u),0); l.forEach(u=>destroy(D,s,u)); damage(D, s, Math.floor(tot/2)); out.push(`Face… tes monstres sont détruits et tu subis ${Math.floor(tot/2)} points`); } }
@@ -4451,6 +4471,9 @@ const CURATED = {
   yugi:{ main:[46986414,46986414,46986414,38033121,38033121,71703785,42006475,30603688,7084129,7084129,78193831,40640057,91152256,91152256,99785935,39256679,11549357,13039848,15025844,50725996,
     55144522,83764718,72302403,2314238,63391643,49702428,13604200,60709218,87210505,67227834,99789342,24094653,
     44095762,62279055,18807108,14315573,12607053,4206964,56120475,97077563], extra:[98502113] },
+  jaden:{ main:[21844576,21844576,58932616,58932616,20721928,20721928,84327329,84327329,79979666,79979666,86188410,59793705,40044918,40044918,40044918,89943723,57116033,57116033,
+    24094653,24094653,24094653,45906428,45906428,213326,213326,63035430,55144522,83764718,5318639,79571449,32807846,70046172,
+    22020907,22020907,44676200,44676200,43250041,14315573,44095762,97077563], extra:[35809262,61204971,47737087,83121692,25366484,81197327] },
   joey:{ main:[74677422,74677422,71625222,88819587,88819587,34460851,44287299,423705,42035044,30860696,30860696,64428736,64428736,14977074,48305365,48305365,3573512,90790253,77585513,70781052,
     74137509,52097679,32268901,52684508,42703248,24094653,24094653,83764718,55144522,79571449,40619825,70046172,
     37390589,37390589,68540058,12607053,56120475,4206964,97077563,14315573], extra:[45231177,41462083,11901678,3366982] },
@@ -4505,6 +4528,7 @@ function bonus(u){
   if(id === ID.SLIFER) return 1000*D[s].hand.length;
   if(id === ID.DMG) return 300*D.me.gy.concat(D.op.gy).filter(c=>Number(c.id)===ID.DM).length;
   if(id === ID.BUSTER) return 500*dragons(D[other(s)]);
+  if(parseEffect(u.c).heroGY) return 300*D[s].gy.filter(isHero).length;
   if(id === ID.PALADIN) return 500*(dragons(D.me)+dragons(D.op));
   return 0;
 }
@@ -4626,7 +4650,7 @@ async function arrive(D, s, u){
   if(u.hidden){ renderDuel(D); return; }
   const o = other(s), O = D[o], S = D[s], id = Number(u.c.id);
   const jz = units(D.me).concat(units(D.op)).some(x=>is(x,ID.JINZO) && !x.hidden), tz = jz || GODS.has(id) ? -1 : O.traps.findIndex((c,i)=>{ if(!c || !((O.trapSet||[])[i] < D.n)) return false; const e = duelEffect(c), P = parseEffect(c);
-    return e.trig === "summon" && (e.kind === "torrential" || (e.kind === "trapHole" && atkOf(u) >= (e.min||0) && (!P.normalOnly || u.normal) && (P.cost !== "half" || O.lp > 1))); });
+    return e.trig === "summon" && !(parseEffect(u.c).trapImmune && e.kind !== "torrential") && (e.kind === "torrential" || (e.kind === "trapHole" && atkOf(u) >= (e.min||0) && (!P.normalOnly || u.normal) && (P.cost !== "half" || O.lp > 1))); });
   if(tz >= 0){
     const c = O.traps[tz]; O.traps[tz] = null; O.gy.push(c); renderDuel(D); await pause(400); if(!alive(D)) return;
     sfx("trap"); await cutin(D, c); if(!alive(D)) return;
@@ -4751,7 +4775,7 @@ function lungeAt(s, z, tz){
   el.animate([{ transform:"none" },{ transform:`translate(${-dx*.12}px,${-dy*.12}px) scale(1.12)`, offset:.35 },{ transform:`translate(${dx}px,${dy}px) scale(1.18)`, offset:.7 },{ transform:"none" }], { duration:Math.max(1,560*duelSpeed), easing:"ease-in" })
     .onfinish = ()=> box.forEach(x=> x.style.zIndex = "");
 }
-const canDirect = (D, u)=>{ const P = parseEffect(u.c); if(P.direct) return true; if(!P.directIf) return false; const O = D[other(sideOf(u))]; return units(O).every(x=>!x.hidden && P.directIf.includes(x.c.attribute)); };
+const canDirect = (D, u)=>{ const P = parseEffect(u.c); if(P.direct || (P.rampart && u.pos === "def")) return true; if(!P.directIf) return false; const O = D[other(sideOf(u))]; return units(O).every(x=>!x.hidden && P.directIf.includes(x.c.attribute)); };
 const maxAttacks = u => is(u, ID.CYTWIN) || parseEffect(u.c).twice ? 2 : 1;
 /* Attaque : u attaque la cible t (ou directement si t est vide) */
 async function attack(D, s, u, t){
@@ -4763,7 +4787,8 @@ async function attack(D, s, u, t){
   renderDuel(D); lunge(s, u, t);
   await pause(560); if(!alive(D)) return;
   // Piège du défenseur (bloqué par Jinzo et inutile contre les Dieux)
-  const z = O.traps.findIndex((c,i)=> c && (O.trapSet||[])[i] < D.n && duelEffect(c).trig !== "summon"), jinzo = units(D.me).concat(units(D.op)).some(x=>is(x,ID.JINZO) && !x.hidden);
+  const heroUp = units(O).some(x=>!x.hidden && isHero(x.c));
+  const z = O.traps.findIndex((c,i)=> c && (O.trapSet||[])[i] < D.n && !["summon","battleLoss"].includes(duelEffect(c).trig) && (!parseEffect(c).condHero || heroUp) && !(parseEffect(u.c).trapImmune && ["destroy","banish","bind","toDef","weaken"].includes(duelEffect(c).kind))), jinzo = units(D.me).concat(units(D.op)).some(x=>is(x,ID.JINZO) && !x.hidden);
   if(z >= 0 && !jinzo && !GODS.has(Number(u.c.id))){
     const c = O.traps[z], e = duelEffect(c); O.traps[z] = null; O.gy.push(c);
     let stop = true, txt = "attaque annulée";
@@ -4796,12 +4821,15 @@ async function attack(D, s, u, t){
     return;
   }
   if(t && parseEffect(u.c).rocket){ t.tmp -= 500; }
-  const a = atkOf(u) + (u.metal && t ? Math.floor(atkOf(t)/2) : 0), safeU = is(u,ID.ARMOR) || parseEffect(u.c).rocket, safeT = is(t,ID.ARMOR);
-  const kill = (side, x)=> !is(x,ID.ARMOR) && !(side === s && x === u && parseEffect(u.c).rocket) && !parseEffect(x.c).noBattle && !D[side].wabo && destroy(D, side, x);
+  const sky = S.sky && isHero(u.c) && t && atkOf(t) > atkOf(u) ? 1000 : 0;
+  const a = atkOf(u) + sky + (u.metal && t ? Math.floor(atkOf(t)/2) : 0), safeU = is(u,ID.ARMOR) || parseEffect(u.c).rocket, safeT = is(t,ID.ARMOR);
+  const lost = [];
+  const kill = (side, x)=> !is(x,ID.ARMOR) && !(side === s && x === u && parseEffect(u.c).rocket) && !parseEffect(x.c).noBattle && !D[side].wabo && destroy(D, side, x) && lost.push(side) > 0;
   const afterKill = async x => { // effets « quand il détruit un monstre au combat »
     if(is(u,ID.WINGMAN)) damage(D, o, num(x.c.atk));
-    else if(!CULT[Number(u.c.id)]){ const l = parseEffect(u.c).onKill || []; if(l.some(e=>e[0]==="burnAtk")) damage(D, o, num(x.c.atk)); await runActs(D, s, l.filter(e=>e[0]!=="burnAtk"), u); } };
-  if(!t){ const r = battleDamage(D, o, a); say(D, r.includes("LP") ? `${a} points de dégâts directs` : "Aucun dégât." + r); }
+    if((parseEffect(u.c).onKill||[]).some(e=>e[0]==="healAtk")) S.lp += num(x.c.atk);
+    else if(!CULT[Number(u.c.id)]){ const l = parseEffect(u.c).onKill || []; if(l.some(e=>e[0]==="burnAtk")) damage(D, o, num(x.c.atk)); await runActs(D, s, l.filter(e=>e[0]!=="burnAtk" && e[0]!=="healAtk"), u); } };
+  if(!t){ const r = battleDamage(D, o, u.pos === "def" ? Math.floor(a/2) : a); say(D, r.includes("LP") ? `${a} points de dégâts directs` : "Aucun dégât." + r); }
   else if(t.pos === "atk"){
     const b = atkOf(t);
     if(a > b){ const ok = kill(o,t), r = safeT ? "" : battleDamage(D, o, a-b); say(D, `${t.c.name} ${ok?"est détruit":"résiste"}${r}`); if(ok) await afterKill(t); }
@@ -4819,6 +4847,15 @@ async function attack(D, s, u, t){
   }
   renderDuel(D);
   await pause(850);
+  for(const side of [...new Set(lost)]){
+    if(!alive(D) || checkEnd(D)) return;
+    const X = D[side], z = X.traps.findIndex((c,i)=> c && (X.trapSet||[])[i] < D.n && duelEffect(c).kind === "heroSignal");
+    if(z < 0 || !X.field.includes(null) || !X.hand.concat(X.deck).some(c=>isHero(c) && num(c.level) <= 4)) continue;
+    const c = X.traps[z]; X.traps[z] = null; X.gy.push(c); sfx("trap"); await cutin(D, c); if(!alive(D)) return;
+    const pick = X.hand.concat(X.deck).filter(c=>isHero(c) && num(c.level) <= 4 && cardKind(c)==="monster").sort((a,b)=>num(b.atk)-num(a.atk))[0];
+    const pile = X.hand.includes(pick) ? X.hand : X.deck; pile.splice(pile.indexOf(pick),1); if(pile === X.deck) X.deck = shuffle(X.deck);
+    const b = makeUnit(pick, "atk"); X.field[freeZone(X)] = b; D.fresh = b; say(D, `Piège ! ${c.name} : ${pick.name} est invoqué`); renderDuel(D); await pause(800); await arrive(D, side, b);
+  }
   if(alive(D)) checkEnd(D);
 }
 
@@ -4996,7 +5033,7 @@ function showGrave(D, s){
   const g = D[s].gy.slice().reverse();
   openSheet(`<div class="modal-title">${s==="me"?"Ton Cimetière":"Cimetière de "+D.ch.name}</div>` + (g.length ? `<div class="db-col-grid" style="margin-bottom:8px;">${g.map(c=>`<img src="${esc(smallImg(c))}" alt="${esc(c.name)}" style="width:100%;border-radius:4px;">`).join("")}</div>` : `<div class="modal-sub">Vide pour l'instant</div>`) + `<button class="modal-btn alt" onclick="closeSheet()">Fermer</button>`);
 }
-const canAttack = (D,u)=> D.n > 1 && !u.locked && (!parseEffect(u.c).panther || units(D[sideOf(u)]).length > 1) && (D.phase === "main1" || D.phase === "battle") && !D[sideOf(u)].bound && u.pos === "atk" && u.acted < maxAttacks(u);
+const canAttack = (D,u)=> D.n > 1 && !u.locked && (u.pos === "atk" || (parseEffect(u.c).rampart && !u.hidden)) && (!parseEffect(u.c).panther || units(D[sideOf(u)]).length > 1) && (D.phase === "main1" || D.phase === "battle") && !D[sideOf(u)].bound && u.acted < maxAttacks(u);
 function phaseButton(){ const D = duel; if(!D || !myTurn(D)) return; D.pick = null; act(D,{ t:"phase" }); }
 function duelEndButton(){
   const D = duel; if(!D || D.busy || D.over || D.turn !== "me") return;
