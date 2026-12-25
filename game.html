@@ -3967,6 +3967,7 @@ async function doFusion(D, s, o){
   o.mats.filter(m=>!m.g).forEach(m=>{ if(m.h){ S.hand.splice(S.hand.indexOf(m.h),1); S.gy.push(m.h); } else { S.field[S.field.indexOf(m.u)] = null; if(o.k === "xyz"){ under.push(...(m.u.under||[]), m.u.c); } else D[m.u.from||s].gy.push(m.u.c); } });
   S.extra.splice(S.extra.indexOf(o.f),1);
   const u = makeUnit(o.f, "atk"); S.field[freeZone(S)] = u; D.fresh = u; if(o.k === "xyz") u.under = under; if(o.k === "synchro") u.synchro = 1;
+  if(o.k === "xyz" && o.f.attribute === "DARK" && under.some(c=>parseEffect(c).gloves)) u.atk += 1000;
   if(S.bond && o.k === "fusion"){ S.bond = false; if(o.f.race === "Machine"){ const g = num(o.f.atk); u.atk += g; S.bondDmg = (S.bondDmg||0) + g; } }
   const word = EXTRA_LABEL[o.k];
   sfx("secret"); sayP(D, s, `Invocation ${word} ! Tu invoques ${o.f.name}`, n=> `Invocation ${word} ! ${n} invoque ${o.f.name}`);
@@ -4013,6 +4014,8 @@ const SCRIPT = {
   67227834:{ cond:{ ctrl:"DMDMG" }, acts:[["equip",700]] }, 63391643:{ cond:{ ctrl:"DM" }, acts:[["killBest"]] }, 76792184:{ acts:[["ritual",{ ids:[30208479] }]] },
   30603688:{ onSummon:[["search",{ ids:"DM" }]] }, 7084129:{ onNormal:[["search",{ st:1, mention:"magicien sombre" }]] },
   71703785:{ onDeath:[["summonFrom",{ ids:"DM", from:["hand","deck","gy"] }]] }, 42006475:{ onDeath:[["summonFrom",{ ids:"DMG", from:["hand","deck","gy"] }]] },
+  /* Deck de Yuto */
+  36426778:{ handSS:{ ctrlPK:1 } }, 63821877:{ gloves:1 }, 90432163:{ ign:{ acts:[["cloak"]], atkPos:1 } }, 98827725:{ kind:"brigandine" }, 25542642:{ kind:"fog" },
   /* Deck de Shark */
   17643265:{ twice:1, onNormal:[["doubleLower"]] }, 17201174:{ ign:{ acts:[["hammer"]] } }, 20358953:{ cruiser:1 },
   69610924:{ n17:1, ign:{ cost:"detach", acts:[["selfUp",500]] } }, 65676461:{ n32:1 }, 48739166:{ ign:{ cost:"detach2", acts:[["ark"]] } },
@@ -4127,6 +4130,7 @@ function openPend(){
     const g = document.getElementById("ppGo"); if(g) g.onclick = ()=>{ closeSheet(); if(on.size) act(D,{ t:"pend", ids:[...on].map(i=>[Number(l[i].c.id), l[i].from]) }); }; };
   draw(); bind();
 }
+const isPK = c => !!c && /Chevaliers Fantômes/.test(c.name||"");
 const isBW = c => !!c && /Aile Noire/.test(c.name||"");
 const isCB = c => !!c && /Bête Cristalline/.test(c.name||"");
 const crystals = S => S.traps.map((c,i)=> c && c.crystal ? i : -1).filter(i=>i >= 0);
@@ -4146,6 +4150,7 @@ function parseEffect(c){
   if(SCRIPT[id]){ const k = cardKind(c), sc = SCRIPT[id], r = { txt:"", acts:[], onSummon:[], onKill:[], onDeath:[], trig:"attack", n:800, ...sc, scripted:1 };
     r.onNormal = r.onNormal || [];
     if(k === "monster"){ const b = []; if(r.noNormal) b.push("ne peut pas être invoqué normalement");
+      if(r.handSS && r.handSS.ctrlPK) b.push("s'invoque spécialement de ta main si tu contrôles un Chevalier Fantôme"); if(r.gloves) b.push("un monstre Xyz TÉNÈBRES invoqué avec cette carte comme matériel gagne 1000 ATK");
       if(r.cruiser) b.push("s'il est détruit face recto par un effet adverse : invoque jusqu'à 2 monstres EAU de Niveau 4 de ton Deck"); if(r.n17) b.push("ne peut pas attaquer directement s'il n'a plus de matériel");
       if(r.n32) b.push("1 fois par tour, après avoir détruit un monstre au combat : détache 1 matériel pour l'invoquer chez l'adversaire avec 1000 ATK de moins, puis peut attaquer à nouveau");
       if(r.handSS && r.handSS.trib2k) b.push("s'invoque spécialement de ta main en sacrifiant 2 monstres de 2000 ATK ou plus"); if(r.gepd) b.push("quand il combat un monstre adverse : peut bannir ce monstre et lui-même jusqu'à la fin de la Battle Phase");
@@ -4268,7 +4273,7 @@ function actText([k, n]){
     killBest:"détruit 1 monstre adverse", bounce:"renvoie 1 monstre adverse dans sa main", reborn:"invoque 1 monstre d'un des Cimetières", rebornOwn:"invoque 1 monstre de ton Cimetière",
     search: n && n.equip ? "ajoute 1 Magie d'Équipement de ton Deck à ta main" : n && n.hero ? "ajoute 1 HÉROS de ton Deck à ta main" : n && n.ids ? `ajoute ${NAMED_TXT[n.ids] || "« " + idsOf(n.ids).map(nameOf).join(" » ou « ") + " »"} de ton Deck à ta main` : n && n.st ? `ajoute 1 Magie/Piège qui mentionne « ${cap(n.mention)} » de ton Deck à ta main` : n && n.race ? `ajoute 1 Guerrier de Niveau ${n.maxLvl} max de ton Deck à ta main` : n && n.maxAtk ? `ajoute 1 monstre de ${n.maxAtk} ATK max de ton Deck à ta main` : n && n.maxDef ? `ajoute 1 monstre de ${n.maxDef} DEF max de ton Deck à ta main` : "ajoute un monstre de ton Deck à ta main",
     allSTboth:"détruit toutes les Magies/Pièges du terrain", oppHeal:`l'adversaire gagne ${n} LP`, setFace:"remet 1 monstre adverse face cachée en défense", killLowest:"détruit le monstre adverse face recto qui a le moins d'ATK",
-    pay:`tu paies ${n} LP`, doubleLower:"si tu contrôles un monstre de Niveau 3 : passe Niveau 3", hammer:"perd 1 Niveau pour invoquer 1 monstre EAU de Niveau 3 max de ta main", selfUp:`gagne ${n} ATK`, ark:"prend 1 monstre adverse face recto comme matériel", galaxion:"détache 1 matériel pour invoquer le Dragon Photon aux Yeux Galactiques de ta main (2 matériels : depuis ton Deck)", gale:"divise par 2 l'ATK et la DEF d'1 monstre adverse face recto", sirocco:"gagne l'ATK totale de tes autres Ailes Noires ; tes autres monstres ne peuvent pas attaquer ce tour", whirl:"quand une Aile Noire est invoquée normalement : ajoute 1 Aile Noire d'ATK inférieure de ton Deck à ta main", rose:"bannis 1 Plante de ton Cimetière : 1 monstre adverse en défense passe en attaque, son ATK devient 0 ce tour", rubyCall:"invoque autant de Bêtes Cristallines que possible depuis ta zone Magie/Piège", sapphire:"place 1 Bête Cristalline de ta main, ton Deck ou ton Cimetière dans ta zone Magie/Piège",
+    pay:`tu paies ${n} LP`, cloak:"passe en défense : 1 monstre TÉNÈBRES gagne 800 ATK/DEF jusqu'à la fin du tour adverse", doubleLower:"si tu contrôles un monstre de Niveau 3 : passe Niveau 3", hammer:"perd 1 Niveau pour invoquer 1 monstre EAU de Niveau 3 max de ta main", selfUp:`gagne ${n} ATK`, ark:"prend 1 monstre adverse face recto comme matériel", galaxion:"détache 1 matériel pour invoquer le Dragon Photon aux Yeux Galactiques de ta main (2 matériels : depuis ton Deck)", gale:"divise par 2 l'ATK et la DEF d'1 monstre adverse face recto", sirocco:"gagne l'ATK totale de tes autres Ailes Noires ; tes autres monstres ne peuvent pas attaquer ce tour", whirl:"quand une Aile Noire est invoquée normalement : ajoute 1 Aile Noire d'ATK inférieure de ton Deck à ta main", rose:"bannis 1 Plante de ton Cimetière : 1 monstre adverse en défense passe en attaque, son ATK devient 0 ce tour", rubyCall:"invoque autant de Bêtes Cristallines que possible depuis ta zone Magie/Piège", sapphire:"place 1 Bête Cristalline de ta main, ton Deck ou ton Cimetière dans ta zone Magie/Piège",
     tortoise:"un de tes monstres qui a attaqué ce tour passe en défense", rainbowBoost:"envoie toutes tes Bêtes Cristallines au Cimetière : +1000 ATK pour chacune", ritualSearch:"ajoute 1 Magie Rituelle de ton Deck ou de ton Cimetière à ta main", plasmaEquip:"équipe 1 monstre adverse et gagne la moitié de son ATK d'origine", doom:"bannit 1 monstre adverse jusqu'à ta 2ᵉ Standby Phase (pas d'attaque ce tour)", dasher:"sacrifie 1 autre monstre : gagne 1000 ATK ce tour",
     diamond:"révèle la carte du dessus de ton Deck : si c'est une Magie Normale, elle va au Cimetière et son effet s'active à ton prochain tour ; sinon elle va sous le Deck", lvKill:"défausse 1 monstre : détruit 1 monstre adverse face recto dont l'ATK est inférieure ou égale à celle du monstre défaussé", lvKillAll:"défausse 1 monstre : détruit tous les monstres adverses face recto dont l'ATK est inférieure ou égale à celle du monstre défaussé",
     levelUp:"envoie 1 monstre LV face recto au Cimetière pour invoquer le LV suivant de ta main ou de ton Deck", allOpp:"détruit toutes les cartes que contrôle ton adversaire", ojamaLock:"bloque jusqu'à 3 zones Monstre adverses inutilisées", banishAny:"bannit 1 carte adverse", morph:"chaque joueur défausse toute sa main, puis pioche 5 cartes", gySpellToHand:"ajoute 1 Magie de ton Cimetière à ta main", stopDef:"met 1 monstre adverse en défense en position d'attaque (et le retourne face recto)", toonWorld:"tu paies 1000 LP ; tant qu'il est en jeu, tu peux invoquer tes monstres Toon", absorb:"équipe 1 monstre adverse et prend son ATK et sa DEF", hunt:"les Bêtes Ailées gagnent 200 ATK/DEF ; quand une « Dame Harpie » ou les « Sœurs de Harpie » sont invoquées, détruit 1 Magie/Piège", healBest:"tu gagnes des LP égaux à l'ATK d'1 monstre face recto", bond:"Invocation Fusion d'une Machine, qui gagne son ATK d'origine ; tu subis ce gain en dégâts en End Phase", tribute2CD:"sacrifie 2 « Cyber Dragon »",
@@ -4283,7 +4288,7 @@ function actText([k, n]){
 }
 const TRAP_TXT = { cylinder:"Quand l'adversaire attaque : annule l'attaque et lui inflige l'ATK de l'attaquant.", mirror:"Quand l'adversaire attaque : détruit tous ses monstres en attaque.",
   destroy:"Quand l'adversaire attaque : détruit l'attaquant.", neg:"Quand l'adversaire attaque : annule l'attaque.", negBurn:"Quand l'adversaire attaque : annule l'attaque et inflige des dégâts.",
-  negDraw:"Quand l'adversaire attaque : annule l'attaque et pioche.", drowning:"Quand l'adversaire attaque directement : renvoie dans le Deck tous ses monstres en position d'attaque.", wheel:"Quand l'adversaire attaque : l'attaquant ne peut plus attaquer ni changer de position ; son propriétaire subit 500 points à chacune de tes Standby Phases.", scarecrow:"Quand l'adversaire attaque : annule l'attaque, puis cette carte est reposée face cachée au lieu d'aller au Cimetière.", heroSignal:"Quand un de tes monstres est détruit au combat : invoque 1 HÉROS de Niveau 4 max de ta main ou de ton Deck.", toDef:"Quand l'adversaire attaque : l'attaquant passe en position de défense.", metal:"Quand l'adversaire attaque : un de tes monstres face recto gagne 300 ATK/DEF, et quand il attaque, il gagne la moitié de l'ATK de sa cible.", negEnd:"Quand l'adversaire attaque : annule l'attaque et termine sa Battle Phase.",
+  negDraw:"Quand l'adversaire attaque : annule l'attaque et pioche.", drowning:"Quand l'adversaire attaque directement : renvoie dans le Deck tous ses monstres en position d'attaque.", brigandine:"Quand l'adversaire attaque : devient un monstre Normal TÉNÈBRES Guerrier de Niveau 4 (0/300) en défense.", fog:"Quand l'adversaire attaque : annule les effets de l'attaquant, qui ne peut plus attaquer.", wheel:"Quand l'adversaire attaque : l'attaquant ne peut plus attaquer ni changer de position ; son propriétaire subit 500 points à chacune de tes Standby Phases.", scarecrow:"Quand l'adversaire attaque : annule l'attaque, puis cette carte est reposée face cachée au lieu d'aller au Cimetière.", heroSignal:"Quand un de tes monstres est détruit au combat : invoque 1 HÉROS de Niveau 4 max de ta main ou de ton Deck.", toDef:"Quand l'adversaire attaque : l'attaquant passe en position de défense.", metal:"Quand l'adversaire attaque : un de tes monstres face recto gagne 300 ATK/DEF, et quand il attaque, il gagne la moitié de l'ATK de sa cible.", negEnd:"Quand l'adversaire attaque : annule l'attaque et termine sa Battle Phase.",
   drain:"Quand l'adversaire attaque : annule l'attaque et tu gagnes des LP égaux à l'ATK de l'attaquant.", bind:"Quand l'adversaire attaque : l'attaquant ne pourra plus attaquer ni changer de position.",
   banish:"Quand l'adversaire attaque : bannit l'attaquant.", waboku:"Quand l'adversaire attaque : tu ne subis aucun dégât de combat et tes monstres ne sont pas détruits au combat ce tour.",
   ring:"Quand l'adversaire attaque : détruit 1 monstre adverse face recto, et chaque joueur subit des dégâts égaux à son ATK.", torrential:"Quand un monstre est invoqué : détruit tous les monstres du terrain.", weaken:"Quand l'adversaire attaque : l'attaquant perd de l'ATK.", trapHole:"Quand l'adversaire invoque un monstre : le détruit." };
@@ -4365,6 +4370,7 @@ async function runActs(D, s, list, unit, auto){
     else if(k === "swords"){ O.bound = 3; units(O).forEach(u=>{ u.hidden = false; }); }
     else if(k === "allSTboth") [S,O].forEach(X=> X.traps.forEach((c,i)=>{ if(c){ X.gy.push(c); X.traps[i] = null; } }));
     else if(k === "oppHeal") O.lp += n;
+    else if(k === "cloak"){ unit.pos = "def"; const w = units(S).filter(x=>!x.hidden && x.c.attribute === "DARK").sort((a,b)=>atkOf(b)-atkOf(a))[0]; if(w){ w.cloakUntil = D.n + 1; out.push(w.c.name + " gagne 800 ATK/DEF jusqu'à la fin du tour adverse"); } }
     else if(k === "doubleLower"){ if(units(S).some(x=>x!==unit && lvlU(x) === 3)){ unit.lv = 3; out.push(unit.c.name + " passe Niveau 3"); } }
     else if(k === "hammer"){ const c = S.hand.filter(x=>cardKind(x)==="monster" && x.attribute === "WATER" && num(x.level) <= 3).sort((a,b)=>num(b.atk)-num(a.atk))[0]; const z = freeZone(S); if(c && z >= 0){ unit.lv = lvlU(unit) - 1; unit.lvKeep = 1; S.hand.splice(S.hand.indexOf(c),1); const b = makeUnit(c,"atk"); S.field[z] = b; D.fresh = b; out.push(`${unit.c.name} perd 1 Niveau, ${c.name} est invoqué`); out.born = b; } }
     else if(k === "selfUp"){ unit.atk += n; out.push(unit.c.name + " gagne " + n + " ATK"); }
@@ -4679,6 +4685,9 @@ const CURATED = {
   yugi:{ main:[46986414,46986414,46986414,38033121,38033121,71703785,42006475,30603688,7084129,7084129,78193831,40640057,91152256,91152256,99785935,39256679,11549357,13039848,15025844,50725996,
     55144522,83764718,72302403,2314238,63391643,49702428,13604200,60709218,87210505,67227834,99789342,24094653,
     44095762,62279055,18807108,14315573,12607053,4206964,56120475,97077563], extra:[98502113] },
+  yuto:{ main:[36426778,36426778,36426778,63821877,63821877,63821877,90432163,90432163,38445524,38445524,83011277,83011277,21593977,21593977,78010363,26202165,48305365,48305365,91152256,5053103,
+    55144522,83764718,5318639,19613556,70368879,79571449,72302403,14087893,70046172,53129443,55713623,66788016,
+    98827725,98827725,25542642,25542642,14315573,12607053,56120475,97077563], extra:[16195942,69610924,84013237,48739166] },
   shark:{ main:[17643265,17643265,17201174,17201174,20358953,93920745,93920745,31709826,31709826,48305365,48305365,5053103,14898066,97590747,91152256,26202165,13039848,3573512,90357090,99785935,
     55144522,83764718,5318639,19613556,70368879,79571449,72302403,14087893,70046172,53129443,55713623,66788016,
     14315573,12607053,56120475,4206964,97077563,44095762,62279055,43250041], extra:[69610924,65676461,48739166,84013237] },
@@ -4791,6 +4800,7 @@ function bonus(u){
   if(id === ID.DMG) return 300*D.me.gy.concat(D.op.gy).filter(c=>Number(c.id)===ID.DM).length;
   if(id === ID.BUSTER) return 500*dragons(D[other(s)]);
   let x = 0; const all = units(D.me).concat(units(D.op)).filter(v=>!v.hidden);
+  if(u.cloakUntil >= D.n) x += 800;
   if(parseEffect(u.c).blader && units(D[other(s)]).length === 2) x += u.atk;
   if((parseEffect(u.c).toon||{}).toonDMG) x += 300*D[s].gy.filter(c=>[46986414,40737112].includes(Number(c.id))).length;
   if(u.c.attribute === "WIND") x += 300*all.filter(v=>parseEffect(v.c).windUp).length;
@@ -4802,7 +4812,7 @@ function bonus(u){
   return 0;
 }
 const atkOf = u => Math.max(0, u.atk + u.tmp + bonus(u));
-const defBonus = u => { const D = duel; if(!D || !D.me) return 0; const all = units(D.me).concat(units(D.op)).filter(v=>!v.hidden); let x = 0;
+const defBonus = u => { const D = duel; if(!D || !D.me) return 0; const all = units(D.me).concat(units(D.op)).filter(v=>!v.hidden); let x = u.cloakUntil >= D.n ? 800 : 0;
   if(parseEffect(u.c).petDragon) x += 300*all.filter(v=>isHarpie(v.c)).length; if(u.c.race === "Winged Beast" && (D.me.hunt || D.op.hunt)) x += 200; return x; };
 const defOf = u => Math.max(0, u.def + (u.tmpDef||0) + defBonus(u) + (is(u, ID.SLIFER) ? bonus(u) : 0));
 const byAtk = S => units(S).sort((a,b)=>atkOf(b)-atkOf(a));
@@ -4984,6 +4994,7 @@ async function useLava(D, s, c){
 }
 function hssReady(D, s, c){
   const S = D[s], h = parseEffect(c).handSS; if(!h || !["main1","main2"].includes(D.phase) || (!S.field.includes(null) && !(h.toon && tributesFor(c)) && !h.trib && !h.trib2k) || (!h.oppOnly && (S.hss||{})[c.id] === D.n)) return false;
+  if(h.ctrlPK) return units(S).some(u=>!u.hidden && isPK(u.c));
   if(h.trib2k) return units(S).filter(u=>!u.hidden && atkOf(u) >= 2000).length >= 2;
   if(h.noMon) return !units(S).length;
   if(h.ctrlBW) return units(S).some(u=>!u.hidden && isBW(u.c));
@@ -5175,6 +5186,8 @@ async function attack(D, s, u, t){
     else if(e.kind === "negBurn"){ damage(D, s, 500); txt = "attaque annulée, 500 points de dégâts"; }
     else if(e.kind === "negDraw") draw(D, o);
     else if(e.kind === "neg") txt = "attaque annulée";
+    else if(e.kind === "brigandine"){ stop = false; const fz = freeZone(O); if(fz >= 0){ const m = { ...c, type:"Normal Monster", level:4, atk:0, def:300, attribute:"DARK", race:"Warrior" }; O.gy.pop(); const b = makeUnit(m,"set"); b.hidden = false; O.field[fz] = b; txt = c.name + " devient un monstre de Niveau 4 en défense"; } else txt = "aucune zone libre"; }
+    else if(e.kind === "fog"){ u.locked = true; u.neg = 1; stop = true; txt = u.c.name + " : effets annulés, il ne peut plus attaquer"; }
     else if(e.kind === "drowning"){ const l = units(S).filter(x=>x.pos === "atk"); l.forEach(x=>{ S.field[S.field.indexOf(x)] = null; if(x.under) D[x.from||s].gy.push(...x.under); const owner = D[x.from||s]; if(isExtra(x.c)) owner.extra.push(x.c); else owner.deck.push(x.c); }); S.deck = shuffle(S.deck); txt = l.length + " monstre(s) en attaque renvoyé(s) dans le Deck"; }
     else if(e.kind === "wheel"){ u.locked = true; stop = false; (O.wheels = O.wheels || []).push(u); txt = u.c.name + " ne peut plus attaquer ni changer de position, et son propriétaire subira 500 points à chacune de tes Standby Phases"; }
     else if(e.kind === "scarecrow"){ txt = "attaque annulée, le piège est reposé"; O.gy.pop(); O.traps[z] = c; (O.trapSet = O.trapSet || [])[z] = D.n; }
