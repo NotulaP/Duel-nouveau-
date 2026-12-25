@@ -1,4 +1,4 @@
-const CACHE_NAME = "yugioh-fr-v44";
+const CACHE_NAME = "yugioh-fr-v45";
 const FILES = ["./game.html", "./manifest.json", "./cards_fr.json", "./IMG_0502.jpeg", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
