@@ -3812,10 +3812,6 @@ function openDuelMenu(tab){
   if(!loaded){ toast("Chargement en cours…"); return; }
   addLegends();
   if(tab) duelTab = tab;
-  const sel = document.getElementById("duelDeckSelect"), prev = sel.value;
-  sel.innerHTML = `<option value="auto">Automatique (mes meilleures cartes)</option>` +
-    loadDecks().map((d,i)=> `<option value="${i}" ${d.cards.length<20?"disabled":""}>${esc(d.name)} (${d.cards.length} cartes${d.cards.length<20?", 20 minimum":""})</option>`).join("");
-  if([...sel.options].some(o=>o.value===prev && !o.disabled)) sel.value = prev;
   // une étape dont le personnage n'existe pas (trop peu de cartes) ne doit pas bloquer l'histoire
   if(catalogFull){ while(stats.story < STAGES.length && !charOf(STAGES[stats.story].ch)) stats.story++; saveStats(); }
   selStage = null; renderDuelMenu();
@@ -3827,7 +3823,19 @@ function setDuelTab(t){ duelTab = t; selStage = null; sfx("tap"); renderDuelMenu
 let posterX = 0, selStage = null, freeSeries = "all";
 function setFreeSeries(k){ freeSeries = k; posterX = 0; sfx("tap"); renderDuelMenu(); }
 const faceBg = c => `--charColor:${c.color};background-image:url('https://images.ygoprodeck.com/images/cards/${c.iconCardId}.jpg')`;
+/* Liste des decks : les siens, et en duel entre amis ceux des personnages (pas besoin d'avoir les cartes) */
+const okDeck = d => d.length >= 20 && d.filter(c=>cardKind(c)==="monster" && tributesFor(c)===0).length >= 5;
+function fillDeckSelect(){
+  const sel = document.getElementById("duelDeckSelect"), prev = sel.value, friend = duelTab === "friend";
+  sel.innerHTML = `<optgroup label="Mes cartes"><option value="auto">Automatique (mes meilleures cartes)</option>` +
+    loadDecks().map((d,i)=> `<option value="${i}" ${d.cards.length<20?"disabled":""}>${esc(d.name)} (${d.cards.length} cartes${d.cards.length<20?", 20 minimum":""})</option>`).join("") + `</optgroup>` +
+    (friend ? `<optgroup label="Decks des personnages">${CHARACTERS.filter(c=>c.id!=="all").map(c=>`<option value="ch:${c.id}">Deck de ${esc(c.name)}</option>`).join("")}</optgroup>` : "");
+  if([...sel.options].some(o=>o.value===prev && !o.disabled)) sel.value = prev;
+  else sel.value = "auto";
+  if(friend && sel.value === "auto" && !okDeck(myAutoDeck(20))) sel.value = "ch:" + (CHARACTERS[1] || {}).id; // pas assez de cartes : un deck prêt
+}
 function renderDuelMenu(){
+  fillDeckSelect();
   document.getElementById("duelRecord").textContent = `${stats.wins} victoire${stats.wins>1?"s":""} · ${stats.losses} défaite${stats.losses>1?"s":""}`;
   document.getElementById("duelTabs").innerHTML = [["free","⚔️ Libre"],["story","🗺️ Histoire"],["cup","🏟️ Tournoi"],["friend","👥 Ami"]].map(([k,l])=>`<button class="${k===duelTab?"active":""}" data-testid="tab-${k}" onclick="setDuelTab('${k}')">${l}</button>`).join("");
   const old = document.querySelector("#duelBody .posters"); if(old) posterX = old.scrollLeft;
@@ -3913,11 +3921,21 @@ function chosenDeck(){
   const choice = document.getElementById("duelDeckSelect").value;
   let mine;
   if(choice === "auto") mine = myAutoDeck(20);
+  else if(choice.startsWith("ch:")){
+    const id = choice.slice(3);
+    if(!characterPools[id]){ toast("Ce deck n'est pas encore chargé, réessaie dans un instant"); return null; }
+    mine = opponentDeck(id, .85);
+  }
   else { const d = loadDecks()[Number(choice)]; mine = d ? d.cards.filter(id=>collection[id]).map(cardByIdAny).filter(c=>c && cardKind(c)!=="other" && !isFusion(c)) : []; }
   if(mine.length < 20 || mine.filter(c=>cardKind(c)==="monster" && tributesFor(c)===0).length < 5){
     toast(choice === "auto" ? "Ouvre encore quelques boosters pour avoir un deck" : "Il faut 20 cartes jouables, dont 5 monstres de niveau 4 ou moins"); return null;
   }
   return mine;
+}
+/* Monstres Fusion disponibles : ceux qu'on possède, ou ceux que permet le deck d'un personnage */
+function deckExtra(deck){
+  if(!document.getElementById("duelDeckSelect").value.startsWith("ch:")) return ownedCards().filter(isFusion);
+  return Object.keys(FUSIONS).map(Number).filter(id=>{ const d = deck.map(c=>Number(c.id)); return FUSIONS[id].every(m=>{ const i = d.indexOf(m); if(i<0) return false; d.splice(i,1); return true; }); }).map(cardByIdAny).filter(Boolean);
 }
 async function startDuel(chId, mode){
   if(duelStarting) return;
@@ -4624,7 +4642,7 @@ function closeNet(){
 /* ----- Le salon ----- */
 function friendHTML(){
   const f = friendState, day = friendDay();
-  const head = `<div class="modal-title">Duel entre amis</div><div class="modal-sub">Chacun sur son téléphone, en direct, avec le deck choisi au-dessus. 20 secondes maximum par tour.<br>Victoire : +20 💎 (encore ${Math.max(0, 3-day.n)} fois aujourd'hui)</div>`;
+  const head = `<div class="modal-title">Duel entre amis</div><div class="modal-sub">Chacun sur son téléphone, en direct. Choisis au-dessus ton deck, ou celui d'un personnage. 20 secondes maximum par tour.<br>Victoire : +20 💎 (encore ${Math.max(0, 3-day.n)} fois aujourd'hui)</div>`;
   const msg = f.msg ? `<div class="modal-sub" style="color:#ffb0a8;margin:8px 0 0;">${esc(f.msg)}</div>` : "";
   if(f.phase === "host") return `<div class="panel-card" style="text-align:center;padding:18px 14px;">${head}
       <div class="modal-sub" style="margin:14px 0 4px;">${f.ready ? "Donne ce code à ton ami" : "Création du salon…"}</div>
@@ -4657,7 +4675,7 @@ function joinRoom(){
   closeNet();
   setFriend({ phase:"join", code });
   openNet(code, false, { onMsg:m=> guestMsg(m), onClose:()=> netLost() })
-    .then(n=>{ net = n; n.send({ hello:{ v:1, name:profile.name, avatar:profile.avatar || 0, deck:mine.map(mini), extra:ownedCards().filter(isFusion).map(mini) } }); })
+    .then(n=>{ net = n; n.send({ hello:{ v:1, name:profile.name, avatar:profile.avatar || 0, deck:mine.map(mini), extra:deckExtra(mine).map(mini) } }); })
     .catch(e=> setFriend({ phase:"idle", msg:NET_ERR[e.message] ?? NET_ERR.net }));
 }
 function cancelRoom(){ closeNet(); setFriend({ phase:"idle" }); }
@@ -4682,6 +4700,7 @@ function hostMsg(m){
     friendState = { phase:"idle" };
     beginDuel(ch, mine, theirs, { type:"friend", host:true, lp:LP_MAX });
     duel.op.extra = (h.extra || []).map(hydrate).filter(c=> c && isFusion(c));
+    duel.me.extra = deckExtra(mine);
     renderDuel(duel);
   } else if(m.act && D && D.mode.host && D.turn === "op") cmd(D, "op", m.act);
   else if(m.quit && D && D.mode.type === "friend" && !D.over) friendEnd(D, true, "Ton ami a abandonné.");
