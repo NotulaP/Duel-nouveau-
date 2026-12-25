@@ -4716,13 +4716,19 @@ async function startDuel(chId, mode){
   beginDuel(ch, mine, opponentDeck(chId, mode.q), mode);
 }
 /* Deck adverse : cartes emblématiques, puis les meilleures cartes de son niveau (son archétype est favorisé) */
+/* 2 = effet codé à la main, 1 = effet lu correctement dans le texte (ou monstre Normal), 0 = effet simplifié */
+function effSure(c){
+  const id = Number(c.id); if(SCRIPT[id] || CULT_SPELL[id] || CULT[id]) return 2;
+  if(cardKind(c) === "monster") return /Normal/.test(c.type||"") || parseEffect(c).txt ? 1 : 0;
+  return /effet simplifié/.test(duelEffect(c).txt) ? 0 : 1;
+}
 function opponentDeck(chId, q){
   const cd = curatedDeck(chId, q); if(cd) return cd;
   const own = new Set((characterPools[chId]||[]).map(c=>Number(c.id))), signIds = SIGNATURE[chId] || [];
   const sign = (q < .6 ? signIds.slice(0,3) : signIds).map(cardByIdAny).filter(Boolean);
-  const pool = [...new Map(allCards.concat(characterPools[chId]||[]).map(c=>[Number(c.id),c])).values()].filter(c=>!isFusion(c) && (cardKind(c)==="monster" || !parseEffect(c).none) && !signIds.includes(Number(c.id)) && !EXODIA_PARTS.includes(Number(c.id)) && !GODS.has(Number(c.id)));
+  const pool = [...new Map(allCards.concat(characterPools[chId]||[]).map(c=>[Number(c.id),c])).values()].filter(c=>!isFusion(c) && !isExtra(c) && effSure(c) > 0 && !signIds.includes(Number(c.id)) && !EXODIA_PARTS.includes(Number(c.id)) && !GODS.has(Number(c.id)));
   const kind = c => cardKind(c) !== "monster" ? cardKind(c) : tributesFor(c) ? "high" : "low";
-  const power = c => Math.max(num(c.atk), num(c.def)*.75) + (own.has(Number(c.id)) ? 5000 : 0) + (CULT_SPELL[c.id] ? 1000*q : 0);
+  const power = c => Math.max(num(c.atk), num(c.def)*.75) + (own.has(Number(c.id)) ? 5000 : 0) + (CULT_SPELL[c.id] ? 1000*q : 0) + (effSure(c) === 2 ? 800 : 0);
   const deck = sign.slice();
   const add = (k, total)=>{
     const need = total - deck.filter(c=>kind(c)===k).length; if(need <= 0) return;
