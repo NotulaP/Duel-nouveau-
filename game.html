@@ -2852,8 +2852,9 @@ function renderSteps(){
   // Bouton d'activation motion
   const btn = document.getElementById("enableMotionBtn");
   if(btn){
-    if(stepState.enabled) btn.classList.add("hidden-el");
-    else btn.classList.remove("hidden-el");
+    const waiting = stepState.enabled && !motionOn; // iPhone : le capteur attend un appui après chaque relance
+    btn.classList.toggle("hidden-el", stepState.enabled && motionOn);
+    btn.textContent = waiting ? "👟 Reprendre le compteur" : "👟 Compter mes pas";
   }
   // Free badge sur pack
   let fb = document.getElementById("freeBadgeHome");
@@ -2904,9 +2905,11 @@ function onMotion(e){
     addSteps(1);
   }
 }
+var motionOn = false;
 function enableMotion(){
   const start = ()=>{
-    window.addEventListener("devicemotion", onMotion, false);
+    if(!motionOn) window.addEventListener("devicemotion", onMotion, false);
+    motionOn = true;
     stepState.enabled = true; saveSteps(); renderSteps();
     toast("Compteur activé — marchez 🚶");
   };
@@ -2926,13 +2929,12 @@ function enableMotion(){
 /* Le capteur s'arrête à chaque fermeture : on le relance s'il avait été activé */
 function resumeMotion(){
   if(!stepState.enabled || typeof DeviceMotionEvent === "undefined") return;
-  if(typeof DeviceMotionEvent.requestPermission === "function"){ // iOS : il faut un appui
-    document.addEventListener("click", ()=>{
-      DeviceMotionEvent.requestPermission()
-        .then(p=>{ if(p === "granted") window.addEventListener("devicemotion", onMotion, false); else { stepState.enabled = false; saveSteps(); renderSteps(); } })
-        .catch(()=>{});
-    }, { once:true });
-  } else window.addEventListener("devicemotion", onMotion, false);
+  /* iPhone : plus de demande surprise au premier appui, le bouton « Reprendre le compteur » s'affiche à la place */
+  if(typeof DeviceMotionEvent.requestPermission === "function"){ // essai sans appui : ça passe sur Android, iPhone le refuse sans rien afficher
+    DeviceMotionEvent.requestPermission().then(p=>{ if(p === "granted" && !motionOn){ window.addEventListener("devicemotion", onMotion, false); motionOn = true; } renderSteps(); }).catch(()=> renderSteps());
+    return;
+  }
+  window.addEventListener("devicemotion", onMotion, false); motionOn = true; renderSteps();
 }
 
 /* Bouton test dev : simule des pas (double-tap sur l'icône 👟) */
