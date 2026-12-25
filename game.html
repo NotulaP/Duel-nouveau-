@@ -1951,7 +1951,7 @@ const MORE_CHARACTERS = [
   { id:"jim", name:"Jim", series:"gx", color:"#a3794b", icon:"Fossil Dyna Pachycephalo", archetypes:["Fossil"], en:["Fossil"] },
   { id:"kagemaru", name:"Kagemaru", series:"gx", color:"#4a3a6e", icon:"Uria, Lord of Searing Flames", archetypes:["Sacred Beast","Phantasm","Phantasm Spiral"], en:["Uria","Hamon","Raviel","Phantasm"] },
   { id:"yubel", name:"Yubel", series:"gx", color:"#b23a8a", icon:"Yubel", archetypes:["Yubel"], en:["Yubel"] },
-  { id:"supreme", name:"Roi Suprême", series:"gx", color:"#4b1f1f", icon:"Evil HERO Malicious Fiend", archetypes:["Evil HERO","Supreme King"], en:["Dark Fusion","Evil HERO"] },
+  { id:"supreme", name:"Roi Suprême", series:"gx", color:"#4b1f1f", icon:"Evil HERO Malicious Fiend", archetypes:["Evil HERO"], en:["Dark Fusion","Evil HERO"] },
   /* 5D's */
   { id:"leo", name:"Leo", series:"5ds", color:"#2fb36b", icon:"Power Tool Dragon", archetypes:["Morphtronic","Power Tool"], en:["Morphtronic","Power Tool"] },
   { id:"luna", name:"Luna", series:"5ds", color:"#ef7fb2", icon:"Ancient Fairy Dragon", archetypes:["Ancient Fairy Dragon"], en:["Ancient Fairy","Sunlight Unicorn","Fairy Archer","Kuribon","Regulus","Sunny Pixie","Ancient Forest"] },
@@ -1984,7 +1984,7 @@ const MORE_CHARACTERS = [
   { id:"playmaker", name:"Playmaker", series:"vrains", color:"#21b8a0", icon:"Decode Talker", archetypes:["Code Talker","Cynet"], en:["Code Talker","Cynet","Cyberse"] },
   { id:"soulburner", name:"Soulburner", series:"vrains", color:"#e0582a", icon:"Salamangreat Heatleo", archetypes:["Salamangreat"], en:["Salamangreat"] },
   { id:"revolver", name:"Revolver", series:"vrains", color:"#8a2d3a", icon:"Borreload Dragon", archetypes:["Rokket","Borrel"], en:["Rokket","Borrel"] },
-  { id:"blueangel", name:"Blue Angel", series:"vrains", color:"#5a9cf0", icon:"Trickstar Holly Angel", archetypes:["Trickstar"], en:["Trickstar"] },
+  { id:"blueangel", name:"Blue Angel", series:"vrains", color:"#5a9cf0", icon:"Trickstar Holly Angel", archetypes:["Trickstar","Marincess"], en:["Trickstar","Marincess"] },
   { id:"ghostgirl", name:"Ghost Girl", series:"vrains", color:"#8b8fa3", icon:"Altergeist Kunquery", archetypes:["Altergeist"], en:["Altergeist"] },
   { id:"onizuka", name:"Go Onizuka", series:"vrains", color:"#c47a2a", icon:"Gouki The Great Ogre", archetypes:["Gouki"], en:["Gouki"] },
   { id:"ai", name:"Ai", series:"vrains", color:"#6d4fd0", icon:"Dark Infant @Ignister", archetypes:["@Ignister"], en:["@Ignister","Ignister"] }
@@ -2009,6 +2009,45 @@ const MORE_FOR = {
   aki:{ archetypes:["Rose","Rose Dragon"], en:["Black Rose","Rose","Twilight Rose","Fallen Angel of Roses"] },
   crow:{ archetypes:["Assault Blackwing"], en:["Blackwing","Black-Winged"] }
 };
+MORE_CHARACTERS.push(
+  /* Duel Monsters */
+  { id:"tea", name:"Téa", series:"dm", color:"#f29cc0", icon:"Magician's Valkyria", en:["Dancing Fairy","Happy Lover","Shining Friendship","Magician's Valkyria","Mystical Elf","Petit Angel","Hoshiningen","Wingweaver","Shining Angel","Fairy's Gift","Fairy Box"] },
+  { id:"odion", name:"Odion", series:"dm", color:"#8a6a3a", icon:"Embodiment of Apophis", archetypes:["Temple of the Kings","Serket","Trap Hole"], en:["Embodiment of Apophis","Temple of the Kings","Serket","Nightmare Wheel","Mirror Wall","Spellbinding Circle"] },
+  { id:"dartz", name:"Dartz", series:"dm", color:"#2f8c6a", icon:"The Wicked Avatar", en:["Orichalcos","Divine Serpent","Mirror Knight","Gorgonic","Timaeus","Critias","Hermos"] },
+  { id:"duke", name:"Duke Devlin", series:"dm", color:"#4d3a6e", icon:"Orgoth the Relentless", archetypes:["Dice"], en:["Orgoth","Dungeon Dice","Dice Jar","Dice Pot","Dice Re-Roll","Mimicat"] },
+  { id:"noah", name:"Noah", series:"dm", color:"#6aa6d8", icon:"Shinato, King of a Higher Plane", en:["Shinato","Ark","Spirit of the Breeze","Shield & Sword","Giant Soldier"] },
+  { id:"bonz", name:"Bonz", series:"dm", color:"#6e6a5a", icon:"King of the Skull Servants", archetypes:["Skull Servant","Wight"], en:["Skull Servant","Wight","Ryu Kokki","Pumpking"] },
+  { id:"rarehunter", name:"Rare Hunter", series:"dm", color:"#5a3a2a", icon:"Exodia the Forbidden One", archetypes:["Exodia","Forbidden"], en:["Forbidden One","Exodia","Backup Soldier","Graceful Charity"] },
+  { id:"esparoba", name:"Espa Roba", series:"dm", color:"#7a8a9e", icon:"Jinzo", archetypes:["Jinzo"], en:["Jinzo","Psychic","Esper"] },
+  { id:"lumis", name:"Lumis et Umbra", series:"dm", color:"#3a3a52", icon:"The Masked Beast", archetypes:["Mask"], en:["Mask","Masked Beast","Masked Sorcerer"] },
+  { id:"siegfried", name:"Siegfried", series:"dm", color:"#c27ab8", icon:"Valkyrie Brunhilde", archetypes:["Valkyrie"], en:["Valkyrie","Valhalla"] },
+  /* GX */
+  { id:"hassleberry", name:"Hassleberry", series:"gx", color:"#b8722c", icon:"Ultimate Tyranno", archetypes:["Dinowrestler","Evolsaur"], en:["Tyranno","Gilasaurus","Sabersaurus","Babycerasaurus","Ultimate Conductor","Evolsaur"] },
+  { id:"atticus", name:"Atticus", series:"gx", color:"#7a1f2a", icon:"Red-Eyes Darkness Metal Dragon", en:["Red-Eyes","Lord of the Red","Darkness Neosphere","Darkness"] },
+  { id:"camula", name:"Camula", series:"gx", color:"#6a1f4a", icon:"Vampire Genesis", archetypes:["Vampire"], en:["Vampire","Zoma","Illusion Gate"] },
+  { id:"tania", name:"Tania", series:"gx", color:"#c45a3a", icon:"Amazoness Queen", archetypes:["Amazoness"], en:["Amazoness"] },
+  { id:"viper", name:"Viper", series:"gx", color:"#4f7a2a", icon:"Venom Serpent", archetypes:["Venom"], en:["Venom","Vennominon","Vennominaga"] },
+  { id:"adrian", name:"Adrian", series:"gx", color:"#9ec2e0", icon:"Cloudian - Nimbusman", archetypes:["Cloudian"], en:["Cloudian","Exxod","Exodius"] },
+  { id:"brron", name:"Brron", series:"gx", color:"#3a2a4a", icon:"Brron, Mad King of Dark World", archetypes:["Dark World"], en:["Dark World"] },
+  /* 5D's */
+  { id:"harald", name:"Harald", series:"5ds", color:"#9ab8d8", icon:"Odin, Father of the Aesir", archetypes:["Aesir","Nordic"], en:["Nordic","Aesir"] },
+  { id:"carly", name:"Carly", series:"5ds", color:"#d88a5a", icon:"Fortune Lady Every", archetypes:["Fortune Lady"], en:["Fortune Lady"] },
+  { id:"paradox", name:"Paradox", series:"5ds", color:"#3a2a52", icon:"Malefic Truth Dragon", archetypes:["Malefic"], en:["Malefic"] },
+  /* ZEXAL */
+  { id:"rio", name:"Rio", series:"zexal", color:"#7ac8e8", icon:"Trishula, Dragon of the Ice Barrier", archetypes:["Ice Barrier"], en:["Ice Barrier"] },
+  { id:"mizael", name:"Mizael", series:"zexal", color:"#d8c27a", icon:"Galaxy-Eyes Tachyon Dragon", en:["Tachyon","Number 107"] },
+  { id:"donthousand", name:"Don Thousand", series:"zexal", color:"#4a1f5a", icon:"Number C1000: Numerounius", archetypes:["Numeron"], en:["Numeron","Number C1000","Number 1000","Number 100"] },
+  { id:"alito", name:"Alito", series:"zexal", color:"#d84a3a", icon:"Battlin' Boxer Lead Yoke", archetypes:["Battlin' Boxer","Battlin' Boxing"], en:["Battlin' Boxer"] },
+  { id:"anna", name:"Anna", series:"zexal", color:"#e88a3a", icon:"Superdreadnought Rail Cannon Gustav Max", archetypes:["Train"], en:["Rail Cannon","Train","Locomotion"] },
+  /* ARC-V */
+  { id:"dennis", name:"Dennis", series:"arcv", color:"#e8b83a", icon:"Performage Trapeze Magician", archetypes:["Performage"], en:["Performage"] },
+  { id:"lulu", name:"Lulu", series:"arcv", color:"#a86ad8", icon:"Lyrilusc - Assembled Nightingale", archetypes:["Lyrilusc"], en:["Lyrilusc"] },
+  { id:"celina", name:"Celina", series:"arcv", color:"#5a4ab8", icon:"Lunalight Leo Dancer", archetypes:["Lunalight"], en:["Lunalight"] },
+  { id:"moonshadow", name:"Moon Shadow", series:"arcv", color:"#2a2a3a", icon:"Ninja Grandmaster Hanzo", archetypes:["Ninja","Ninjitsu Art"], en:["Ninja","Ninjitsu"] },
+  { id:"zarc", name:"Zarc", series:"arcv", color:"#5a1a1a", icon:"Supreme King Z-ARC", archetypes:["Supreme King"], en:["Supreme King"] },
+  /* VRAINS */
+  { id:"spectre", name:"Spectre", series:"vrains", color:"#4a8a3a", icon:"Sunavalon Dryas", archetypes:["Sunavalon","Sunvine","Sunseed"], en:["Sunavalon","Sunvine","Sunseed"] }
+);
 MORE_CHARACTERS.forEach(c=>{ c.fresh = true; c.avatar = "★"; c.iconCardId = null; c.packSets = []; c.nameKeywords = []; CHAR_SERIES[c.id] = c.series; CHARACTERS.push(c); });
 CHARACTERS.forEach(c=>{ const m = MORE_FOR[c.id]; if(!m) return; c.archetypes = [...new Set([...(c.archetypes||[]), ...(m.archetypes||[])])]; c.en = m.en || []; });
 function poolFromCatalog(ch){
@@ -3497,9 +3536,9 @@ const TROPHIES = [
   { id:"ultra", ico:"🌟", name:"Chasseur d'Ultra", unit:"Ultra Rares",      val:()=>ownedByRarity("Ultra"), tiers:[[1,100],[5,250],[15,600]] },
   { id:"sec",   ico:"🔴", name:"Légendaire",     unit:"Secret Rares",       val:()=>ownedByRarity("Secret"), tiers:[[1,200],[5,600],[10,1500]] },
   { id:"wins",  ico:"⚔️", name:"Duelliste",      unit:"duels gagnés",       val:()=>stats.wins, tiers:[[1,100],[10,300],[30,700],[100,2000]] },
-  { id:"opp",   ico:"👥", name:"Tour du monde",  unit:"adversaires battus", val:()=>Object.keys(stats.beaten).length, tiers:[[3,150],[8,400],[17,1000],[35,2000],[60,4000]] },
+  { id:"opp",   ico:"👥", name:"Tour du monde",  unit:"adversaires battus", val:()=>Object.keys(stats.beaten).length, tiers:[[3,150],[8,400],[17,1000],[35,2000],[60,4000],[90,6000]] },
   { id:"hard",  ico:"👑", name:"Roi des duels",  unit:"victoires en Difficile", val:()=>stats.hardWins, tiers:[[1,200],[10,700],[30,2000]] },
-  { id:"story", ico:"🗺️", name:"Héros de l'histoire", unit:"étapes du mode Histoire", val:()=>stats.story, tiers:[[7,500],[13,800],[17,1500],[34,2000],[64,4000]] },
+  { id:"story", ico:"🗺️", name:"Héros de l'histoire", unit:"étapes du mode Histoire", val:()=>stats.story, tiers:[[7,500],[13,800],[17,1500],[34,2000],[64,4000],[95,6000]] },
   { id:"cup",   ico:"🏟️", name:"Champion",       unit:"tournois gagnés",    val:()=>stats.cups, tiers:[[1,300],[5,1500]] },
   { id:"holo",  ico:"💿", name:"Éclat rare",     unit:"cartes brillantes",  val:()=>Object.values(collection).filter(e=>e.holo).length, tiers:[[1,100],[10,500],[40,1500]] },
   { id:"full",  ico:"✨", name:"Deck complet",   unit:"albums de personnage complets", val:()=>Object.keys(stats.completed).length, tiers:[[1,500],[5,2000]] },
@@ -3733,6 +3772,13 @@ SAGAS.push(
   { t:"ARC-V", s:[["gongenzaka","Un vrai samouraï ne bouge pas d'un pouce !"],["zuzu","Mes Mélodieuses vont te faire chanter."],["sylvio","Le spectacle, c'est moi la vedette !"],["shun","Je n'ai plus que la rébellion."],["sora","On va s'amuser, enfin… moi surtout !"],["declan","Un vrai dirigeant gagne sans trembler.",1],["yuto","Je me bats pour sourire à nouveau."],["yugo","Personne ne va plus vite que moi !"],["yuri","Tu feras une belle carte pour ma collection.",1],["yuya","Mesdames et messieurs, place au spectacle !",1]] },
   { t:"VRAINS", s:[["onizuka","La force brute, c'est tout ce qui compte !"],["ghostgirl","Tes secrets m'appartiennent déjà."],["blueangel","Prépare-toi à une pluie d'étoiles !"],["soulburner","Mon âme brûle plus fort que la tienne !"],["revolver","Les Ignis doivent disparaître. Toi avec.",1],["ai","Hé, on ne pourrait pas rester amis ?"],["playmaker","Je vais au bout de mon combat.",1]] }
 );
+SAGAS.push(
+  { t:"Le Royaume des Duellistes", s:[["tea","Je ne te laisserai pas gagner juste parce qu'on est amis !"],["rarehunter","Il me manque une seule pièce… la tienne."],["bonz","Les morts reviennent toujours…"],["esparoba","Je lis déjà dans ton esprit."],["lumis","Nos masques cachent bien des surprises."],["duke","Un coup de dés, et tout bascule !"],["odion","Je protégerai mon maître jusqu'au bout.",1],["siegfried","Les Valkyries chevauchent pour moi."],["noah","Mon monde virtuel, mes règles."],["dartz","Ton âme rejoindra l'Orichalque.",1]] },
+  { t:"L'Académie des Duels", s:[["hassleberry","Mes dinosaures ont du flair, sergent !"],["adrian","Tu n'es qu'un nuage dans mon ciel."],["viper","Le venin agit lentement… mais sûrement."],["tania","Une vraie guerrière ne recule devant rien."],["atticus","La flamme des Yeux Rouges brûle encore."],["camula","Ton âme sera un délicieux souvenir.",1],["brron","Le Monde Obscur t'attend.",1]] },
+  { t:"Le futur en danger", s:[["carly","Mes Dames de la Fortune connaissent l'avenir."],["harald","Les dieux nordiques sont à mes côtés.",1],["paradox","Je vais effacer l'histoire des duels.",1]] },
+  { t:"Les Numéros", s:[["anna","Tout le monde en voiture, ça va secouer !"],["alito","Un vrai duel, c'est à poings nus !"],["rio","Mon cœur est aussi froid que la glace."],["mizael","Le dragon du temps n'obéit qu'à moi.",1],["donthousand","Tous les Numéros m'appartiennent.",1]] },
+  { t:"Les dimensions", s:[["dennis","Place au grand spectacle !"],["lulu","Mes oiseaux chantent pour la victoire."],["celina","La lune guide chacune de mes danses."],["moonshadow","Tu ne me verras pas venir."],["spectre","Mes racines plongent plus profond que les tiennes."],["zarc","Je suis le roi de toutes les dimensions.",1]] }
+);
 const STAGES = SAGAS.flatMap((g,i)=> g.s.map(([ch,line,boss])=>({ ch, line, boss:!!boss, saga:i })));
 const PRIZE = { pegasus:ID.RELINQ, marik:ID.RA, yugi:ID.DM, zane:ID.CYEND, jaden:89943723, jack:ID.RDA, yusei:ID.STARDUST };
 const charOf = id => CHARACTERS.find(c=>c.id===id);
@@ -3866,7 +3912,7 @@ function storyHTML(){ // une carte avec un chemin, une étape par adversaire
   SAGAS.forEach((g,k)=>{ const top = y; y += HEAD; g.s.forEach(()=>{ pts.push([50 + 27*Math.sin(pts.length*1.15), y + 46]); y += STEP; }); y += 14; bands.push([top, y-top, k]); });
   const seg = (a,b)=> `M${a[0]} ${a[1]}C${a[0]} ${a[1]+56} ${b[0]} ${b[1]-56} ${b[0]} ${b[1]}`;
   const path = (from,to)=> pts.slice(from,to).map((p,i)=> pts[from+i+1] ? seg(p, pts[from+i+1]) : "").join("");
-  const tints = ["linear-gradient(#5b6143,#3c4a35)","linear-gradient(#3d6b8f,#244a6b)","linear-gradient(#4a3a78,#251f4a)","linear-gradient(#6a5a3a,#40351f)","linear-gradient(#5a6f9f,#2f4166)","linear-gradient(#5a3a3a,#2a1f2a)","linear-gradient(#6b4a8f,#33244f)","linear-gradient(#5f7a3a,#34451f)","linear-gradient(#1f4a6a,#0f2238)"];
+  const tints = ["linear-gradient(#5b6143,#3c4a35)","linear-gradient(#3d6b8f,#244a6b)","linear-gradient(#4a3a78,#251f4a)","linear-gradient(#6a5a3a,#40351f)","linear-gradient(#5a6f9f,#2f4166)","linear-gradient(#5a3a3a,#2a1f2a)","linear-gradient(#6b4a8f,#33244f)","linear-gradient(#5f7a3a,#34451f)","linear-gradient(#1f4a6a,#0f2238)","linear-gradient(#6a5a2a,#3a3018)","linear-gradient(#3a5a8f,#1f3352)","linear-gradient(#4a3a5a,#251f33)","linear-gradient(#5a3a8f,#2a1f52)","linear-gradient(#3a6a4a,#1f3a28)"];
   const s = STAGES[selStage], c = charOf(s.ch) || GHOST, done = selStage < stats.story, open = selStage <= stats.story && !!charOf(s.ch);
   return `<div class="map-wrap"><div class="smap" style="height:${y}px">
     ${bands.map(([t,h,k])=>`<div class="band" style="top:${t}px;height:${h}px;--b:${tints[k]}"><h3>${SAGAS[k].t}</h3></div>`).join("")}
