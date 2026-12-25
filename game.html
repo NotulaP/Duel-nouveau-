@@ -4593,13 +4593,14 @@ function openNet(code, host, h){
   return loadPeer().then(Peer=> new Promise((res,rej)=>{
     let done = false, wired = false, peer;
     const fail = e=>{ if(done) return; done = true; clearTimeout(timer); try{ peer.destroy(); }catch(_){} rej(e); };
-    const timer = setTimeout(()=> fail(new Error(host ? "net" : "notfound")), 15000);
+    let found = false;
+    const timer = setTimeout(()=> fail(new Error(host ? "net" : found ? "blocked" : "notfound")), 25000);
     netPending = { close:()=> fail(new Error("cancel")) };
     peer = host ? new Peer(peerId(code)) : new Peer();
     peer.on("error", e=> fail(new Error(e.type === "unavailable-id" ? "taken" : e.type === "peer-unavailable" ? "notfound" : "net")));
     peer.on("open", ()=>{
       if(host){ clearTimeout(timer); h.onReady && h.onReady(); }
-      else { const c = peer.connect(peerId(code), { reliable:true }); c.on("open", ()=> wire(c)); }
+      else { const c = peer.connect(peerId(code), { reliable:true }); found = true; c.on("open", ()=> wire(c)); }
     });
     if(host) peer.on("connection", c=>{ if(wired){ c.close(); return; } c.on("open", ()=> wire(c)); });
     function wire(c){
@@ -4623,7 +4624,7 @@ function closeNet(){
 /* ----- Le salon ----- */
 function friendHTML(){
   const f = friendState, day = friendDay();
-  const head = `<div class="modal-title">Duel entre amis</div><div class="modal-sub">Chacun sur son téléphone, en direct, avec le deck choisi au-dessus. 90 secondes par tour.<br>Victoire : +20 💎 (encore ${Math.max(0, 3-day.n)} fois aujourd'hui)</div>`;
+  const head = `<div class="modal-title">Duel entre amis</div><div class="modal-sub">Chacun sur son téléphone, en direct, avec le deck choisi au-dessus. 20 secondes maximum par tour.<br>Victoire : +20 💎 (encore ${Math.max(0, 3-day.n)} fois aujourd'hui)</div>`;
   const msg = f.msg ? `<div class="modal-sub" style="color:#ffb0a8;margin:8px 0 0;">${esc(f.msg)}</div>` : "";
   if(f.phase === "host") return `<div class="panel-card" style="text-align:center;padding:18px 14px;">${head}
       <div class="modal-sub" style="margin:14px 0 4px;">${f.ready ? "Donne ce code à ton ami" : "Création du salon…"}</div>
@@ -4638,7 +4639,7 @@ function friendHTML(){
     <button class="modal-btn alt" data-testid="room-join" onclick="joinRoom()">Rejoindre</button>${msg}</div>`;
 }
 function setFriend(f){ friendState = f; if(duelTab === "friend" && document.getElementById("duelMenu").classList.contains("active")) renderDuelMenu(); }
-const NET_ERR = { notfound:"Salon introuvable : vérifie le code, et que ton ami est sur l'écran d'attente.", taken:"Code déjà pris, réessaie.", net:"Connexion impossible. Vérifie ta connexion internet et réessaie.", cancel:"" };
+const NET_ERR = { blocked:"Les deux téléphones n'arrivent pas à se relier. Réessayez, si possible tous les deux en Wi-Fi (ou l'un en 4G).", notfound:"Salon introuvable : vérifie le code, et que ton ami est sur l'écran d'attente.", taken:"Code déjà pris, réessaie.", net:"Connexion impossible. Vérifie ta connexion internet et réessaie.", cancel:"" };
 function hostRoom(){
   const mine = chosenDeck(); if(!mine) return;
   closeNet();
@@ -4769,12 +4770,13 @@ async function cmd(D, s, a){
   release(D);
 }
 
-/* ----- Chrono : 90 secondes par tour, puis le tour passe tout seul ----- */
-const TURN_MS = 90000;
+/* ----- Chrono : 20 secondes de jeu par tour (en pause pendant les animations), puis le tour passe tout seul ----- */
+const TURN_MS = 20000; let clockAt = Date.now();
 setInterval(()=>{
-  const D = duel, el = document.getElementById("turnClock");
+  const D = duel, el = document.getElementById("turnClock"), dt = Date.now() - clockAt; clockAt = Date.now();
   const on = D && D.mode && D.mode.type === "friend" && !D.over && D.deadline;
   el.classList.toggle("hidden-el", !on); if(!on) return;
+  if(D.busy) D.deadline += dt; // les animations ne comptent pas
   const left = Math.max(0, D.deadline - Date.now()), sec = Math.ceil(left/1000);
   el.textContent = `${D.turn === "me" ? "Ton tour" : "Son tour"} · ${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`;
   el.classList.toggle("low", sec <= 10); el.classList.toggle("mine", D.turn === "me");
