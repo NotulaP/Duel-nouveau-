@@ -2036,7 +2036,7 @@ function setupCharacters(){
     const ch = CHARACTERS[i];
     if(!ch.fresh) continue;
     const pool = characterPools[ch.id] || [];
-    if(!catalogFull || pool.length < 15){ CHARACTERS.splice(i,1); delete characterPools[ch.id]; continue; }
+    if(!catalogFull || pool.length < 6){ CHARACTERS.splice(i,1); delete characterPools[ch.id]; continue; }
     const want = String(ch.icon||"").toLowerCase();
     const hit = pool.find(c=>(c.en||c.name).toLowerCase() === want) || pool.filter(c=>/Monster/.test(c.type)).sort((a,b)=>num(b.atk)-num(a.atk))[0] || pool[0];
     ch.iconCardId = Number(hit.id);
@@ -3816,6 +3816,8 @@ function openDuelMenu(tab){
   sel.innerHTML = `<option value="auto">Automatique (mes meilleures cartes)</option>` +
     loadDecks().map((d,i)=> `<option value="${i}" ${d.cards.length<20?"disabled":""}>${esc(d.name)} (${d.cards.length} cartes${d.cards.length<20?", 20 minimum":""})</option>`).join("");
   if([...sel.options].some(o=>o.value===prev && !o.disabled)) sel.value = prev;
+  // une étape dont le personnage n'existe pas (trop peu de cartes) ne doit pas bloquer l'histoire
+  if(catalogFull){ while(stats.story < STAGES.length && !charOf(STAGES[stats.story].ch)) stats.story++; saveStats(); }
   selStage = null; renderDuelMenu();
   goTo("duelMenu"); scrollMap();
   if(readJSON("duelAlbum_rulesSeen_v1", 0) < 3){ writeJSON("duelAlbum_rulesSeen_v1", 3); showDuelRules(); }
