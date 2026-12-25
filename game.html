@@ -3677,7 +3677,7 @@ const CULT = {
   [ID.WINGMAN]:"Quand il détruit un monstre au combat : inflige l'ATK de ce monstre.",
   [ID.STARDUST]:"Résiste à la première destruction.",
   [ID.RDA]:"Après avoir attaqué un monstre en défense : détruit tous les monstres en défense adverses. En End Phase : détruit tes autres monstres qui n'ont pas attaqué ce tour.",
-  [ID.BLACKROSE]:"À l'invocation : détruit toutes les autres cartes en jeu.",
+  [ID.BLACKROSE]:"À son Invocation Synchro : détruit toutes les cartes du terrain (lui compris). 1 fois par tour : bannis 1 Plante de ton Cimetière pour mettre 1 monstre adverse en défense en position d'attaque ; son ATK devient 0 ce tour.",
   [ID.ARMOR]:"Indestructible au combat, et tu ne perds pas de LP dans ses combats."
 };
 const CULT_SPELL = {
@@ -3964,7 +3964,7 @@ async function doFusion(D, s, o){
   const under = [];
   o.mats.filter(m=>!m.g).forEach(m=>{ if(m.h){ S.hand.splice(S.hand.indexOf(m.h),1); S.gy.push(m.h); } else { S.field[S.field.indexOf(m.u)] = null; if(o.k === "xyz"){ under.push(...(m.u.under||[]), m.u.c); } else D[m.u.from||s].gy.push(m.u.c); } });
   S.extra.splice(S.extra.indexOf(o.f),1);
-  const u = makeUnit(o.f, "atk"); S.field[freeZone(S)] = u; D.fresh = u; if(o.k === "xyz") u.under = under;
+  const u = makeUnit(o.f, "atk"); S.field[freeZone(S)] = u; D.fresh = u; if(o.k === "xyz") u.under = under; if(o.k === "synchro") u.synchro = 1;
   if(S.bond && o.k === "fusion"){ S.bond = false; if(o.f.race === "Machine"){ const g = num(o.f.atk); u.atk += g; S.bondDmg = (S.bondDmg||0) + g; } }
   const word = EXTRA_LABEL[o.k];
   sfx("secret"); sayP(D, s, `Invocation ${word} ! Tu invoques ${o.f.name}`, n=> `Invocation ${word} ! ${n} invoque ${o.f.name}`);
@@ -4011,6 +4011,8 @@ const SCRIPT = {
   67227834:{ cond:{ ctrl:"DMDMG" }, acts:[["equip",700]] }, 63391643:{ cond:{ ctrl:"DM" }, acts:[["killBest"]] }, 76792184:{ acts:[["ritual",{ ids:[30208479] }]] },
   30603688:{ onSummon:[["search",{ ids:"DM" }]] }, 7084129:{ onNormal:[["search",{ st:1, mention:"magicien sombre" }]] },
   71703785:{ onDeath:[["summonFrom",{ ids:"DM", from:["hand","deck","gy"] }]] }, 42006475:{ onDeath:[["summonFrom",{ ids:"DMG", from:["hand","deck","gy"] }]] },
+  /* Deck d'Aki */
+  73580471:{ ign:{ acts:[["rose"]] } },
   /* Deck de Jesse */
   32710364:{ onSpecial:[["rubyCall"]] }, 32933942:{ amethyst:1 }, 95600067:{ topaz:1 }, 69937550:{ amber:1 }, 68215963:{ ign:{ acts:[["tortoise"]] } }, 21698716:{},
   7093411:{ onNormal:[["sapphire"]] }, 79856792:{ noNormal:1, handSS:{ rainbow:1 }, ign:{ acts:[["rainbowBoost"]] } },
@@ -4246,7 +4248,7 @@ function actText([k, n]){
     killBest:"détruit 1 monstre adverse", bounce:"renvoie 1 monstre adverse dans sa main", reborn:"invoque 1 monstre d'un des Cimetières", rebornOwn:"invoque 1 monstre de ton Cimetière",
     search: n && n.equip ? "ajoute 1 Magie d'Équipement de ton Deck à ta main" : n && n.hero ? "ajoute 1 HÉROS de ton Deck à ta main" : n && n.ids ? `ajoute ${NAMED_TXT[n.ids] || "« " + idsOf(n.ids).map(nameOf).join(" » ou « ") + " »"} de ton Deck à ta main` : n && n.st ? `ajoute 1 Magie/Piège qui mentionne « ${cap(n.mention)} » de ton Deck à ta main` : n && n.race ? `ajoute 1 Guerrier de Niveau ${n.maxLvl} max de ton Deck à ta main` : n && n.maxAtk ? `ajoute 1 monstre de ${n.maxAtk} ATK max de ton Deck à ta main` : n && n.maxDef ? `ajoute 1 monstre de ${n.maxDef} DEF max de ton Deck à ta main` : "ajoute un monstre de ton Deck à ta main",
     allSTboth:"détruit toutes les Magies/Pièges du terrain", oppHeal:`l'adversaire gagne ${n} LP`, setFace:"remet 1 monstre adverse face cachée en défense", killLowest:"détruit le monstre adverse face recto qui a le moins d'ATK",
-    pay:`tu paies ${n} LP`, rubyCall:"invoque autant de Bêtes Cristallines que possible depuis ta zone Magie/Piège", sapphire:"place 1 Bête Cristalline de ta main, ton Deck ou ton Cimetière dans ta zone Magie/Piège",
+    pay:`tu paies ${n} LP`, rose:"bannis 1 Plante de ton Cimetière : 1 monstre adverse en défense passe en attaque, son ATK devient 0 ce tour", rubyCall:"invoque autant de Bêtes Cristallines que possible depuis ta zone Magie/Piège", sapphire:"place 1 Bête Cristalline de ta main, ton Deck ou ton Cimetière dans ta zone Magie/Piège",
     tortoise:"un de tes monstres qui a attaqué ce tour passe en défense", rainbowBoost:"envoie toutes tes Bêtes Cristallines au Cimetière : +1000 ATK pour chacune", ritualSearch:"ajoute 1 Magie Rituelle de ton Deck ou de ton Cimetière à ta main", plasmaEquip:"équipe 1 monstre adverse et gagne la moitié de son ATK d'origine", doom:"bannit 1 monstre adverse jusqu'à ta 2ᵉ Standby Phase (pas d'attaque ce tour)", dasher:"sacrifie 1 autre monstre : gagne 1000 ATK ce tour",
     diamond:"révèle la carte du dessus de ton Deck : si c'est une Magie Normale, elle va au Cimetière et son effet s'active à ton prochain tour ; sinon elle va sous le Deck", lvKill:"défausse 1 monstre : détruit 1 monstre adverse face recto dont l'ATK est inférieure ou égale à celle du monstre défaussé", lvKillAll:"défausse 1 monstre : détruit tous les monstres adverses face recto dont l'ATK est inférieure ou égale à celle du monstre défaussé",
     levelUp:"envoie 1 monstre LV face recto au Cimetière pour invoquer le LV suivant de ta main ou de ton Deck", allOpp:"détruit toutes les cartes que contrôle ton adversaire", ojamaLock:"bloque jusqu'à 3 zones Monstre adverses inutilisées", banishAny:"bannit 1 carte adverse", morph:"chaque joueur défausse toute sa main, puis pioche 5 cartes", gySpellToHand:"ajoute 1 Magie de ton Cimetière à ta main", stopDef:"met 1 monstre adverse en défense en position d'attaque (et le retourne face recto)", toonWorld:"tu paies 1000 LP ; tant qu'il est en jeu, tu peux invoquer tes monstres Toon", absorb:"équipe 1 monstre adverse et prend son ATK et sa DEF", hunt:"les Bêtes Ailées gagnent 200 ATK/DEF ; quand une « Dame Harpie » ou les « Sœurs de Harpie » sont invoquées, détruit 1 Magie/Piège", healBest:"tu gagnes des LP égaux à l'ATK d'1 monstre face recto", bond:"Invocation Fusion d'une Machine, qui gagne son ATK d'origine ; tu subis ce gain en dégâts en End Phase", tribute2CD:"sacrifie 2 « Cyber Dragon »",
@@ -4343,6 +4345,7 @@ async function runActs(D, s, list, unit, auto){
     else if(k === "swords"){ O.bound = 3; units(O).forEach(u=>{ u.hidden = false; }); }
     else if(k === "allSTboth") [S,O].forEach(X=> X.traps.forEach((c,i)=>{ if(c){ X.gy.push(c); X.traps[i] = null; } }));
     else if(k === "oppHeal") O.lp += n;
+    else if(k === "rose"){ const p2 = S.gy.find(c=>c.race === "Plant" && cardKind(c)==="monster"); const w = await pickTarget(D, s, "stopDef", auto); if(p2 && w){ S.gy.splice(S.gy.indexOf(p2),1); (S.ban = S.ban || []).push(p2); w.pos = "atk"; w.hidden = false; w.tmp -= atkOf(w); out.push(`${p2.name} est banni : ${w.c.name} passe en attaque avec 0 ATK`); } }
     else if(k === "rubyCall"){ let n2 = 0; for(const z of crystals(S)){ const fz = freeZone(S); if(fz < 0) break; const c = S.traps[z]; S.traps[z] = null; const { crystal, ...cc } = c; const b = makeUnit(cc,"atk"); S.field[fz] = b; n2++; } if(n2) out.push(n2 + " Bête(s) Cristalline(s) invoquée(s) depuis la zone Magie/Piège"); }
     else if(k === "sapphire"){ const c = S.hand.concat(S.deck, S.gy).find(x=>isCB(x) && cardKind(x)==="monster" && Number(x.id) !== 79856792); if(c){ const pile = S.hand.includes(c) ? S.hand : S.deck.includes(c) ? S.deck : S.gy; if(toCrystal(S, c)){ pile.splice(pile.indexOf(c),1); if(pile === S.deck) S.deck = shuffle(S.deck); out.push(c.name + " est placée en zone Magie/Piège"); } } }
     else if(k === "tortoise"){ const w = units(S).find(x=>x.acted && x.pos === "atk"); if(w){ w.pos = "def"; out.push(w.c.name + " passe en défense"); } }
@@ -4648,6 +4651,9 @@ const CURATED = {
   yugi:{ main:[46986414,46986414,46986414,38033121,38033121,71703785,42006475,30603688,7084129,7084129,78193831,40640057,91152256,91152256,99785935,39256679,11549357,13039848,15025844,50725996,
     55144522,83764718,72302403,2314238,63391643,49702428,13604200,60709218,87210505,67227834,99789342,24094653,
     44095762,62279055,18807108,14315573,12607053,4206964,56120475,97077563], extra:[98502113] },
+  aki:{ main:[14943837,14943837,14943837,40975574,40975574,63977008,83011277,83011277,90357090,13039848,13039848,3573512,55550921,26202165,78010363,48305365,48305365,5053103,40640057,91152256,
+    55144522,83764718,5318639,19613556,70368879,79571449,72302403,14087893,70046172,53129443,55713623,66788016,
+    14315573,12607053,56120475,4206964,97077563,44095762,62279055,98427577], extra:[73580471,73580471,44508094,2403771] },
   jesse:{ main:[32710364,32710364,32933942,32933942,95600067,95600067,69937550,68215963,21698716,7093411,7093411,7093411,79856792,48305365,48305365,5053103,14898066,97590747,91152256,26202165,
     55144522,83764718,5318639,19613556,70368879,79571449,72302403,14087893,70046172,53129443,55713623,66788016,
     14315573,12607053,56120475,4206964,97077563,44095762,62279055,43250041], extra:[] },
@@ -4918,7 +4924,7 @@ async function arrive(D, s, u){
   const boom = (side, list)=> list.forEach(x=>destroy(D, side, x));
   let t = "";
   if(id === ID.OBELISK && units(O).length){ boom(o, units(O)); t = "Obelisk détruit tous les monstres adverses !"; }
-  else if(id === ID.BLACKROSE){ boom(o, units(O)); boom(s, units(S).filter(x=>x!==u)); [S,O].forEach(X=>X.traps.forEach((c,i)=>{ if(c){ X.gy.push(c); X.traps[i] = null; } })); t = "Tempête de roses : le terrain est balayé !"; }
+  else if(id === ID.BLACKROSE && u.synchro){ boom(o, units(O)); boom(s, units(S)); [S,O].forEach(X=>X.traps.forEach((c,i)=>{ if(c){ X.gy.push(c); X.traps[i] = null; } })); t = "Tempête de roses : le terrain est balayé !"; }
   if(S.hunt && (isHarpie(u.c) || id === 12206212) && O.traps.some(Boolean)){ const z = await pickTarget(D, s, "mst"); if(z != null && O.traps[z]){ const c = O.traps[z]; O.traps[z] = null; O.gy.push(c); say(D, "Terrain de Chasse des Harpies : " + c.name + " est détruit"); renderDuel(D); await pause(700); if(!alive(D)) return; } }
   if(u.raPay && u.normal){ u.raPay = 0;
     let pick = 0; const opts = [{ c:null, sub:`Payer ${Math.max(0,S.lp-100)} LP : Râ gagne autant d'ATK et de DEF` }, { c:null, sub:"Payer 1000 LP : détruire 1 monstre" }];
@@ -4955,6 +4961,7 @@ function ignReady(D, s, u){
   if(["plasmaEquip","doom"].includes(ig.acts[0][0]) && !units(D[other(s)]).length) return false;
   if(ig.atkPos && u.pos !== "atk") return false;
   if(ig.acts[0][0] === "dasher" && units(S).length < 2) return false;
+  if(ig.acts[0][0] === "rose" && !(S.gy.some(c=>c.race === "Plant" && cardKind(c)==="monster") && units(D[other(s)]).some(x=>x.pos === "def"))) return false;
   if(ig.acts[0][0] === "tortoise" && !units(S).some(x=>x.acted && x.pos === "atk")) return false;
   if(ig.acts[0][0] === "rainbowBoost" && !units(S).some(x=>x!==u && isCB(x.c)) && !crystals(S).length) return false;
   if(ig.acts[0][0] === "diamond" && !S.deck.length) return false;
