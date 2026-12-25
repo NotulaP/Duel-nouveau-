@@ -864,6 +864,16 @@ button:focus-visible, select:focus-visible, input:focus-visible{ outline:2px sol
 .act:active span{ transform:scale(.92); }
 .d-btns{ display:flex; gap:8px; flex-shrink:0; padding:6px 8px 8px; background:rgba(5,8,20,.85); z-index:6; }
 .d-btns .nav-btn{ flex:1; padding:11px 8px; } .d-btns .nav-btn.quit{ flex:0 0 46px; }
+.d-pile.xd{ background:linear-gradient(135deg,#7a4fc0,#3a1f6e); color:#fff; }
+.d-pile.xd.empty{ opacity:.35; }
+.xd-n{ display:inline-block; min-width:18px; padding:0 5px; margin-left:4px; border-radius:9px; background:#ffd36b; color:#2a1a00; font-size:11px; }
+.phase-bar{ position:absolute; left:50%; top:50%; transform:translate(-50%, 16px); display:flex; gap:3px; pointer-events:none; z-index:3; }
+.phase-bar i{ font-style:normal; font-size:9px; font-weight:800; letter-spacing:.5px; padding:2px 5px; border-radius:6px; background:rgba(0,0,0,.45); color:#8f89b8; }
+.phase-bar i.on.me{ background:#3d7bf0; color:#fff; } .phase-bar i.on.op{ background:#d0463f; color:#fff; }
+.xd-row{ display:flex; gap:10px; align-items:center; text-align:left; padding:8px; margin-bottom:8px; border-radius:10px; background:rgba(255,255,255,.04); opacity:.7; }
+.xd-row.ok{ opacity:1; background:rgba(138,79,208,.18); border:1px solid rgba(180,130,255,.4); }
+.xd-row img{ width:44px; border-radius:4px; } .xd-row div{ flex:1; min-width:0; } .xd-row b{ display:block; font-size:13px; } .xd-row span{ display:block; font-size:11px; color:#b8b2e0; } .xd-row small{ display:block; font-size:10.5px; color:#9d97c9; margin-top:2px; }
+.xd-row .modal-btn{ width:auto; margin:0; padding:8px 12px; font-size:12px; }
 .d-btns #fusionBtn{ background:linear-gradient(135deg,#8a4fd0,#4d2188); color:#fff; border:none; }
 .summon-in{ animation:summon-in .5s ease-out; }
 @keyframes summon-in{ 0%{ translate:0 -60px; scale:1.7; opacity:0; filter:brightness(3); } 60%{ filter:brightness(2); } }
@@ -1366,7 +1376,7 @@ button.chip2{ cursor:pointer; } .chip2 > .ic, .chip2 .step-icon .ic{ width:26px;
   <div class="arena"><div class="board" id="board">
     <div class="d-row trap" id="trapOp"></div>
     <div class="d-row mon" id="monOp"></div>
-    <div class="d-mid" id="duelLog" aria-live="polite"></div>
+    <div class="d-mid" id="duelLog" aria-live="polite"></div><div class="phase-bar" id="phaseBar"></div>
     <div class="d-row mon" id="monMe"></div>
     <div class="d-row trap" id="trapMe"></div>
   </div></div>
@@ -1374,7 +1384,8 @@ button.chip2{ cursor:pointer; } .chip2 > .ic, .chip2 .step-icon .ic{ width:26px;
   <div class="d-bar" id="barMe"></div>
   <div class="d-btns">
     <button class="nav-btn quit" onclick="quitDuel()" aria-label="Abandonner">🏳️</button>
-    <button class="nav-btn hidden-el" id="fusionBtn" onclick="openFusion()">🔀 Fusion</button>
+    <button class="nav-btn hidden-el" id="fusionBtn" onclick="openFusion()">✦ Extra</button>
+    <button class="nav-btn hidden-el" id="phaseBtn" onclick="phaseButton()">⚔️ Battle</button>
     <button class="nav-btn primary" id="duelEndBtn" onclick="duelEndButton()">Fin du tour</button>
   </div>
   <div class="d-acts" id="duelActs"></div>
@@ -1477,7 +1488,7 @@ const idb = (()=>{
   const run = (mode, fn)=> open().then(db=> new Promise((res,rej)=>{ const t = db.transaction("kv", mode), st = t.objectStore("kv"), q = fn(st); t.oncomplete = ()=> res(q && q.result); t.onerror = t.onabort = ()=> rej(t.error); }));
   return { get:k=> run("readonly", st=> st.get(k)), set:(k,v)=> run("readwrite", st=>{ st.put(v,k); }) };
 })();
-const CATALOG_KEY = "catalog_fr_v1", CATALOG_TTL = 14*24*60*60*1000, PAGE = 2000;
+const CATALOG_KEY = "catalog_fr_v2", CATALOG_TTL = 14*24*60*60*1000, PAGE = 2000;
 let CARD_INDEX = new Map(), catalogFull = false;
 function rebuildIndex(){ CARD_INDEX = new Map(allCards.map(c=>[Number(c.id), c])); }
 function compactCard(c){
@@ -1799,7 +1810,7 @@ function mapApiCard(c){
     id:c.id, name:c.name, desc:c.desc||"", type:c.type||"",
     humanReadableCardType:c.humanReadableCardType||c.type||"",
     race:c.race||"", attribute:c.attribute||"",
-    level:c.level||"", atk:(c.atk??""), def:(c.def??""),
+    level:c.level||"", atk:(c.atk??""), def:(c.def??""), tl:(c.typeline||[]).join(" "), lv:c.linkval||0,
     image:c.card_images[0].image_url
   };
 }
@@ -2060,11 +2071,29 @@ function poolFromCatalog(ch){
     return en.some(k=>e.includes(k)) || fr.some(k=>n.includes(k));
   });
 }
+/* 60 cartes max par personnage, bien réparties : monstres, Extra Deck, magies, pièges */
+function trimPool(ch, pool){
+  if(pool.length <= 60) return pool;
+  const sig = new Set((typeof SIGNATURE !== "undefined" && SIGNATURE[ch.id]) || []), arch = new Set(ch.archetypes || []), en = (ch.en || []).map(k=>k.toLowerCase());
+  const core = c => sig.has(Number(c.id)) ? 0 : (c.archetype && arch.has(c.archetype)) || en.some(k=>String(c.en||c.name).toLowerCase().includes(k)) ? 1 : 2;
+  const power = c => cardKind(c) === "monster" ? Math.max(num(c.atk), num(c.def)*.8) : (CULT_SPELL[c.id] ? 3000 : parseEffect(c).none ? 0 : 1500);
+  const used = new Set(), out = [];
+  const take = (f, n)=>{ pool.filter(c=>!used.has(c) && f(c)).sort((a,b)=> core(a)-core(b) || power(b)-power(a)).slice(0,n).forEach(c=>{ used.add(c); out.push(c); }); };
+  take(c=>sig.has(Number(c.id)), 12);
+  const mon = c => cardKind(c)==="monster" && !isExtra(c);
+  take(c=>mon(c) && tributesFor(c)===0, 17 - out.filter(c=>mon(c) && tributesFor(c)===0).length);
+  take(c=>mon(c) && tributesFor(c)>0, 8 - out.filter(c=>mon(c) && tributesFor(c)>0).length);
+  take(isExtra, 10 - out.filter(isExtra).length);
+  take(c=>cardKind(c)==="spell", 14 - out.filter(c=>cardKind(c)==="spell").length);
+  take(c=>cardKind(c)==="trap", 11 - out.filter(c=>cardKind(c)==="trap").length);
+  take(()=>true, 60 - out.length);
+  return out;
+}
 function computePools(){
   if(!catalogFull) return;
   CHARACTERS.forEach(ch=>{
     if(ch.id === "all") return;
-    const pool = poolFromCatalog(ch);
+    const pool = trimPool(ch, poolFromCatalog(ch));
     if(pool.length >= 15 || ch.fresh) characterPools[ch.id] = pool; // sinon on garde l'ancien chargement par archétype
   });
 }
@@ -3611,7 +3640,7 @@ const FUSIONS = { // monstre Fusion : matériels exacts
   23995346:[ID.BEWD,ID.BEWD,ID.BEWD], 45231177:[34460851,44287299], 98502113:[ID.DM,ID.BUSTER], 66889139:[6368038,28279543],
   11901678:[ID.SKULL,ID.REBD], 41462083:[ID.TIMEWIZ,88819587], 35809262:[21844576,58932616], 61204971:[20721928,84327329],
   74157028:[ID.CYDRA,ID.CYDRA], 1546123:[ID.CYDRA,ID.CYDRA,ID.CYDRA], 91998119:[62651957,65622692,64500000], 54752875:[31786629,31786629] };
-const isFusion = c => !!FUSIONS[Number(c.id)];
+const isFusion = c => isExtra(c); // tout ce qui va dans l'Extra Deck
 /* Effets propres aux monstres cultes */
 const CULT = {
   [ID.EXODIA]:"Si tu as les 5 morceaux d'Exodia en main, tu gagnes le duel !",
@@ -3646,7 +3675,7 @@ const CULT_SPELL = {
   83764718:{ kind:"reborn", txt:"Invoque sur ton terrain le monstre le plus fort des deux Cimetières." }, 55144522:{ kind:"draw", txt:"Pioche 2 cartes." },
   4031928:{ kind:"steal", txt:"Prends le contrôle du monstre adverse le plus fort jusqu'à la fin du tour." },
   72302403:{ kind:"swords", txt:"L'adversaire ne peut pas attaquer pendant 2 tours." }, 5318639:{ kind:"mst", txt:"Détruit un piège adverse posé." },
-  24094653:{ kind:"poly", txt:"Pioche 1 carte et permet une fusion de plus ce tour." },
+  24094653:{ kind:"poly", txt:"Invocation Fusion d'un monstre de ton Extra Deck, avec des matériels de ta main ou de ton terrain." },
   44095762:{ kind:"mirror", txt:"Quand l'adversaire attaque : détruit tous ses monstres en attaque." },
   62279055:{ kind:"cylinder", txt:"Quand l'adversaire attaque : annule l'attaque et lui inflige l'ATK de l'attaquant." }
 };
@@ -3751,7 +3780,7 @@ async function receiveCard(){
 /* =====================================================================
    DUEL — règles simplifiées contre les personnages du jeu
    ===================================================================== */
-const LP_MAX = 4000, ZONES = 5;
+const LP_MAX = 8000, ZONES = 5, DECK_MIN = 40;
 const DIFFS = { easy:{ label:"Facile", gems:30, xp:30, q:.55 }, normal:{ label:"Normal", gems:60, xp:50, q:.75 }, hard:{ label:"Difficile", gems:120, xp:80, q:.92 } };
 /* Cartes emblématiques de chaque adversaire (placées dans son deck) */
 const SIGNATURE = {
@@ -3799,7 +3828,15 @@ function tributesFor(c){
 function duelEffect(c){
   const r = c.race, k = cardKind(c), v = Number(c.id) % 4;
   if(CULT_SPELL[c.id]) return CULT_SPELL[c.id];
-  if(k === "monster") return { kind:"", txt:(isFusion(c) ? "Fusion : " + FUSIONS[c.id].map(i=>nameOf(i)).join(" + ") + ". " : "") + (CULT[c.id] || "") };
+  const P = parseEffect(c);
+  if(k === "monster") return { kind:"", txt:(isExtra(c) ? EXTRA_LABEL[extraKind(c)] + " : " + needText(c) + ". " : "") + (CULT[c.id] || P.txt) };
+  if(k === "spell" && P.acts.length) return { kind:"acts", acts:P.acts, txt:cap(P.acts.map(actText).filter(Boolean).join(", ")) + "." };
+  if(k === "trap" && P.kind) return { kind:P.kind, n:P.n, min:P.min, trig:P.trig, txt:TRAP_TXT[P.kind] };
+  if(k === "trap" && P.acts.length) return { kind:"acts", acts:P.acts, trig:"attack", txt:"Quand l'adversaire attaque : " + P.acts.map(actText).join(", ") + "." };
+  const g = genericEffect(c); return { ...g, txt:g.txt + " (effet simplifié)" };
+}
+function genericEffect(c){
+  const r = c.race, k = cardKind(c), v = Number(c.id) % 4;
   if(k === "trap"){
     if(r === "Counter")    return { kind:"negDraw", txt:"Quand l'adversaire attaque : annule l'attaque et pioche 1 carte." };
     if(r === "Continuous") return { kind:"weaken",  txt:"Quand l'adversaire attaque : l'attaquant perd 800 ATK." };
@@ -3814,6 +3851,234 @@ function duelEffect(c){
   return [ { kind:"draw", txt:"Pioche 2 cartes." }, { kind:"burn", txt:"Inflige 600 points à l'adversaire." },
            { kind:"heal", amount:1000, txt:"Tu gagnes 1000 LP." }, { kind:"kill", txt:"Détruit le monstre adverse qui a le moins d'ATK." } ][v];
 }
+/* ===== Extra Deck : Fusion, Synchro, XYZ, Lien ===== */
+const extraKind = c => { if(!c) return ""; const t = String(c.type||""); return FUSIONS[Number(c.id)] || /Fusion/.test(t) ? "fusion" : /Synchro/.test(t) ? "synchro" : /XYZ/i.test(t) ? "xyz" : /Link/.test(t) ? "link" : ""; };
+const isExtra = c => !!extraKind(c);
+const isTuner = c => /Tuner/.test(String(c.type||"") + " " + (c.tl||""));
+const firstLine = c => String(c.desc||"").split("\n")[0];
+const EXTRA_LABEL = { fusion:"Fusion", synchro:"Synchro", xyz:"XYZ", link:"Lien" };
+const normName = s => String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/["«»“”]/g,"").trim();
+let NAME_MAP = null;
+const idByName = n => { if(!NAME_MAP || NAME_MAP.size < allCards.length/2) NAME_MAP = new Map(allCards.map(c=>[normName(c.name), Number(c.id)])); return NAME_MAP.get(normName(n)); };
+const FR_RACE = { "dragon":"Dragon","guerrier":"Warrior","magicien":"Spellcaster","machine":"Machine","demon":"Fiend","bete-guerrier":"Beast-Warrior","bete ailee":"Winged Beast","bete":"Beast","zombie":"Zombie","aqua":"Aqua","pyro":"Pyro","rocher":"Rock","plante":"Plant","insecte":"Insect","poisson":"Fish","dinosaure":"Dinosaur","reptile":"Reptile","tonnerre":"Thunder","psychique":"Psychic","elfe":"Fairy","bete divine":"Divine-Beast","serpent de mer":"Sea Serpent","cyberse":"Cyberse","wyrm":"Wyrm" };
+const FR_ATTR = { "tenebres":"DARK","lumiere":"LIGHT","feu":"FIRE","eau":"WATER","vent":"WIND","terre":"EARTH","divin":"DIVINE" };
+const lvl = c => num(c.level);
+const mainMonster = c => cardKind(c)==="monster" && !["xyz","link"].includes(extraKind(c));
+/* Matériels de Fusion lus sur la carte : "Nom" + "Nom", ou « 2 monstres Dragon »… */
+const RECIPES = new Map();
+function fusionRecipe(f){
+  const id = Number(f.id); if(RECIPES.has(id)) return RECIPES.get(id);
+  let r;
+  if(FUSIONS[id]) r = FUSIONS[id].map(x=>({ id:x }));
+  else {
+    r = [];
+    firstLine(f).split(/\s\+\s/).forEach(part=>{
+      const q = /"([^"]+)"/.exec(part), n = normName(part);
+      if(q && !/monstres?\b/.test(n.replace(/"[^"]*"/g,""))){ const x = idByName(q[1]); r.push(x ? { id:x } : { any:true }); return; }
+      const m = /(\d+)\+?/.exec(n), cnt = m ? Math.min(3, +m[1]) : 1;
+      const race = Object.keys(FR_RACE).find(k=> new RegExp("\\b"+k+"s?\\b").test(n)), attr = Object.keys(FR_ATTR).find(k=> new RegExp("\\b"+k+"\\b").test(n));
+      for(let i=0;i<cnt;i++) r.push({ any:true, race: race && FR_RACE[race], attr: attr && FR_ATTR[attr] });
+    });
+    if(r.length < 2) r = [{ any:true },{ any:true }];
+  }
+  RECIPES.set(id, r); return r;
+}
+const fits = (c, q)=> cardKind(c)==="monster" && (q.id ? Number(c.id)===q.id : (!q.race || c.race===q.race) && (!q.attr || c.attribute===q.attr));
+const weak = (a,b)=> num(a.atk)-num(b.atk);
+function fusionMats(S, f){
+  const hand = S.hand.filter(c=>cardKind(c)==="monster").sort(weak), field = units(S).filter(u=>!u.from && !u.hidden).sort((a,b)=>weak(a.c,b.c)), mats = [];
+  const req = fusionRecipe(f).slice().sort((a,b)=> (!!b.id - !!a.id) || (!!(b.race||b.attr) - !!(a.race||a.attr)));
+  for(const q of req){
+    let i = hand.findIndex(c=>fits(c,q)); if(i >= 0){ mats.push({ h:hand.splice(i,1)[0] }); continue; }
+    i = field.findIndex(u=>fits(u.c,q)); if(i < 0) return null; mats.push({ u:field.splice(i,1)[0] });
+  }
+  return mats;
+}
+function subsets(list, ok){ // plus petit total d'ATK parmi les combinaisons valides
+  let best = null;
+  for(let m=1; m < 1<<list.length; m++){ const s = list.filter((_,i)=> m>>i & 1); if(ok(s) && (!best || s.reduce((n,u)=>n+atkOf(u),0) < best.reduce((n,u)=>n+atkOf(u),0))) best = s; }
+  return best;
+}
+function extraMats(S, f){
+  const k = extraKind(f), field = units(S).filter(u=>!u.from && !u.hidden);
+  if(k === "fusion") return fusionMats(S, f);
+  if(k === "synchro"){
+    const L = lvl(f), c = field.filter(u=>mainMonster(u.c) && lvl(u.c) > 0);
+    const s = subsets(c, s=> s.length >= 2 && s.filter(u=>isTuner(u.c)).length === 1 && s.reduce((n,u)=>n+lvl(u.c),0) === L);
+    return s && s.map(u=>({ u }));
+  }
+  if(k === "xyz"){
+    const R = lvl(f), m = /^(\d+)/.exec(firstLine(f)), n = m ? +m[1] : 2;
+    const c = field.filter(u=>mainMonster(u.c) && lvl(u.c) === R).sort((a,b)=>atkOf(a)-atkOf(b));
+    return c.length >= n ? c.slice(0,n).map(u=>({ u })) : null;
+  }
+  if(k === "link"){
+    const L = num(f.lv) || 2, line = firstLine(f), min = (/^(\d+)/.exec(line)||[0,1])[1];
+    const c = field.filter(u=> !/Effet/.test(line) || !/Normal/.test(u.c.type)).sort((a,b)=>atkOf(a)-atkOf(b));
+    const s = subsets(c, s=> s.length >= +min && s.reduce((n,u)=>n + (extraKind(u.c)==="link" ? (num(u.c.lv)||1) : 1),0) === L);
+    return s && s.map(u=>({ u }));
+  }
+  return null;
+}
+function needText(f){
+  const k = extraKind(f), line = firstLine(f);
+  if(k === "fusion") return FUSIONS[Number(f.id)] ? FUSIONS[f.id].map(nameOf).join(" + ") : line;
+  if(k === "synchro") return `1 Syntoniseur + monstres non-Syntoniseur, total des Niveaux = ${lvl(f)} (sur ton terrain)`;
+  if(k === "xyz") return `${(/^(\d+)/.exec(line)||[0,2])[1]} monstres de Niveau ${lvl(f)} sur ton terrain`;
+  return `Monstres sur ton terrain pour un total de Lien ${num(f.lv)||2}${/Effet/.test(line) ? " (monstres à Effet)" : ""}`;
+}
+/* Toutes les cartes de l'Extra Deck, avec ce qu'il manque pour chacune */
+function extraList(D, s){
+  const S = D[s], main = D.phase === "main1" || D.phase === "main2";
+  return S.extra.map(f=>{
+    const k = extraKind(f); let why = "";
+    if(!main) why = "Seulement pendant tes Main Phases";
+    else if(k === "fusion" && S.fusions < 1) why = "Active d'abord une Polymérisation (ou une autre carte de Fusion)";
+    const mats = why ? null : extraMats(S, f);
+    if(!why && !mats) why = "Il faut : " + needText(f);
+    else if(mats && !mats.some(m=>m.u) && !S.field.includes(null)){ why = "Tes 5 zones sont occupées"; }
+    return { f, k, mats: why ? null : mats, why };
+  });
+}
+const fusionOptions = (D, s)=> extraList(D, s).filter(o=>o.mats).sort((a,b)=>num(b.f.atk)-num(a.f.atk));
+async function doFusion(D, s, o){
+  const S = D[s]; if(o.k === "fusion") S.fusions--;
+  o.mats.forEach(m=>{ if(m.h){ S.hand.splice(S.hand.indexOf(m.h),1); S.gy.push(m.h); } else { S.field[S.field.indexOf(m.u)] = null; D[m.u.from||s].gy.push(m.u.c); } });
+  S.extra.splice(S.extra.indexOf(o.f),1);
+  const u = makeUnit(o.f, "atk"); S.field[freeZone(S)] = u; D.fresh = u;
+  const word = EXTRA_LABEL[o.k];
+  sfx("secret"); sayP(D, s, `Invocation ${word} ! Tu invoques ${o.f.name}`, n=> `Invocation ${word} ! ${n} invoque ${o.f.name}`);
+  await arrive(D, s, u);
+}
+function openFusion(){
+  const D = duel; if(!myTurn(D)) return;
+  const l = extraList(D,"me");
+  D.sel = D.pick = null; renderDuel(D);
+  openSheet(`<div class="modal-title">Extra Deck · ${l.length} carte${l.length>1?"s":""}</div>` + (l.length ? "" : `<div class="modal-sub">Aucun monstre Fusion, Synchro, XYZ ou Lien dans ton Extra Deck.</div>`) +
+    l.map((o,i)=>`<div class="xd-row ${o.mats?"ok":""}"><img src="${esc(smallImg(o.f))}" alt=""><div><b>${esc(o.f.name)}</b><span>${EXTRA_LABEL[o.k]} · ATK ${num(o.f.atk)}${o.k!=="link"?" · DEF "+num(o.f.def):""}</span>
+      <small>${o.mats ? "Matériels : " + o.mats.map(m=>esc((m.h||m.u.c).name)).join(" + ") : esc(o.why)}</small></div>
+      ${o.mats ? `<button class="modal-btn" id="fu${i}">Invoquer</button>` : `<button class="modal-btn alt" id="fi${i}">Voir</button>`}</div>`).join("") + `<button class="modal-btn alt" onclick="closeSheet()">Fermer</button>`);
+  l.forEach((o,i)=>{ onSheet("fu"+i, ()=> act(D,{ t:"fusion", id:Number(o.f.id) })); onSheet("fi"+i, ()=> cardSheet(o.f,"","")); });
+}
+/* Extra Deck d'un joueur : 15 cartes max, celles qu'il peut vraiment invoquer d'abord */
+function buildExtra(cards, deck){
+  const ids = new Set((deck||[]).map(c=>Number(c.id))), seen = new Set();
+  const can = f => extraKind(f) !== "fusion" || fusionRecipe(f).every(q=> !q.id || ids.has(q.id));
+  return cards.filter(c=> isExtra(c) && !seen.has(Number(c.id)) && seen.add(Number(c.id)) && can(c))
+    .sort((a,b)=> (!!FUSIONS[b.id] - !!FUSIONS[a.id]) || num(b.atk)-num(a.atk)).slice(0,15);
+}
+
+/* ===== Effets lus dans le texte français des cartes ===== */
+const NUMW = { "une":1,"un":1,"1":1,"deux":2,"2":2,"trois":3,"3":3 };
+const EFF = new Map();
+function parseEffect(c){
+  const id = Number(c.id); if(EFF.has(id)) return EFF.get(id);
+  const k = cardKind(c), t = normName(c.desc).replace(/\s+/g," "), r = { txt:"" };
+  const nOf = re => { const m = re.exec(t); return m ? Number(m[1]) : 0; };
+  const draw = (/pioche[rz] (\d|une|deux|trois) cartes?/.exec(t)||[])[1], burn = nOf(/inflige[rz]? (\d+) points? de degats/) || nOf(/inflige[rz]? a votre adversaire (\d+) points? de degats/);
+  const heal = nOf(/(?:gagne[rz]?|augmente vos life points de) (\d+) (?:lp|life points|points)/);
+  const up = nOf(/gagnen?t? (\d+) atk/), down = nOf(/perd(?:ent)? (\d+) atk/);
+  const acts = [];
+  if(/detruisez tous les monstres que controle votre adversaire/.test(t)) acts.push(["raigeki"]);
+  else if(/detruisez tous les monstres sur le terrain/.test(t)) acts.push(["hole"]);
+  if(/detruisez toutes les cartes magie et piege que controle votre adversaire|detruisez toutes les cartes magie\/piege que controle votre adversaire/.test(t)) acts.push(["allST"]);
+  else if(/(1|une) (carte )?magie\/piege|(1|une) (carte )?magie ou piege/.test(t) && /detrui/.test(t)) acts.push(["mst"]);
+  if(!acts.length && /(ciblez|detruisez) 1 monstre/.test(t) && /detruisez/.test(t)) acts.push(["killBest"]);
+  if(/renvoyez.{0,80}(a la main|dans la main)/.test(t) && /adversaire/.test(t)) acts.push(["bounce"]);
+  if(/invoquez[- ]?(le|la)? specialement/.test(t) && /cimetiere/.test(t) && !/cette carte depuis votre cimetiere/.test(t)) acts.push([/n'importe quel cimetiere|l'un des cimetieres|un cimetiere/.test(t) ? "reborn" : "rebornOwn"]);
+  if(/ajoutez 1 .{0,90}depuis votre deck a votre main/.test(t)) acts.push(["search"]);
+  if(draw) acts.push(["draw", NUMW[draw]||1]);
+  if(burn) acts.push(["burn", burn]);
+  if(heal) acts.push(["heal", heal]);
+  if(/ne peut pas declarer d'attaque|ne peuvent pas declarer d'attaque/.test(t) && /adversaire/.test(t)) acts.push(["swords"]);
+  if(k === "monster"){
+    if(/degats de combat percants/.test(t)) r.pierce = 1;
+    if(/peut attaquer (votre adversaire )?directement/.test(t)) r.direct = 1;
+    if(/ne peut pas etre detruite? au combat/.test(t)) r.noBattle = 1;
+    if(/(deux|2) attaques|attaquer (deux|2) fois/.test(t)) r.twice = 1;
+    const sm = /(lorsque|si) cette carte est invoquee[^.:]*[:,]([^.]*)/.exec(t), km = /(lorsque|si) cette carte detruit un monstre[^.:]*[:,]([^.]*)/.exec(t);
+    const pick = s => { const l = []; if(!s) return l;
+      if(/detruisez tous les monstres que controle votre adversaire/.test(s)) l.push(["raigeki"]); else if(/detrui/.test(s) && /magie|piege/.test(s)) l.push(["mst"]); else if(/detrui/.test(s) && /monstre/.test(s)) l.push(["killBest"]);
+      const d = (/pioche[rz] (\d|une|deux|trois)/.exec(s)||[])[1]; if(d) l.push(["draw", NUMW[d]||1]);
+      const b = (/inflige[rz]?(?: a votre adversaire)? (\d+)/.exec(s)||[])[1]; if(b) l.push(["burn", +b]);
+      const h = (/gagne[rz]? (\d+) (?:lp|life points)/.exec(s)||[])[1]; if(h) l.push(["heal", +h]);
+      if(/ajoutez 1 .{0,90}depuis votre deck a votre main/.test(s)) l.push(["search"]);
+      return l; };
+    const dm = /(si|lorsque) cette carte est (envoyee (depuis le terrain )?au cimetiere|detruite)[^.:]*[:,]([^.]*)/.exec(t);
+    r.onSummon = pick(sm && sm[2]); r.onKill = pick(km && km[2]); r.onDeath = pick(dm && dm[4]);
+    if(km && !r.onKill.length && /degats egaux a (l'atk|la def)/.test(km[2])) r.onKill = [["burnAtk"]];
+
+    const bits = [];
+    if(r.onSummon.length) bits.push("à l'invocation : " + r.onSummon.map(actText).join(", "));
+    if(r.onKill.length) bits.push("quand il détruit un monstre : " + r.onKill.map(actText).join(", "));
+    if(r.onDeath.length) bits.push("quand il va au Cimetière : " + r.onDeath.map(actText).join(", "));
+    if(r.pierce) bits.push("dégâts perçants"); if(r.direct) bits.push("peut attaquer directement"); if(r.noBattle) bits.push("indestructible au combat"); if(r.twice) bits.push("2 attaques par tour");
+
+    r.txt = bits.length ? cap(bits.join(" · ")) + "." : "";
+  } else if(k === "spell"){
+    const race = c.race;
+    if(up && race === "Equip") acts.unshift(["equip", up]);
+    else if(up && race === "Field") acts.unshift(["field", up]);
+    else if(up && /jusqu'a la fin de ce tour|jusqu'a la end phase/.test(t)) acts.unshift(["rush", up]);
+    else if(up) acts.unshift(["equip", up]);
+    if(down && !up) acts.push(["debuff", down]);
+    if(race === "Ritual") acts.push(["extra"]);
+    if(/polymerisation|fusion/.test(normName(c.name)) && /invoquez par fusion|fusion/.test(t)) acts.unshift(["poly"]);
+    r.acts = acts.slice(0,3);
+  } else if(k === "trap"){
+    r.trig = /lorsque votre adversaire invoque|lorsqu'un monstre est invoque|lorsque votre adversaire.{0,30}(retourne|invoque)/.test(t) ? "summon" : "attack";
+    r.min = nOf(/(\d+) atk ou plus/);
+    if(r.trig === "attack"){
+      if(/annulez l'attaque/.test(t) && /degats.{0,40}egaux a l'atk/.test(t)) r.kind = "cylinder";
+      else if(/detruisez tous les monstres en position d'attaque que controle votre adversaire/.test(t)) r.kind = "mirror";
+      else if(/declare une attaque/.test(t) && /detruisez (la cible|le monstre attaquant|-le|ce monstre|cette cible)/.test(t)) r.kind = "destroy";
+      else if(/annulez l'attaque|terminez la battle phase|la battle phase se termine/.test(t)) r.kind = burn ? "negBurn" : draw ? "negDraw" : "neg";
+      else if(down) r.kind = "weaken";
+    } else r.kind = /detrui|bannissez/.test(t) ? "trapHole" : "";
+    r.acts = acts.slice(0,3); r.n = down || burn || 800;
+  }
+  if(k !== "monster" && !r.kind && !(r.acts||[]).length) r.none = 1;
+  EFF.set(id, r); return r;
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function actText([k, n]){
+  return ({ raigeki:"détruit tous les monstres adverses", hole:"détruit tous les monstres", allST:"détruit toutes les Magies/Pièges adverses", mst:"détruit 1 Magie/Piège adverse",
+    killBest:"détruit le meilleur monstre adverse", bounce:"renvoie le meilleur monstre adverse dans sa main", reborn:"invoque le meilleur monstre des Cimetières", rebornOwn:"invoque le meilleur monstre de ton Cimetière",
+    search:"ajoute un monstre de ton Deck à ta main", draw:`pioche ${n} carte${n>1?"s":""}`, burn:`inflige ${n} points`, heal:`te rend ${n} LP`, swords:"l'adversaire ne peut plus attaquer pendant 2 tours",
+    equip:`un monstre gagne ${n} ATK`, field:`tes monstres gagnent ${n} ATK`, rush:`un monstre gagne ${n} ATK ce tour`, debuff:`le meilleur monstre adverse perd ${n} ATK`, extra:"une invocation de plus", poly:"une Fusion de plus", burnAtk:"inflige l'ATK du monstre détruit" })[k] || "";
+}
+const TRAP_TXT = { cylinder:"Quand l'adversaire attaque : annule l'attaque et lui inflige l'ATK de l'attaquant.", mirror:"Quand l'adversaire attaque : détruit tous ses monstres en attaque.",
+  destroy:"Quand l'adversaire attaque : détruit l'attaquant.", neg:"Quand l'adversaire attaque : annule l'attaque.", negBurn:"Quand l'adversaire attaque : annule l'attaque et inflige des dégâts.",
+  negDraw:"Quand l'adversaire attaque : annule l'attaque et pioche.", weaken:"Quand l'adversaire attaque : l'attaquant perd de l'ATK.", trapHole:"Quand l'adversaire invoque un monstre : le détruit." };
+/* Applique une liste d'effets (magie, piège ou monstre) */
+function runActs(D, s, list, unit){
+  const S = D[s], o = other(s), O = D[o], out = [];
+  for(const [k, n] of list){
+    if(k === "draw"){ for(let i=0;i<n;i++) draw(D,s); }
+    else if(k === "burn") damage(D, o, n);
+    else if(k === "heal") S.lp += n;
+    else if(k === "raigeki") units(O).forEach(u=>destroy(D,o,u));
+    else if(k === "hole"){ units(O).forEach(u=>destroy(D,o,u)); units(S).forEach(u=>destroy(D,s,u)); }
+    else if(k === "allST") O.traps.forEach((c,i)=>{ if(c){ O.gy.push(c); O.traps[i] = null; } });
+    else if(k === "mst"){ const z = O.traps.findIndex(Boolean); if(z >= 0){ O.gy.push(O.traps[z]); O.traps[z] = null; } }
+    else if(k === "killBest"){ const w = byAtk(O)[0]; if(w) out.push(w.c.name + (destroy(D,o,w) ? " est détruit" : " résiste")); }
+    else if(k === "bounce"){ const w = byAtk(O)[0]; if(w){ O.field[O.field.indexOf(w)] = null; if(isExtra(w.c)) D[w.from||o].extra.push(w.c); else D[w.from||o].hand.push(w.c); out.push(w.c.name + " retourne en main"); } }
+    else if(k === "reborn" || k === "rebornOwn"){
+      const pool = (k === "reborn" ? S.gy.concat(O.gy) : S.gy).filter(c=>cardKind(c)==="monster" && !GODS.has(Number(c.id))).sort((a,b)=>num(b.atk)-num(a.atk));
+      const c = pool[0], z = freeZone(S); if(c && z >= 0){ const g = S.gy.includes(c) ? S.gy : O.gy; g.splice(g.indexOf(c),1); const b = makeUnit(c,"atk"); S.field[z] = b; D.fresh = b; out.push(c.name + " revient"); out.born = b; }
+    }
+    else if(k === "search"){ const i = S.deck.map((c,i)=>[c,i]).filter(([c])=>cardKind(c)==="monster").sort((a,b)=> (tributesFor(a[0])-tributesFor(b[0])) || num(b[0].atk)-num(a[0].atk))[0]; if(i){ S.hand.push(S.deck.splice(i[1],1)[0]); S.deck = shuffle(S.deck); out.push("une carte ajoutée à la main"); } }
+    else if(k === "swords") O.bound = 2;
+    else if(k === "equip"){ if(unit) unit.atk += n; }
+    else if(k === "rush"){ if(unit) unit.tmp += n; }
+    else if(k === "field") units(S).forEach(u=>{ u.atk += n; });
+    else if(k === "debuff"){ const w = byAtk(O)[0]; if(w) w.atk -= n; }
+    else if(k === "extra") S.summons++;
+    else if(k === "poly"){ S.fusions++; }
+  }
+  return out;
+}
+
 function nameOf(id){ const c = cardByIdAny(Number(id)); return c ? c.name : "?"; }
 /* Construit un deck équilibré. q = puissance de 0 (faible) à 1 (meilleures cartes) */
 function makeDuelDeck(pool, q, size, maxCopies){
@@ -3843,7 +4108,7 @@ function makeDuelDeck(pool, q, size, maxCopies){
 /* Deck automatique du joueur : ses meilleures cartes, plus une fusion réalisable */
 function myAutoDeck(size){
   const own = ownedCards(), deck = makeDuelDeck(own, 1, size, 3), has = id => own.find(c=>c.id===id);
-  const f = own.filter(c=>isFusion(c) && FUSIONS[c.id].every(has)).sort((a,b)=>num(b.atk)-num(a.atk))[0];
+  const f = own.filter(c=>FUSIONS[c.id] && FUSIONS[c.id].every(has)).sort((a,b)=>num(b.atk)-num(a.atk))[0];
   if(f){
     const need = FUSIONS[f.id].slice();
     deck.forEach(c=>{ const i = need.indexOf(c.id); if(i >= 0) need.splice(i,1); });
@@ -3872,15 +4137,15 @@ let posterX = 0, selStage = null, freeSeries = "all";
 function setFreeSeries(k){ freeSeries = k; posterX = 0; sfx("tap"); renderDuelMenu(); }
 const faceBg = c => `--charColor:${c.color};background-image:url('https://images.ygoprodeck.com/images/cards/${c.iconCardId}.jpg')`;
 /* Liste des decks : les siens, et en duel entre amis ceux des personnages (pas besoin d'avoir les cartes) */
-const okDeck = d => d.length >= 20 && d.filter(c=>cardKind(c)==="monster" && tributesFor(c)===0).length >= 5;
+const okDeck = d => d.length >= DECK_MIN && d.filter(c=>cardKind(c)==="monster" && tributesFor(c)===0).length >= 5;
 function fillDeckSelect(){
   const sel = document.getElementById("duelDeckSelect"), prev = sel.value, friend = duelTab === "friend";
   sel.innerHTML = `<optgroup label="Mes cartes"><option value="auto">Automatique (mes meilleures cartes)</option>` +
-    loadDecks().map((d,i)=> `<option value="${i}" ${d.cards.length<20?"disabled":""}>${esc(d.name)} (${d.cards.length} cartes${d.cards.length<20?", 20 minimum":""})</option>`).join("") + `</optgroup>` +
+    loadDecks().map((d,i)=> `<option value="${i}" ${d.cards.length<DECK_MIN?"disabled":""}>${esc(d.name)} (${d.cards.length} cartes${d.cards.length<DECK_MIN?", "+DECK_MIN+" minimum":""})</option>`).join("") + `</optgroup>` +
     (friend ? `<optgroup label="Decks des personnages">${CHARACTERS.filter(c=>c.id!=="all").map(c=>`<option value="ch:${c.id}">Deck de ${esc(c.name)}</option>`).join("")}</optgroup>` : "");
   if([...sel.options].some(o=>o.value===prev && !o.disabled)) sel.value = prev;
   else sel.value = "auto";
-  if(friend && sel.value === "auto" && !okDeck(myAutoDeck(20))) sel.value = "ch:" + (CHARACTERS[1] || {}).id; // pas assez de cartes : un deck prêt
+  if(friend && sel.value === "auto" && !okDeck(myAutoDeck(DECK_MIN))) sel.value = "ch:" + (CHARACTERS[1] || {}).id; // pas assez de cartes : un deck prêt
 }
 function renderDuelMenu(){
   fillDeckSelect();
@@ -3951,7 +4216,7 @@ function startStage(i){
   if(i > stats.story) return;
   if(!charOf(STAGES[i].ch)){ toast("Ce chapitre a besoin de la connexion pour charger ses cartes"); return; }
   const s = STAGES[i], last = i === STAGES.length-1 || STAGES[i+1].saga !== s.saga;
-  startDuel(s.ch, { type:"story", stage:i, q:Math.min(.95, .4 + i*.03), lp:last ? 6000 : s.boss ? 5000 : LP_MAX, line:s.line });
+  startDuel(s.ch, { type:"story", stage:i, q:Math.min(.95, .4 + i*.03), lp:last ? 12000 : s.boss ? 10000 : LP_MAX, line:s.line });
 }
 function startCup(){ const { open, s } = cupInfo(); if(!open || s.done){ renderDuelMenu(); return; } startDuel(s.opps[s.round], { type:"cup", key:s.key, q:[.6,.75,.9][s.round], lp:LP_MAX }); }
 function showDuelRules(){
@@ -3968,22 +4233,23 @@ function showDuelRules(){
 function chosenDeck(){
   const choice = document.getElementById("duelDeckSelect").value;
   let mine;
-  if(choice === "auto") mine = myAutoDeck(20);
+  if(choice === "auto") mine = myAutoDeck(DECK_MIN);
   else if(choice.startsWith("ch:")){
     const id = choice.slice(3);
     if(!characterPools[id]){ toast("Ce deck n'est pas encore chargé, réessaie dans un instant"); return null; }
     mine = opponentDeck(id, .85);
   }
   else { const d = loadDecks()[Number(choice)]; mine = d ? d.cards.filter(id=>collection[id]).map(cardByIdAny).filter(c=>c && cardKind(c)!=="other" && !isFusion(c)) : []; }
-  if(mine.length < 20 || mine.filter(c=>cardKind(c)==="monster" && tributesFor(c)===0).length < 5){
-    toast(choice === "auto" ? "Ouvre encore quelques boosters pour avoir un deck" : "Il faut 20 cartes jouables, dont 5 monstres de niveau 4 ou moins"); return null;
+  if(mine.length < DECK_MIN || mine.filter(c=>cardKind(c)==="monster" && tributesFor(c)===0).length < 5){
+    toast(choice === "auto" ? "Ouvre encore quelques boosters pour avoir un deck" : "Il faut " + DECK_MIN + " cartes jouables, dont 5 monstres de niveau 4 ou moins"); return null;
   }
   return mine;
 }
 /* Monstres Fusion disponibles : ceux qu'on possède, ou ceux que permet le deck d'un personnage */
 function deckExtra(deck){
-  if(!document.getElementById("duelDeckSelect").value.startsWith("ch:")) return ownedCards().filter(isFusion);
-  return Object.keys(FUSIONS).map(Number).filter(id=>{ const d = deck.map(c=>Number(c.id)); return FUSIONS[id].every(m=>{ const i = d.indexOf(m); if(i<0) return false; d.splice(i,1); return true; }); }).map(cardByIdAny).filter(Boolean);
+  const v = document.getElementById("duelDeckSelect").value;
+  if(!v.startsWith("ch:")) return buildExtra(ownedCards(), deck);
+  return charExtra(v.slice(3), deck);
 }
 async function startDuel(chId, mode){
   if(duelStarting) return;
@@ -4008,22 +4274,27 @@ function opponentDeck(chId, q){
   const sign = (q < .6 ? signIds.slice(0,3) : signIds).map(cardByIdAny).filter(Boolean);
   const pool = [...new Map(allCards.concat(characterPools[chId]||[]).map(c=>[Number(c.id),c])).values()].filter(c=>!isFusion(c) && !signIds.includes(Number(c.id)) && !EXODIA_PARTS.includes(Number(c.id)) && !GODS.has(Number(c.id)));
   const kind = c => cardKind(c) !== "monster" ? cardKind(c) : tributesFor(c) ? "high" : "low";
-  const power = c => Math.max(num(c.atk), num(c.def)*.75) + (own.has(Number(c.id)) ? 300 : 0) + (CULT_SPELL[c.id] ? 1000*q : 0);
+  const power = c => Math.max(num(c.atk), num(c.def)*.75) + (own.has(Number(c.id)) ? 5000 : 0) + (CULT_SPELL[c.id] ? 1000*q : 0);
   const deck = sign.slice();
   const add = (k, total)=>{
     const need = total - deck.filter(c=>kind(c)===k).length; if(need <= 0) return;
-    const l = shuffle(pool.filter(c=>kind(c)===k && !deck.includes(c))).sort((a,b)=>power(b)-power(a)), from = Math.floor(l.length*(1-q)*AI_SPREAD);
-    deck.push(...shuffle(l.slice(from, from + Math.max(need, Math.ceil(need*1.6)))).slice(0, need));
+    let l = shuffle(pool.filter(c=>kind(c)===k && !deck.includes(c) && own.has(Number(c.id)))).sort((a,b)=>power(b)-power(a));
+    if(l.length < need*1.3) l = l.concat(shuffle(pool.filter(c=>kind(c)===k && !deck.includes(c) && !own.has(Number(c.id)))).sort((a,b)=>power(b)-power(a)).slice(0, need*3));
+    const from = Math.floor(Math.max(0, l.length-need)*(1-q)*AI_SPREAD);
+    const got = shuffle(l.slice(from, from + Math.max(need, Math.ceil(need*1.6)))).slice(0, need);
+    while(got.length < need && got.length && l.length){ got.push(got[got.length % Math.max(1, Math.min(got.length, 8))]); if(got.filter(c=>c===got[got.length-1]).length > 3) { got.pop(); break; } }
+    deck.push(...got);
   };
-  add("low", 10); add("high", 3); add("trap", 3); add("spell", 4); add("low", 10 + Math.max(0, 20-deck.length));
-  return deck.slice(0, 20);
+  add("low", 16); add("high", 6); add("spell", 10); add("trap", 8); add("low", 16 + Math.max(0, DECK_MIN-deck.length)); add("spell", 10 + Math.max(0, DECK_MIN-deck.length));
+  return deck.slice(0, DECK_MIN);
 }
 const AI_SPREAD = .3;
-function newSide(deck, lp){ return { lp:lp||LP_MAX, max:lp||LP_MAX, deck:shuffle(deck), hand:[], field:Array(ZONES).fill(null), traps:Array(ZONES).fill(null), gy:[], extra:[], summons:1, fusions:1, bound:0, noDmg:false }; }
+function newSide(deck, lp){ return { lp:lp||LP_MAX, max:lp||LP_MAX, deck:shuffle(deck), hand:[], field:Array(ZONES).fill(null), traps:Array(ZONES).fill(null), gy:[], extra:[], summons:1, fusions:0, bound:0, noDmg:false }; }
+function charExtra(chId, deck){ return buildExtra((characterPools[chId]||[]).concat(Object.keys(FUSIONS).map(cardByIdAny).filter(Boolean)), deck); }
 function beginDuel(ch, mine, theirs, mode){
-  const D = duel = { ch, mode, me:newSide(mine), op:newSide(theirs, mode.lp), turn:null, n:0, over:false, busy:true, pick:null, sel:null, log:"", fx:[] };
-  D.me.extra = ownedCards().filter(isFusion);
-  D.op.extra = Object.keys(FUSIONS).map(Number).filter(id=>{ const d = theirs.map(c=>c.id); return FUSIONS[id].every(m=>{ const i = d.indexOf(m); if(i<0) return false; d.splice(i,1); return true; }); }).map(cardByIdAny).filter(Boolean);
+  const D = duel = { ch, mode, me:newSide(mine), op:newSide(theirs, mode.lp), turn:null, n:0, over:false, busy:true, pick:null, sel:null, log:"", fx:[], phase:"" };
+  D.me.extra = deckExtra(mine);
+  D.op.extra = charExtra(ch.id, theirs);
   ["me","op"].forEach(s=>{ // main de départ : au moins un monstre jouable
     const S = D[s];
     const i = S.deck.findIndex(c=>cardKind(c)==="monster" && tributesFor(c)===0);
@@ -4082,12 +4353,20 @@ function destroy(D, s, u){
   const S = D[s], i = S.field.indexOf(u); if(i < 0) return false;
   if(is(u, ID.STARDUST) && !u.saved && !u.hidden){ u.saved = true; return false; }
   S.field[i] = null; D[u.from || s].gy.push(u.c); D.fx.push([s,i]);
+  if(!u.hidden && !CULT[Number(u.c.id)]){ const l = parseEffect(u.c).onDeath || []; if(l.length) runActs(D, u.from || s, l.filter(e=>!["equip","rush","field"].includes(e[0])), null); }
   if(is(u, ID.WKURIBOH)) S.noDmg = true;
   return true;
 }
 async function nextTurn(D, s){
   if(!alive(D)) return;
   const prev = D.turn;
+  if(prev){
+    D.phase = "end"; D.busy = true;
+    const P = D[prev], drop = [];
+    while(P.hand.length > 6){ const w = P.hand.slice().sort((a,b)=> (cardKind(a)==="monster" ? num(a.atk) : 1200) - (cardKind(b)==="monster" ? num(b.atk) : 1200))[0]; P.hand.splice(P.hand.indexOf(w),1); P.gy.push(w); drop.push(w.name); }
+    if(drop.length) sayP(D, prev, "Main limitée à 6 cartes : tu défausses " + drop.join(", "), n=> n + " défausse " + drop.length + " carte(s) (limite de 6)");
+    renderDuel(D); await pause(drop.length ? 1100 : 380); if(!alive(D)) return;
+  }
   if(prev){ // fin de tour : rend les monstres empruntés, retire les bonus temporaires
     D[prev].bound = Math.max(0, D[prev].bound-1);
     units(D[prev]).filter(u=>u.from).forEach(u=>{
@@ -4095,9 +4374,9 @@ async function nextTurn(D, s){
       const O = D[u.from], z = freeZone(O); if(z >= 0) O.field[z] = u; else O.gy.push(u.c); u.from = null;
     });
   }
-  D.n++; D.turn = s; D.busy = true; D.pick = D.sel = null;
+  D.n++; D.turn = s; D.busy = true; D.pick = D.sel = null; D.phase = "draw";
   const S = D[s];
-  S.summons = 1; S.fusions = 1; D.me.noDmg = D.op.noDmg = false;
+  S.summons = 1; S.fusions = 0; D.me.noDmg = D.op.noDmg = false;
   units(S).forEach(u=>{ u.acted = 0; u.moved = false; });
   units(D.me).concat(units(D.op)).forEach(u=> u.tmp = 0);
   if(D.n > 1 && !draw(D, s)){ sayP(D, s, "Tu n'as plus de cartes à piocher", n=> n + " n'a plus de cartes"); renderDuel(D); await pause(900); return endDuel(D, s!=="me"); }
@@ -4105,6 +4384,8 @@ async function nextTurn(D, s){
   renderDuel(D); sfx("flip");
   banner(s==="me" ? "À TOI !" : D.ch.name.toUpperCase(), s);
   await pause(850); if(!alive(D) || await exodiaWin(D)) return;
+  D.phase = "standby"; renderDuel(D); await pause(380); if(!alive(D)) return;
+  D.phase = "main1";
   if(D.mode.type === "friend") D.deadline = Date.now() + TURN_MS;
   if(s === "me"){ D.busy = false; renderDuel(D); }
   else if(D.mode.type === "friend"){ D.busy = false; renderDuel(D); }
@@ -4165,7 +4446,14 @@ function summon(D, s, card, pos){
 async function arrive(D, s, u){
   if(u.hidden){ renderDuel(D); return; }
   const o = other(s), O = D[o], S = D[s], id = Number(u.c.id);
-  if(CULT[id] && tributesFor(u.c) || isFusion(u.c) || GODS.has(id)) { await cutin(D, u.c); if(!alive(D)) return; }
+  const jz = units(D.me).concat(units(D.op)).some(x=>is(x,ID.JINZO) && !x.hidden), tz = jz || GODS.has(id) ? -1 : O.traps.findIndex((c,i)=> c && (O.trapSet||[])[i] < D.n && duelEffect(c).trig === "summon" && duelEffect(c).kind === "trapHole" && atkOf(u) >= (duelEffect(c).min||0));
+  if(tz >= 0){
+    const c = O.traps[tz]; O.traps[tz] = null; O.gy.push(c); renderDuel(D); await pause(400); if(!alive(D)) return;
+    sfx("trap"); await cutin(D, c); if(!alive(D)) return;
+    const ok = destroy(D, s, u); say(D, `Piège ! ${c.name} : ${u.c.name} ${ok ? "est détruit" : "résiste"}`); renderDuel(D); await pause(900);
+    if(ok) return;
+  }
+  if(CULT[id] && tributesFor(u.c) || isExtra(u.c) || GODS.has(id)) { await cutin(D, u.c); if(!alive(D)) return; }
   renderDuel(D);
   const boom = (side, list)=> list.forEach(x=>destroy(D, side, x));
   let t = "";
@@ -4177,42 +4465,21 @@ async function arrive(D, s, u){
   }
   else if(id === ID.TIMEWIZ){ const win = Math.random() < .5; boom(win?o:s, units(win?O:S)); t = win ? "Pile ! Les monstres adverses sont détruits" : "Face… ses propres alliés sont détruits"; }
   else if(id === ID.BLACKROSE){ boom(o, units(O)); boom(s, units(S).filter(x=>x!==u)); [S,O].forEach(X=>X.traps.forEach((c,i)=>{ if(c){ X.gy.push(c); X.traps[i] = null; } })); t = "Tempête de roses : le terrain est balayé !"; }
+  if(!t && !CULT[id] && !CULT_SPELL[id]){ const l = parseEffect(u.c).onSummon || []; if(l.length){ const out = runActs(D, s, l, u); t = u.c.name + " : " + l.map(actText).join(", ") + (out.length ? " · " + out.join(", ") : ""); } }
   if(t){ await pause(450); if(!alive(D)) return; sfx("trap"); say(D, t); renderDuel(D); await pause(700); }
 }
-/* ----- Fusion ----- */
-function fusionOptions(D, s){
-  const S = D[s]; if(S.fusions < 1) return [];
-  return S.extra.map(f=>{
-    const mats = [], hand = S.hand.slice(), field = units(S).filter(u=>!u.from);
-    for(const id of FUSIONS[f.id]){
-      let i = hand.findIndex(c=>Number(c.id)===id);
-      if(i >= 0){ mats.push({ h:hand.splice(i,1)[0] }); continue; }
-      i = field.findIndex(u=>Number(u.c.id)===id);
-      if(i < 0) return null; mats.push({ u:field.splice(i,1)[0] });
-    }
-    return mats.some(m=>m.u) || S.field.includes(null) ? { f, mats } : null;
-  }).filter(Boolean).sort((a,b)=>num(b.f.atk)-num(a.f.atk));
-}
-async function doFusion(D, s, o){
-  const S = D[s]; S.fusions--;
-  o.mats.forEach(m=>{ if(m.h){ S.hand.splice(S.hand.indexOf(m.h),1); S.gy.push(m.h); } else { S.field[S.field.indexOf(m.u)] = null; S.gy.push(m.u.c); } });
-  S.extra.splice(S.extra.indexOf(o.f),1);
-  const u = makeUnit(o.f, "atk"); S.field[freeZone(S)] = u; D.fresh = u;
-  sfx("secret"); sayP(D, s, `Fusion ! Tu invoques ${o.f.name}`, n=> `Fusion ! ${n} invoque ${o.f.name}`);
-  await arrive(D, s, u);
-}
-function openFusion(){
-  const D = duel; if(!myTurn(D)) return;
-  const l = fusionOptions(D,"me"); if(!l.length) return;
-  D.sel = D.pick = null; renderDuel(D);
-  openSheet(`<div class="modal-title">Fusion</div>` + l.map((o,i)=>`<button class="modal-btn" id="fu${i}">${esc(o.f.name)} · ${num(o.f.atk)}</button><div class="modal-sub" style="margin:4px 0 8px;">${o.mats.map(m=>esc((m.h||m.u.c).name)).join(" + ")}</div>`).join("") + `<button class="modal-btn alt" onclick="closeSheet()">Annuler</button>`);
-  l.forEach((o,i)=> onSheet("fu"+i, ()=> act(D,{ t:"fusion", k:i })));
-}
-async function release(D){ if(!alive(D) || checkEnd(D) || await exodiaWin(D)) return; D.busy = false; renderDuel(D); }
+async function release(D){ if(!alive(D) || checkEnd(D) || await exodiaWin(D)) return; D.busy = false; renderDuel(D); if(D.openXD){ D.openXD = false; openFusion(); } }
 
 /* ----- Magies et pièges ----- */
-function spellBlock(D, s, kind){
+function spellBlock(D, s, kind, card){
   const S = D[s], O = D[other(s)];
+  if(kind === "poly" || (kind === "acts" && card && duelEffect(card).acts[0][0] === "poly")){ S.fusions++; const n = extraList(D, s).filter(o=>o.k==="fusion" && o.mats).length; S.fusions--; return n ? "" : "Aucune Fusion possible avec ta main et ton terrain"; }
+  if(kind === "acts" && card){
+    const [k] = duelEffect(card).acts[0];
+    if(["equip","rush","field"].includes(k)) kind = k; else if(["killBest","bounce","debuff"].includes(k)) kind = "kill";
+    else if(k === "allST") kind = "mst"; else if(k === "reborn" || k === "rebornOwn"){ if(!S.field.includes(null)) return "Tes 5 zones sont occupées"; if(!(k==="reborn" ? S.gy.concat(O.gy) : S.gy).some(c=>cardKind(c)==="monster")) return "Aucun monstre dans le Cimetière"; return ""; }
+    else if(k === "search" && !S.deck.some(c=>cardKind(c)==="monster")) return "Plus de monstre dans ton Deck";
+  }
   if(["equip","rush","field"].includes(kind) && !units(S).length) return "Il te faut un monstre en jeu";
   if(["kill","raigeki","steal"].includes(kind) && !units(O).length) return "Aucun monstre adverse";
   if(kind === "hole" && !units(O).concat(units(S)).length) return "Aucun monstre en jeu";
@@ -4226,14 +4493,15 @@ async function playSpell(D, s, card, unit){
   const S = D[s], o = other(s), O = D[o], e = duelEffect(card), k = e.kind;
   S.hand.splice(S.hand.indexOf(card), 1);
   sfx("coin"); let extra = "", born = null;
-  if(k === "draw"){ draw(D,s); draw(D,s); }
+  if(k === "acts"){ const out = runActs(D, s, e.acts, unit); if(out.length) extra = " : " + out.join(", "); born = out.born || null; }
+  else if(k === "draw"){ draw(D,s); draw(D,s); }
   else if(k === "burn") damage(D, o, 600);
   else if(k === "heal") S.lp += e.amount;
   else if(k === "equip") unit.atk += 700;
   else if(k === "rush") unit.tmp += 1000;
   else if(k === "field") units(S).forEach(u=>{ u.atk += 300; u.def += 300; });
   else if(k === "extra") S.summons++;
-  else if(k === "poly"){ draw(D,s); S.fusions++; }
+  else if(k === "poly"){ S.fusions++; }
   else if(k === "swords") O.bound = 2;
   else if(k === "kill"){ const w = byAtk(O).pop(); extra = destroy(D,o,w) ? " : " + w.c.name + " est détruit" : " : " + w.c.name + " résiste"; }
   else if(k === "raigeki") units(O).forEach(u=>destroy(D,o,u));
@@ -4244,11 +4512,12 @@ async function playSpell(D, s, card, unit){
   S.gy.push(card);
   sayP(D, s, `Tu actives ${card.name}${extra}`, n=> `${n} active ${card.name}${extra}`);
   if(born) await arrive(D, s, born); else renderDuel(D);
+  if(S.fusions > 0 && s === "me" && !D.mode.guest) D.openXD = true;
 }
 function setTrap(D, s, card){
   const S = D[s], z = [2,1,3,0,4].find(i=>!S.traps[i]);
   if(z === undefined) return false;
-  S.hand.splice(S.hand.indexOf(card), 1); S.traps[z] = card;
+  S.hand.splice(S.hand.indexOf(card), 1); S.traps[z] = card; (S.trapSet = S.trapSet || [])[z] = D.n;
   sayP(D, s, "Tu poses un piège", n=> n + " pose une carte");
   return true;
 }
@@ -4268,16 +4537,17 @@ function lungeAt(s, z, tz){
   el.animate([{ transform:"none" },{ transform:`translate(${-dx*.12}px,${-dy*.12}px) scale(1.12)`, offset:.35 },{ transform:`translate(${dx}px,${dy}px) scale(1.18)`, offset:.7 },{ transform:"none" }], { duration:Math.max(1,560*duelSpeed), easing:"ease-in" })
     .onfinish = ()=> box.forEach(x=> x.style.zIndex = "");
 }
-const maxAttacks = u => is(u, ID.CYTWIN) ? 2 : 1;
+const maxAttacks = u => is(u, ID.CYTWIN) || parseEffect(u.c).twice ? 2 : 1;
 /* Attaque : u attaque la cible t (ou directement si t est vide) */
 async function attack(D, s, u, t){
   const S = D[s], o = other(s), O = D[o];
   D.busy = true; D.pick = D.sel = null; u.acted++;
+  if(D.phase === "main1"){ D.phase = "battle"; banner("BATTLE PHASE", s); renderDuel(D); await pause(500); if(!alive(D)) return; }
   say(D, t ? `${u.c.name} attaque ${t.hidden ? "une carte face cachée" : t.c.name}` : `${u.c.name} attaque directement !`);
   renderDuel(D); lunge(s, u, t);
   await pause(560); if(!alive(D)) return;
   // Piège du défenseur (bloqué par Jinzo et inutile contre les Dieux)
-  const z = O.traps.findIndex(Boolean), jinzo = units(D.me).concat(units(D.op)).some(x=>is(x,ID.JINZO) && !x.hidden);
+  const z = O.traps.findIndex((c,i)=> c && (O.trapSet||[])[i] < D.n && duelEffect(c).trig !== "summon"), jinzo = units(D.me).concat(units(D.op)).some(x=>is(x,ID.JINZO) && !x.hidden);
   if(z >= 0 && !jinzo && !GODS.has(Number(u.c.id))){
     const c = O.traps[z], e = duelEffect(c); O.traps[z] = null; O.gy.push(c);
     let stop = true, txt = "attaque annulée";
@@ -4287,16 +4557,19 @@ async function attack(D, s, u, t){
     else if(e.kind === "cylinder"){ const n = atkOf(u); damage(D, s, n); txt = `${n} points renvoyés`; }
     else if(e.kind === "negBurn"){ damage(D, s, 500); txt = "attaque annulée, 500 points de dégâts"; }
     else if(e.kind === "negDraw") draw(D, o);
-    else { u.atk -= 800; stop = false; txt = u.c.name + " perd 800 ATK"; }
+    else if(e.kind === "neg") txt = "attaque annulée";
+    else if(e.kind === "acts"){ const out = runActs(D, o, e.acts, byAtk(O)[0]); stop = false; txt = e.acts.map(actText).join(", ") + (out.length ? " · " + out.join(", ") : ""); if(out.born) await arrive(D, o, out.born); }
+    else { const n = e.n || 800; u.atk -= n; stop = false; txt = u.c.name + " perd " + n + " ATK"; }
     say(D, `Piège ! ${c.name} : ${txt}`); renderDuel(D);
     await pause(1000); if(!alive(D) || checkEnd(D)) return;
     if(stop) return;
   }
   if(t && t.hidden){ t.hidden = false; D.fresh = t; renderDuel(D); sfx("flip"); await pause(500); if(!alive(D)) return; }
   const a = atkOf(u), safeU = is(u,ID.ARMOR), safeT = is(t,ID.ARMOR);
-  const kill = (side, x)=> !is(x,ID.ARMOR) && destroy(D, side, x);
+  const kill = (side, x)=> !is(x,ID.ARMOR) && !parseEffect(x.c).noBattle && destroy(D, side, x);
   const afterKill = x => { // effets « quand il détruit un monstre au combat »
-    if(is(u,ID.REBD)) damage(D, o, 500); if(is(u,ID.WINGMAN)) damage(D, o, num(x.c.atk)); };
+    if(is(u,ID.REBD)) damage(D, o, 500); if(is(u,ID.WINGMAN)) damage(D, o, num(x.c.atk));
+    else if(!CULT[Number(u.c.id)]){ const l = parseEffect(u.c).onKill || []; if(l.some(e=>e[0]==="burnAtk")) damage(D, o, num(x.c.atk)); runActs(D, s, l.filter(e=>e[0]!=="burnAtk"), u); } };
   if(!t){ const r = battleDamage(D, o, a); say(D, r.includes("LP") ? `${a} points de dégâts directs` : "Aucun dégât." + r); }
   else if(t.pos === "atk"){
     const b = atkOf(t);
@@ -4307,7 +4580,7 @@ async function attack(D, s, u, t){
     const d = defOf(t), rda = is(u,ID.RDA);
     if(a > d){
       const ok = kill(o,t); sfx("hit"); let r = "";
-      if([ID.BEWD,ID.BEUD,ID.CYEND].includes(Number(u.c.id)) && !safeT) r = battleDamage(D, o, a-d);
+      if(([ID.BEWD,ID.BEUD,ID.CYEND].includes(Number(u.c.id)) || parseEffect(u.c).pierce) && !safeT) r = battleDamage(D, o, a-d);
       say(D, `${t.c.name} ${ok?"est détruit":"résiste"}${r}`); if(ok) afterKill(t);
     } else if(a < d) say(D, "La défense tient" + (safeU ? "" : battleDamage(D, s, d-a)));
     else say(D, "La défense tient");
@@ -4324,7 +4597,8 @@ async function aiTurn(D, s){
   const seen = t => t.hidden ? 1400 : t.pos==="atk" ? atkOf(t) : defOf(t); // une carte cachée reste inconnue
   const step = async ()=>{ renderDuel(D); await pause(800); return alive(D) && !checkEnd(D); };
   const topAtk = X => Math.max(0, ...units(X).filter(u=>u.pos==="atk").map(atkOf));
-  const worth = k => {
+  const worth = (k, c) => {
+    if(k === "acts"){ const [a] = duelEffect(c).acts[0]; if(a === "hole") return units(O).length > units(S).length; if(["equip","rush","field"].includes(a)) return units(S).length > 0; return true; }
     if(k === "raigeki") return units(O).length > 1 || topAtk(O) > topAtk(S);
     if(k === "hole") return units(O).length > units(S).length && topAtk(O) > topAtk(S);
     if(k === "steal") return D.n > 1; if(k === "reborn") return num(bestDead(D).atk) >= 1500;
@@ -4336,14 +4610,14 @@ async function aiTurn(D, s){
     for(const c of S.hand.slice()){
       if(cardKind(c) !== "spell" || !S.hand.includes(c)) continue;
       const k = duelEffect(c).kind;
-      if(!kinds.includes(k) || spellBlock(D, s, k) || !worth(k)) continue;
+      if(!kinds.includes(k) || spellBlock(D, s, k, c) || !worth(k, c)) continue;
       await playSpell(D, s, c, byAtk(S)[0]);
       if(!await step()) return false;
     }
     return true;
   };
   const fuse = async ()=>{ for(let o; (o = fusionOptions(D,s)[0]);){ await doFusion(D, s, o); if(!await step()) return false; } return true; };
-  if(!await cast(["draw","poly","burn","heal","mst","raigeki","hole","kill","extra","reborn","swords"])) return;
+  if(!await cast(["acts","draw","poly","burn","heal","mst","raigeki","hole","kill","extra","reborn","swords"])) return;
   if(!await fuse()) return;
   const eff = c => GODS.has(Number(c.id)) ? 4000 : Number(c.id)===ID.RELINQ && units(O).length ? topAtk(O)+100 : num(c.atk);
   while(S.summons > 0){
@@ -4358,7 +4632,6 @@ async function aiTurn(D, s){
   }
   if(!await fuse()) return;
   if(!await cast(["steal","field","equip","rush"])) return;
-  for(const c of S.hand.slice()) if(cardKind(c)==="trap" && setTrap(D, s, c)){ if(!await step()) return; }
   units(S).forEach(u=>{
     if(u.moved) return;
     const beat = !units(O).length || units(O).some(t=> atkOf(u) > seen(t));
@@ -4366,14 +4639,19 @@ async function aiTurn(D, s){
     if(u.pos !== want){ u.pos = want; u.hidden = false; u.moved = true; }
   });
   if(D.n > 1 && !S.bound){
+    D.phase = "battle"; banner("BATTLE PHASE", s); if(!await step()) return;
     for(const u of byAtk(S)) while(S.field.includes(u) && u.pos === "atk" && u.acted < maxAttacks(u)){
       const targets = units(O); let t = null;
+      if(targets.length && parseEffect(u.c).direct && !targets.some(x=> x.pos==="atk" && atkOf(u) > seen(x))){ await attack(D, s, u, null); if(!alive(D)) return; continue; }
       if(targets.length){ t = targets.filter(x=> atkOf(u) > seen(x)).sort((a,b)=>(b.pos==="atk")-(a.pos==="atk") || seen(b)-seen(a))[0]; if(!t) break; }
       else if(atkOf(u) === 0) break;
+      if(t && parseEffect(u.c).direct && !(atkOf(u) > seen(t) && t.pos==="atk")) t = null;
       await attack(D, s, u, t);
       if(!alive(D)) return;
     }
   }
+  D.phase = "main2";
+  for(const c of S.hand.slice()) if(cardKind(c)==="trap" && setTrap(D, s, c)){ if(!await step()) return; }
   await pause(300);
   if(alive(D)) return nextTurn(D, other(s));
 }
@@ -4394,11 +4672,13 @@ function renderDuel(D){
     const S = D[s], cap = s==="me" ? "Me" : "Op", bar = document.getElementById("bar"+cap);
     if(!bar.firstChild) bar.innerHTML = `<div class="d-face" style="${s==="op" ? `background-image:url('https://images.ygoprodeck.com/images/cards/${D.ch.iconCardId}.jpg')` : profile.avatar ? `background-image:url('${artUrl(profile.avatar)}');background-position:center` : ""}">${s==="me" && !profile.avatar ? icon("user") : ""}</div>
       <div class="d-who"><div class="d-line"><span>${s==="me"?esc(profile.name):D.ch.name}</span><span class="lp"></span></div><div class="d-lpbar"><div class="d-lpfill"></div></div></div>
-      <button class="d-pile gy" aria-label="Cimetière"><b></b></button><div class="d-pile deck" aria-label="Deck"><b></b></div>`;
+      <button class="d-pile gy" aria-label="Cimetière"><b></b></button><div class="d-pile deck" aria-label="Deck"><b></b></div><button class="d-pile xd" aria-label="Extra Deck"><b></b></button>`;
     bar.querySelector(".lp").textContent = S.lp;
     const fill = bar.querySelector(".d-lpfill");
     fill.style.width = Math.min(100, 100*S.lp/S.max) + "%"; fill.classList.toggle("low", S.lp <= S.max/4);
     bar.querySelector(".deck b").textContent = S.deck.length;
+    const xd = bar.querySelector(".xd"); xd.querySelector("b").textContent = "✦" + (S.extra||[]).length; xd.classList.toggle("empty", !(S.extra||[]).length);
+    xd.onclick = ()=>{ if(s === "me") openFusion(); else say(D, `Extra Deck adverse : ${(S.extra||[]).length} carte(s)`); };
     const gy = bar.querySelector(".gy"), top = S.gy[S.gy.length-1];
     gy.querySelector("b").textContent = "🪦" + S.gy.length; gy.style.backgroundImage = top ? `url("${smallImg(top)}")` : ""; gy.onclick = ()=> showGrave(D, s);
     if(D.hit === s){ bar.classList.remove("lp-hit"); void bar.offsetWidth; bar.classList.add("lp-hit"); }
@@ -4416,7 +4696,7 @@ function renderDuel(D){
       b.className = c;
     });
     [...zonesOf("trap"+cap)].forEach((z,i)=>{ const c = S.traps[i];
-      setZone(z, c ? "t"+c.id : "", c ? `<button class="fc back" aria-label="${s==="me" ? esc(c.name) : "Carte posée"}"></button>` : "", ()=>{ if(s==="me") cardSheet(c, "Posé : il se déclenchera tout seul.", ""); }); });
+      setZone(z, c ? "t"+c.id : "", c ? `<button class="fc back" aria-label="${s==="me" ? esc(c.name) : "Carte posée"}"></button>` : "", ()=>{ if(s==="me") cardSheet(c, (D.me.trapSet||[])[i] >= D.n ? "Posé ce tour : il pourra se déclencher à partir du prochain tour adverse." : "Posé : il se déclenchera tout seul au bon moment.", ""); }); });
   });
   (D._fx = D.fx.splice(0)).forEach(([s,i])=>{ const z = zonesOf(s==="me"?"monMe":"monOp")[i], b = document.createElement("div"); b.className = "boom"; z.appendChild(b); setTimeout(()=>b.remove(), 500); });
   D._hit = D.hit; D._fresh = D.fresh; D.hit = null; D.fresh = null;
@@ -4427,10 +4707,17 @@ function renderDuel(D){
   renderHand(D, mine); renderActs(D, mine);
   const btn = document.getElementById("duelEndBtn");
   btn.disabled = !mine; btn.textContent = D.pick ? "Annuler" : mine ? "Fin du tour" : D.turn === "op" ? "Tour adverse…" : "…";
-  document.getElementById("fusionBtn").classList.toggle("hidden-el", !mine || !!D.pick || !fusionOptions(D,"me").length);
+  const fb = document.getElementById("fusionBtn"), ready = mine && !D.pick ? fusionOptions(D,"me").length : 0;
+  fb.classList.toggle("hidden-el", !mine || !!D.pick || !(D.me.extra||[]).length || !["main1","main2"].includes(D.phase)); fb.innerHTML = "✦ Extra" + (ready ? ` <b class="xd-n">${ready}</b>` : "");
+  const pb = document.getElementById("phaseBtn"), canB = mine && !D.pick && ((D.phase === "main1" && D.n > 1 && !D.me.bound) || D.phase === "battle");
+  pb.classList.toggle("hidden-el", !canB); pb.textContent = D.phase === "battle" ? "Main Phase 2" : "⚔️ Battle";
+  const ph = ["draw","standby","main1","battle","main2","end"], lab = ["DP","SP","M1","BP","M2","EP"];
+  document.getElementById("phaseBar").innerHTML = D.turn && !D.over ? ph.map((p,i)=>`<i class="${p===D.phase?"on":""} ${D.turn}">${lab[i]}</i>`).join("") : "";
   if(D.mode.host && net && !D.ended) net.send({ st:snapFor(D) });
 }
-function handBlock(D, c){ const k = cardKind(c); return k==="monster" ? canSummon(D,"me",c) : k==="spell" ? spellBlock(D,"me",duelEffect(c).kind) : D.me.traps.includes(null) ? "" : "Tes 5 zones Piège sont occupées"; }
+function handBlock(D, c){ const k = cardKind(c);
+  if(D.phase === "battle" && !(k === "spell" && c.race === "Quick-Play")) return "Pas pendant la Battle Phase : passe en Main Phase 2";
+  return k==="monster" ? canSummon(D,"me",c) : k==="spell" ? spellBlock(D,"me",duelEffect(c).kind,c) : D.me.traps.includes(null) ? "" : "Tes 5 zones Piège sont occupées"; }
 function renderHand(D, mine){
   const el = document.getElementById("duelHand"), n = D.me.hand.length, W = el.clientWidth || 380, st = Math.min(66, (W-82)/Math.max(1,n-1));
   const sig = D.me.hand.map(c=>c.id).join();
@@ -4450,6 +4737,7 @@ function renderActs(D, mine){
   if(S.u){
     const u = S.u, why = canAttack(D,u) ? "" : D.n===1 ? "Pas d'attaque au premier tour" : D.me.bound ? "Bloqué par les Épées" : u.pos==="def" ? "" : "A déjà attaqué";
     info = `<b>${esc(u.c.name)}</b><br>ATK ${atkOf(u)} · DEF ${defOf(u)}${why ? "<br>"+why : ""}`;
+    if(canAttack(D,u) && units(D.op).length && parseEffect(u.c).direct) acts.push(["🎯","Direct","red",()=> act(D,{ t:"attack", z:zi(D,"me",u), tz:null })]);
     if(canAttack(D,u)) acts.push(["⚔️","Attaquer","red",()=>{ if(!units(D.op).length) return act(D,{ t:"attack", z:zi(D,"me",u), tz:null }); D.sel = null; D.pick = { type:"attack", unit:u }; say(D,"Choisis la cible"); renderDuel(D); }]);
     if(!u.moved && !u.acted) acts.push([u.pos==="atk"?"🛡️":"🗡️", u.pos==="atk"?"Défense":"Attaque","",()=> act(D,{ t:"pos", z:zi(D,"me",u) })]);
     acts.push(["🔍","Détails","gold",()=>cardSheet(u.c,"","")]);
@@ -4461,7 +4749,7 @@ function renderActs(D, mine){
       acts.push(["🏆","Invoquer","",go("atk")],["🎴","Poser","",go("set")]);
     } else if(!no && k==="spell") acts.push(["✨","Activer","",async()=>{
       const hi = S.i, us = units(D.me); D.sel = null;
-      if((e.kind==="equip"||e.kind==="rush") && us.length > 1){ D.pick = { type:"boost", card:c, h:hi }; say(D,"Choisis le monstre à renforcer"); renderDuel(D); return; }
+      if((e.kind==="equip"||e.kind==="rush"||(e.kind==="acts" && ["equip","rush"].includes(e.acts[0][0]))) && us.length > 1){ D.pick = { type:"boost", card:c, h:hi }; say(D,"Choisis le monstre à renforcer"); renderDuel(D); return; }
       act(D,{ t:"spell", h:hi, z: us[0] ? zi(D,"me",us[0]) : null }); }]);
     else if(!no){ const hi = S.i; acts.push(["🎴","Poser","",()=> act(D,{ t:"trap", h:hi })]); }
     acts.push(["🔍","Détails","gold",()=>cardSheet(c,"","")]);
@@ -4474,7 +4762,8 @@ function showGrave(D, s){
   const g = D[s].gy.slice().reverse();
   openSheet(`<div class="modal-title">${s==="me"?"Ton Cimetière":"Cimetière de "+D.ch.name}</div>` + (g.length ? `<div class="db-col-grid" style="margin-bottom:8px;">${g.map(c=>`<img src="${esc(smallImg(c))}" alt="${esc(c.name)}" style="width:100%;border-radius:4px;">`).join("")}</div>` : `<div class="modal-sub">Vide pour l'instant</div>`) + `<button class="modal-btn alt" onclick="closeSheet()">Fermer</button>`);
 }
-const canAttack = (D,u)=> D.n > 1 && !D[sideOf(u)].bound && u.pos === "atk" && u.acted < maxAttacks(u);
+const canAttack = (D,u)=> D.n > 1 && (D.phase === "main1" || D.phase === "battle") && !D[sideOf(u)].bound && u.pos === "atk" && u.acted < maxAttacks(u);
+function phaseButton(){ const D = duel; if(!D || !myTurn(D)) return; D.pick = null; act(D,{ t:"phase" }); }
 function duelEndButton(){
   const D = duel; if(!D || D.busy || D.over || D.turn !== "me") return;
   if(D.pick){ D.pick = null; say(D, "À toi de jouer"); renderDuel(D); return; }
@@ -4741,8 +5030,8 @@ function hostMsg(m){
   if(m.hello){
     if(D && D.mode.type === "friend" && !D.over) return;
     const h = m.hello, mine = chosenDeck();
-    const theirs = (h.deck || []).map(hydrate).filter(c=> c && cardKind(c) !== "other").slice(0, 20);
-    if(!mine || theirs.length < 20){ net && net.send({ refuse:1 }); return; }
+    const theirs = (h.deck || []).map(hydrate).filter(c=> c && cardKind(c) !== "other" && !isExtra(c)).slice(0, 60);
+    if(!mine || theirs.length < DECK_MIN){ net && net.send({ refuse:1 }); return; }
     const ch = { id:"friend", name:String(h.name || "Ami").slice(0,14), color:tint(h.name), iconCardId:Number(h.avatar) || 46986414 };
     net.send({ start:{ name:profile.name, avatar:profile.avatar || 0, color:tint(profile.name) } });
     friendState = { phase:"idle" };
@@ -4760,7 +5049,7 @@ function snapFor(D){
     traps:X.traps.map(c=> c ? (own ? mini(c) : 1) : null), gy:X.gy.map(mini), extra: own ? X.extra.map(mini) : [],
     summons:X.summons, fusions:X.fusions, bound:X.bound, noDmg:X.noDmg });
   return { me:side(D.op, true), op:side(D.me, false), turn: D.turn ? other(D.turn) : null, n:D.n, busy:D.busy, over:D.over,
-    log: D.logG ?? D.log, left: D.deadline ? D.deadline - Date.now() : null, fx:(D._fx || []).map(([s,i])=> [other(s), i]), hit: D._hit ? other(D._hit) : null, fresh: D._fresh ? find(D._fresh) : null };
+    phase: D.phase, log: D.logG ?? D.log, left: D.deadline ? D.deadline - Date.now() : null, fx:(D._fx || []).map(([s,i])=> [other(s), i]), hit: D._hit ? other(D._hit) : null, fresh: D._fresh ? find(D._fresh) : null };
 }
 const hostSend = m => { const D = duel; if(D && D.mode.host && net) net.send(m); };
 
@@ -4778,7 +5067,7 @@ function guestMsg(m){
     goTo("duelScreen");
     return;
   }
-  if(m.refuse){ closeNet(); setFriend({ phase:"idle", msg:"Ton ami n'a pas pu lancer le duel : vérifie que vos decks ont 20 cartes jouables." }); return; }
+  if(m.refuse){ closeNet(); setFriend({ phase:"idle", msg:"Ton ami n'a pas pu lancer le duel : vérifiez que vos decks ont " + DECK_MIN + " cartes jouables." }); return; }
   if(!V || V.mode.type !== "friend" || !V.mode.guest) return;
   if(m.st) applySnap(V, m.st);
   else if(m.ev){
@@ -4798,7 +5087,7 @@ function applySnap(V, st){
     traps:x.traps.map(c=> c == null ? null : c === 1 ? { id:0, name:"Carte posée" } : card(c)), gy:x.gy.map(card), extra:x.extra.map(card),
     summons:x.summons, fusions:x.fusions, bound:x.bound, noDmg:x.noDmg });
   const prev = V.turn;
-  Object.assign(V, { me:side(st.me, true), op:side(st.op, false), turn:st.turn, n:st.n, busy:st.busy, fx:st.fx || [], sel:null, pick:null });
+  Object.assign(V, { me:side(st.me, true), op:side(st.op, false), turn:st.turn, n:st.n, busy:st.busy, phase:st.phase || "", fx:st.fx || [], sel:null, pick:null });
   V.deadline = st.left != null ? Date.now() + st.left : null;
   V.hit = st.hit; V.fresh = st.fresh ? V[st.fresh[0]].field[st.fresh[1]] : null;
   say(V, st.log || "");
@@ -4825,15 +5114,18 @@ async function cmd(D, s, a){
   const S = D[s], O = D[other(s)], c = Number.isInteger(a.h) ? S.hand[a.h] : null;
   D.busy = true; D.sel = D.pick = null;
   if(a.t === "end") return nextTurn(D, other(s));
+  if(a.t === "phase"){ if(D.phase === "main1" && D.n > 1){ D.phase = "battle"; banner("BATTLE PHASE", s); } else if(D.phase === "battle"){ D.phase = "main2"; banner("MAIN PHASE 2", s); } return release(D); }
+  const mainOnly = ["summon","trap","pos","fusion"].includes(a.t) || (a.t === "spell" && !(c && c.race === "Quick-Play"));
+  if(mainOnly && D.phase !== "main1" && D.phase !== "main2") return release(D);
   if(a.t === "summon" && c && cardKind(c) === "monster" && !canSummon(D, s, c)){ const u = summon(D, s, c, a.pos === "set" ? "set" : "atk"); await arrive(D, s, u); }
-  else if(a.t === "spell" && c && cardKind(c) === "spell" && !spellBlock(D, s, duelEffect(c).kind)) await playSpell(D, s, c, S.field[a.z] || units(S)[0]);
+  else if(a.t === "spell" && c && cardKind(c) === "spell" && !spellBlock(D, s, duelEffect(c).kind, c)) await playSpell(D, s, c, S.field[a.z] || units(S)[0]);
   else if(a.t === "trap" && c && cardKind(c) === "trap"){ if(setTrap(D, s, c)) sfx("flip"); }
   else if(a.t === "pos"){ const u = S.field[a.z]; if(u && !u.moved && !u.acted){ u.pos = u.pos === "atk" ? "def" : "atk"; u.hidden = false; u.moved = true; sfx("flip"); } }
   else if(a.t === "attack"){
     const u = S.field[a.z], t = a.tz == null ? null : O.field[a.tz];
-    if(u && canAttack(D, u) && (t || (a.tz == null && !units(O).length))) await attack(D, s, u, t);
+    if(u && canAttack(D, u) && (t || (a.tz == null && (!units(O).length || parseEffect(u.c).direct)))) await attack(D, s, u, t);
   }
-  else if(a.t === "fusion"){ const o = fusionOptions(D, s)[a.k]; if(o) await doFusion(D, s, o); }
+  else if(a.t === "fusion"){ const o = fusionOptions(D, s).find(o=>Number(o.f.id)===a.id); if(o) await doFusion(D, s, o); }
   release(D);
 }
 
