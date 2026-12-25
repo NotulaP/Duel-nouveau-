@@ -1056,6 +1056,10 @@ button.chip2{ cursor:pointer; } .chip2 > .ic, .chip2 .step-icon .ic{ width:26px;
 .t-vrains .d-zone, .t-zexal .d-zone{ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><g fill='none' stroke='%2366f0dc' stroke-opacity='.45' stroke-width='1.4'><path d='M20 4H40L56 20V40L40 56H20L4 40V20z'/><circle cx='30' cy='30' r='13'/></g></svg>"); }
 #home[data-series="zexal"]{ --slab:#6b5a8f; --slab2:#3f3363; --sky:#6b3a1f; } #home[data-series="arcv"]{ --slab:#6f8a54; --slab2:#3c4f2b; --sky:#7a3a1a; } #home[data-series="vrains"]{ --slab:#22385a; --slab2:#101c33; --sky:#0f5060; }
 .srs-seg{ overflow-x:auto; scrollbar-width:none; } .srs-seg::-webkit-scrollbar{ display:none; } .srs-seg button{ flex:0 0 auto; padding:9px 12px; font-size:12px; }
+.room-code{ font:900 46px/1.1 ui-monospace,Menlo,monospace; letter-spacing:12px; color:var(--gold-2); text-shadow:0 2px 0 #5a3f0c; margin:6px 0 12px; padding-left:12px; }
+#duelScreen .turn-clock{ position:absolute; top:52px; left:50%; transform:translateX(-50%); z-index:7; padding:4px 12px; border-radius:12px; background:rgba(120,20,20,.85); border:1px solid #ff9a8a; font:800 13px system-ui; font-variant-numeric:tabular-nums; color:#fff; pointer-events:none; }
+#duelScreen .turn-clock.mine{ background:rgba(20,70,150,.88); border-color:#8fd0ff; } #duelScreen .turn-clock.low{ background:#c0261b; animation:tgt .5s ease-in-out infinite alternate; }
+#duelTabs button{ padding:11px 2px; font-size:12px; }
 </style>
 </head>
 <body>
@@ -1375,6 +1379,7 @@ button.chip2{ cursor:pointer; } .chip2 > .ic, .chip2 .step-icon .ic{ width:26px;
   </div>
   <div class="d-acts" id="duelActs"></div>
   <div class="d-banner" id="duelBanner"></div>
+  <div class="turn-clock hidden-el" id="turnClock" aria-live="off"></div>
   <div class="d-cutin" id="duelCutin"></div>
 </div>
 
@@ -3279,7 +3284,8 @@ const SFX = { // [fréquence, départ, durée, forme]
   win:[[523,0,.15,"triangle"],[659,.14,.15,"triangle"],[784,.28,.15,"triangle"],[1047,.42,.6,"triangle"]],
   lose:[[330,0,.25,"triangle"],[262,.22,.25,"triangle"],[196,.44,.6,"triangle"]]
 };
-function sfx(name){
+function sfx(name, quiet){
+  if(!quiet && name !== "tap" && typeof duel !== "undefined" && duel && duel.mode && duel.mode.host && !duel.ended) hostSend({ ev:"sfx", n:name });
   if(!settings.sound || !SFX[name]) return;
   try{
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -3821,9 +3827,9 @@ function setFreeSeries(k){ freeSeries = k; posterX = 0; sfx("tap"); renderDuelMe
 const faceBg = c => `--charColor:${c.color};background-image:url('https://images.ygoprodeck.com/images/cards/${c.iconCardId}.jpg')`;
 function renderDuelMenu(){
   document.getElementById("duelRecord").textContent = `${stats.wins} victoire${stats.wins>1?"s":""} · ${stats.losses} défaite${stats.losses>1?"s":""}`;
-  document.getElementById("duelTabs").innerHTML = [["free","⚔️ Libre"],["story","🗺️ Histoire"],["cup","🏟️ Tournoi"]].map(([k,l])=>`<button class="${k===duelTab?"active":""}" data-testid="tab-${k}" onclick="setDuelTab('${k}')">${l}</button>`).join("");
+  document.getElementById("duelTabs").innerHTML = [["free","⚔️ Libre"],["story","🗺️ Histoire"],["cup","🏟️ Tournoi"],["friend","👥 Ami"]].map(([k,l])=>`<button class="${k===duelTab?"active":""}" data-testid="tab-${k}" onclick="setDuelTab('${k}')">${l}</button>`).join("");
   const old = document.querySelector("#duelBody .posters"); if(old) posterX = old.scrollLeft;
-  document.getElementById("duelBody").innerHTML = duelTab === "story" ? storyHTML() : duelTab === "cup" ? cupHTML() : freeHTML();
+  document.getElementById("duelBody").innerHTML = duelTab === "story" ? storyHTML() : duelTab === "cup" ? cupHTML() : duelTab === "friend" ? friendHTML() : freeHTML();
   const p = document.querySelector("#duelBody .posters"); if(p) p.scrollLeft = posterX;
 }
 function scrollMap(){
@@ -3901,16 +3907,21 @@ function showDuelRules(){
     </ul><button class="modal-btn" onclick="closeSheet()">Compris</button>`);
 }
 
-async function startDuel(chId, mode){
-  if(duelStarting) return;
-  mode = mode || { type:"free", diff:duelDiff, q:DIFFS[duelDiff].q, lp:LP_MAX };
-  const ch = charOf(chId), choice = document.getElementById("duelDeckSelect").value;
+function chosenDeck(){
+  const choice = document.getElementById("duelDeckSelect").value;
   let mine;
   if(choice === "auto") mine = myAutoDeck(20);
   else { const d = loadDecks()[Number(choice)]; mine = d ? d.cards.filter(id=>collection[id]).map(cardByIdAny).filter(c=>c && cardKind(c)!=="other" && !isFusion(c)) : []; }
   if(mine.length < 20 || mine.filter(c=>cardKind(c)==="monster" && tributesFor(c)===0).length < 5){
-    toast(choice === "auto" ? "Ouvre encore quelques boosters pour avoir un deck" : "Il faut 20 cartes jouables, dont 5 monstres de niveau 4 ou moins"); return;
+    toast(choice === "auto" ? "Ouvre encore quelques boosters pour avoir un deck" : "Il faut 20 cartes jouables, dont 5 monstres de niveau 4 ou moins"); return null;
   }
+  return mine;
+}
+async function startDuel(chId, mode){
+  if(duelStarting) return;
+  mode = mode || { type:"free", diff:duelDiff, q:DIFFS[duelDiff].q, lp:LP_MAX };
+  const ch = charOf(chId), mine = chosenDeck();
+  if(!mine) return;
   duelStarting = true;
   try{
     await addLegends();
@@ -3965,7 +3976,10 @@ function beginDuel(ch, mine, theirs, mode){
 const other = s => s === "me" ? "op" : "me";
 const alive = D => duel === D && !D.over;
 const pause = ms => new Promise(r=>setTimeout(r, ms*duelSpeed));
-const say = (D, t) => { D.log = t; document.getElementById("duelLog").textContent = t; };
+const say = (D, t, g) => { D.log = t; D.logG = g ?? t; document.getElementById("duelLog").textContent = t; };
+/* Texte vu par le joueur s (mine) et par son adversaire (theirs, qui reçoit le nom de s) */
+const actorName = (D, s)=> s === "op" ? D.ch.name : profile.name;
+const sayP = (D, s, mine, theirs)=> s === "me" ? say(D, mine, theirs(actorName(D, s))) : say(D, theirs(actorName(D, s)), mine);
 const units = S => S.field.filter(Boolean);
 const is = (u, id) => !!u && Number(u.c.id) === id;
 const sideOf = u => duel.me.field.includes(u) ? "me" : "op";
@@ -3984,6 +3998,7 @@ const byAtk = S => units(S).sort((a,b)=>atkOf(b)-atkOf(a));
 const freeZone = S => { for(const i of [2,1,3,0,4]) if(!S.field[i]) return i; return -1; }; // du centre vers les bords
 function banner(t, s){ const b = document.getElementById("duelBanner"); b.textContent = t; b.className = "d-banner " + s; void b.offsetWidth; b.classList.add("show"); }
 async function cutin(D, c){
+  if(D.mode.host) hostSend({ ev:"cut", c:mini(c) });
   const el = document.getElementById("duelCutin");
   el.innerHTML = `<img src="${esc(c.image)}" alt=""><div>${esc(c.name)}</div>`; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
   await pause(1250); el.classList.remove("show");
@@ -4017,12 +4032,14 @@ async function nextTurn(D, s){
   S.summons = 1; S.fusions = 1; D.me.noDmg = D.op.noDmg = false;
   units(S).forEach(u=>{ u.acted = 0; u.moved = false; });
   units(D.me).concat(units(D.op)).forEach(u=> u.tmp = 0);
-  if(D.n > 1 && !draw(D, s)){ say(D, s==="me" ? "Tu n'as plus de cartes à piocher" : D.ch.name + " n'a plus de cartes"); renderDuel(D); await pause(900); return endDuel(D, s!=="me"); }
-  say(D, s==="me" ? (D.n===1 ? "Tu commences (pas d'attaque à ce tour)" : S.bound ? "Les Épées te bloquent : pas d'attaque" : "Touche une carte pour la jouer") : "Tour de " + D.ch.name);
+  if(D.n > 1 && !draw(D, s)){ sayP(D, s, "Tu n'as plus de cartes à piocher", n=> n + " n'a plus de cartes"); renderDuel(D); await pause(900); return endDuel(D, s!=="me"); }
+  sayP(D, s, D.n===1 ? "Tu commences (pas d'attaque à ce tour)" : S.bound ? "Les Épées te bloquent : pas d'attaque" : "Touche une carte pour la jouer", n=> "Tour de " + n);
   renderDuel(D); sfx("flip");
   banner(s==="me" ? "À TOI !" : D.ch.name.toUpperCase(), s);
   await pause(850); if(!alive(D) || await exodiaWin(D)) return;
+  if(D.mode.type === "friend") D.deadline = Date.now() + TURN_MS;
   if(s === "me"){ D.busy = false; renderDuel(D); }
+  else if(D.mode.type === "friend"){ D.busy = false; renderDuel(D); }
   else await aiTurn(D, "op");
 }
 async function exodiaWin(D){
@@ -4036,6 +4053,7 @@ function damage(D, s, n){
   if(n <= 0) return;
   D[s].lp = Math.max(0, D[s].lp - n);
   sfx("hit"); buzz(40); D.hit = s;
+  hostSend({ ev:"dmg", s:other(s), n });
   const el = document.createElement("div"); el.className = "dmg " + s; el.textContent = "−" + n;
   document.getElementById("duelScreen").appendChild(el); setTimeout(()=>el.remove(), 1150);
 }
@@ -4072,7 +4090,7 @@ function summon(D, s, card, pos){
   S.hand.splice(S.hand.indexOf(card), 1); S.summons--;
   S.field[freeZone(S)] = u; D.fresh = u;
   sfx("summon");
-  say(D, u.hidden ? (s==="me" ? `Tu poses ${card.name}` : D.ch.name + " pose un monstre face cachée") : `${s==="me" ? "Tu invoques" : D.ch.name + " invoque"} ${card.name}`);
+  if(u.hidden) sayP(D, s, `Tu poses ${card.name}`, n=> n + " pose un monstre face cachée"); else sayP(D, s, `Tu invoques ${card.name}`, n=> `${n} invoque ${card.name}`);
   return u;
 }
 /* Effets d'arrivée des monstres cultes */
@@ -4112,7 +4130,7 @@ async function doFusion(D, s, o){
   o.mats.forEach(m=>{ if(m.h){ S.hand.splice(S.hand.indexOf(m.h),1); S.gy.push(m.h); } else { S.field[S.field.indexOf(m.u)] = null; S.gy.push(m.u.c); } });
   S.extra.splice(S.extra.indexOf(o.f),1);
   const u = makeUnit(o.f, "atk"); S.field[freeZone(S)] = u; D.fresh = u;
-  sfx("secret"); say(D, `Fusion ! ${s==="me" ? "Tu invoques" : D.ch.name + " invoque"} ${o.f.name}`);
+  sfx("secret"); sayP(D, s, `Fusion ! Tu invoques ${o.f.name}`, n=> `Fusion ! ${n} invoque ${o.f.name}`);
   await arrive(D, s, u);
 }
 function openFusion(){
@@ -4120,7 +4138,7 @@ function openFusion(){
   const l = fusionOptions(D,"me"); if(!l.length) return;
   D.sel = D.pick = null; renderDuel(D);
   openSheet(`<div class="modal-title">Fusion</div>` + l.map((o,i)=>`<button class="modal-btn" id="fu${i}">${esc(o.f.name)} · ${num(o.f.atk)}</button><div class="modal-sub" style="margin:4px 0 8px;">${o.mats.map(m=>esc((m.h||m.u.c).name)).join(" + ")}</div>`).join("") + `<button class="modal-btn alt" onclick="closeSheet()">Annuler</button>`);
-  l.forEach((o,i)=> onSheet("fu"+i, async()=>{ if(!myTurn(D)) return; D.busy = true; await doFusion(D,"me",o); release(D); }));
+  l.forEach((o,i)=> onSheet("fu"+i, ()=> act(D,{ t:"fusion", k:i })));
 }
 async function release(D){ if(!alive(D) || checkEnd(D) || await exodiaWin(D)) return; D.busy = false; renderDuel(D); }
 
@@ -4156,20 +4174,27 @@ async function playSpell(D, s, card, unit){
   else if(k === "steal"){ const w = byAtk(O)[0]; O.field[O.field.indexOf(w)] = null; w.from = o; w.pos = "atk"; w.hidden = false; w.acted = 0; w.moved = true; S.field[freeZone(S)] = w; D.fresh = w; extra = " : " + w.c.name + " change de camp"; }
   else if(k === "reborn"){ const c = bestDead(D), g = S.gy.includes(c) ? S.gy : O.gy; g.splice(g.indexOf(c),1); born = makeUnit(c,"atk"); S.field[freeZone(S)] = born; D.fresh = born; extra = " : " + c.name + " revient"; }
   S.gy.push(card);
-  say(D, `${s==="me" ? "Tu actives" : D.ch.name + " active"} ${card.name}${extra}`);
+  sayP(D, s, `Tu actives ${card.name}${extra}`, n=> `${n} active ${card.name}${extra}`);
   if(born) await arrive(D, s, born); else renderDuel(D);
 }
 function setTrap(D, s, card){
   const S = D[s], z = [2,1,3,0,4].find(i=>!S.traps[i]);
   if(z === undefined) return false;
   S.hand.splice(S.hand.indexOf(card), 1); S.traps[z] = card;
-  say(D, s==="me" ? "Tu poses un piège" : D.ch.name + " pose une carte");
+  sayP(D, s, "Tu poses un piège", n=> n + " pose une carte");
   return true;
 }
 const zoneEl = (s, u) => document.querySelector(`#mon${s==="me"?"Me":"Op"} .d-zone:nth-child(${duel[s].field.indexOf(u)+1}) .fc`);
 function lunge(s, u, t){
-  const el = zoneEl(s, u); if(!el || !el.animate) return;
-  const a = el.getBoundingClientRect(), tEl = t ? zoneEl(other(s), t) : document.getElementById(s==="me"?"barOp":"barMe"), b = tEl.getBoundingClientRect();
+  const z = duel[s].field.indexOf(u), tz = t ? duel[other(s)].field.indexOf(t) : -1;
+  hostSend({ ev:"lunge", s:other(s), z, tz });
+  lungeAt(s, z, tz);
+}
+function lungeAt(s, z, tz){
+  const pick = (side, i)=> document.querySelector(`#mon${side==="me"?"Me":"Op"} .d-zone:nth-child(${i+1}) .fc`);
+  const el = z >= 0 && pick(s, z); if(!el || !el.animate) return;
+  const tEl = tz >= 0 ? pick(other(s), tz) : document.getElementById(s==="me"?"barOp":"barMe"); if(!tEl) return;
+  const a = el.getBoundingClientRect(), b = tEl.getBoundingClientRect();
   const dx = (b.left+b.width/2-a.left-a.width/2)*.85, dy = (b.top+b.height/2-a.top-a.height/2)*.85;
   const box = [el.parentElement, el.closest(".d-row")]; box.forEach(x=> x.style.zIndex = 8);
   el.animate([{ transform:"none" },{ transform:`translate(${-dx*.12}px,${-dy*.12}px) scale(1.12)`, offset:.35 },{ transform:`translate(${dx}px,${dy}px) scale(1.18)`, offset:.7 },{ transform:"none" }], { duration:Math.max(1,560*duelSpeed), easing:"ease-in" })
@@ -4325,8 +4350,8 @@ function renderDuel(D){
     [...zonesOf("trap"+cap)].forEach((z,i)=>{ const c = S.traps[i];
       setZone(z, c ? "t"+c.id : "", c ? `<button class="fc back" aria-label="${s==="me" ? esc(c.name) : "Carte posée"}"></button>` : "", ()=>{ if(s==="me") cardSheet(c, "Posé : il se déclenchera tout seul.", ""); }); });
   });
-  D.fx.splice(0).forEach(([s,i])=>{ const z = zonesOf(s==="me"?"monMe":"monOp")[i], b = document.createElement("div"); b.className = "boom"; z.appendChild(b); setTimeout(()=>b.remove(), 500); });
-  D.hit = null; D.fresh = null;
+  (D._fx = D.fx.splice(0)).forEach(([s,i])=>{ const z = zonesOf(s==="me"?"monMe":"monOp")[i], b = document.createElement("div"); b.className = "boom"; z.appendChild(b); setTimeout(()=>b.remove(), 500); });
+  D._hit = D.hit; D._fresh = D.fresh; D.hit = null; D.fresh = null;
   // Main adverse, face cachée
   const oh = document.getElementById("opHand"), W = oh.clientWidth || 380, n = D.op.hand.length, st = Math.min(50, (W-60)/Math.max(1,n-1));
   while(oh.children.length > n) oh.lastChild.remove(); while(oh.children.length < n) oh.appendChild(document.createElement("i"));
@@ -4335,6 +4360,7 @@ function renderDuel(D){
   const btn = document.getElementById("duelEndBtn");
   btn.disabled = !mine; btn.textContent = D.pick ? "Annuler" : mine ? "Fin du tour" : D.turn === "op" ? "Tour adverse…" : "…";
   document.getElementById("fusionBtn").classList.toggle("hidden-el", !mine || !!D.pick || !fusionOptions(D,"me").length);
+  if(D.mode.host && net && !D.ended) net.send({ st:snapFor(D) });
 }
 function handBlock(D, c){ const k = cardKind(c); return k==="monster" ? canSummon(D,"me",c) : k==="spell" ? spellBlock(D,"me",duelEffect(c).kind) : D.me.traps.includes(null) ? "" : "Tes 5 zones Piège sont occupées"; }
 function renderHand(D, mine){
@@ -4356,20 +4382,20 @@ function renderActs(D, mine){
   if(S.u){
     const u = S.u, why = canAttack(D,u) ? "" : D.n===1 ? "Pas d'attaque au premier tour" : D.me.bound ? "Bloqué par les Épées" : u.pos==="def" ? "" : "A déjà attaqué";
     info = `<b>${esc(u.c.name)}</b><br>ATK ${atkOf(u)} · DEF ${defOf(u)}${why ? "<br>"+why : ""}`;
-    if(canAttack(D,u)) acts.push(["⚔️","Attaquer","red",()=>{ if(!units(D.op).length) return playerAttack(D,u,null); D.sel = null; D.pick = { type:"attack", unit:u }; say(D,"Choisis la cible"); renderDuel(D); }]);
-    if(!u.moved && !u.acted) acts.push([u.pos==="atk"?"🛡️":"🗡️", u.pos==="atk"?"Défense":"Attaque","",()=>{ u.pos = u.pos==="atk"?"def":"atk"; u.hidden = false; u.moved = true; D.sel = null; sfx("flip"); renderDuel(D); }]);
+    if(canAttack(D,u)) acts.push(["⚔️","Attaquer","red",()=>{ if(!units(D.op).length) return act(D,{ t:"attack", z:zi(D,"me",u), tz:null }); D.sel = null; D.pick = { type:"attack", unit:u }; say(D,"Choisis la cible"); renderDuel(D); }]);
+    if(!u.moved && !u.acted) acts.push([u.pos==="atk"?"🛡️":"🗡️", u.pos==="atk"?"Défense":"Attaque","",()=> act(D,{ t:"pos", z:zi(D,"me",u) })]);
     acts.push(["🔍","Détails","gold",()=>cardSheet(u.c,"","")]);
   } else {
     const c = S.c, k = cardKind(c), no = handBlock(D,c), e = duelEffect(c), t = k==="monster" && !no ? tributeList(D.me, tributesNow(D,"me",c)) : [];
     info = `<b>${esc(c.name)}</b><br>${k==="monster" ? `★${num(c.level)||"–"} · ATK ${num(c.atk)} · DEF ${num(c.def)}${e.txt ? "<br>"+esc(e.txt) : ""}` : esc(e.txt)}${no ? `<br><b style="font-size:12px;color:#ffb0a8;">${no}</b>` : t.length ? `<br>Sacrifie : ${t.map(u=>esc(u.c.name)).join(", ")}` : ""}`;
     if(!no && k==="monster"){
-      const go = pos => async()=>{ D.sel = null; D.busy = true; const u = summon(D,"me",c,pos); await arrive(D,"me",u); release(D); };
+      const hi = S.i, go = pos => ()=> act(D,{ t:"summon", h:hi, pos });
       acts.push(["🏆","Invoquer","",go("atk")],["🎴","Poser","",go("set")]);
     } else if(!no && k==="spell") acts.push(["✨","Activer","",async()=>{
-      D.sel = null; const us = units(D.me);
-      if((e.kind==="equip"||e.kind==="rush") && us.length > 1){ D.pick = { type:"boost", card:c }; say(D,"Choisis le monstre à renforcer"); renderDuel(D); return; }
-      D.busy = true; await playSpell(D,"me",c,us[0]); release(D); }]);
-    else if(!no) acts.push(["🎴","Poser","",()=>{ D.sel = null; setTrap(D,"me",c); sfx("flip"); renderDuel(D); }]);
+      const hi = S.i, us = units(D.me); D.sel = null;
+      if((e.kind==="equip"||e.kind==="rush") && us.length > 1){ D.pick = { type:"boost", card:c, h:hi }; say(D,"Choisis le monstre à renforcer"); renderDuel(D); return; }
+      act(D,{ t:"spell", h:hi, z: us[0] ? zi(D,"me",us[0]) : null }); }]);
+    else if(!no){ const hi = S.i; acts.push(["🎴","Poser","",()=> act(D,{ t:"trap", h:hi })]); }
     acts.push(["🔍","Détails","gold",()=>cardSheet(c,"","")]);
   }
   el.innerHTML = `<p>${info}</p><div class="act-row">${acts.map(a=>`<button class="act ${a[2]}"><span>${a[0]}</span>${a[1]}</button>`).join("")}</div>`;
@@ -4384,7 +4410,7 @@ const canAttack = (D,u)=> D.n > 1 && !D[sideOf(u)].bound && u.pos === "atk" && u
 function duelEndButton(){
   const D = duel; if(!D || D.busy || D.over || D.turn !== "me") return;
   if(D.pick){ D.pick = null; say(D, "À toi de jouer"); renderDuel(D); return; }
-  D.busy = true; nextTurn(D, "op");
+  act(D,{ t:"end" });
 }
 function cardSheet(c, note, buttons){
   const k = cardKind(c), e = duelEffect(c);
@@ -4407,8 +4433,8 @@ async function playerAttack(D, u, t){
 function tapUnit(D, s, u){
   if(D.pick && myTurn(D)){
     const p = D.pick;
-    if(p.type === "attack" && s === "op") return playerAttack(D, p.unit, u);
-    if(p.type === "boost" && s === "me"){ D.pick = null; D.busy = true; playSpell(D,"me",p.card,u).then(()=>release(D)); return; }
+    if(p.type === "attack" && s === "op") return act(D,{ t:"attack", z:zi(D,"me",p.unit), tz:zi(D,"op",u) });
+    if(p.type === "boost" && s === "me") return act(D,{ t:"spell", h:p.h, z:zi(D,"me",u) });
     D.pick = null; say(D, "À toi de jouer"); renderDuel(D); return;
   }
   if(s === "op" || !myTurn(D)){
@@ -4421,6 +4447,7 @@ function quitDuel(){
   const D = duel; if(!D || D.over) return;
   if(!confirm("Abandonner ? Le duel comptera comme une défaite.")) return;
   if(D.over) return;
+  if(D.mode.type === "friend"){ if(net) net.send({ quit:1 }); return friendEnd(D, false, "Tu as abandonné."); }
   D.over = true; stats.losses++; saveStats(); if(D.mode.type === "cup") cupResult(D, false);
   openDuelMenu();
 }
@@ -4430,6 +4457,7 @@ function cupResult(D, win){ // renvoie true si la coupe est gagnée
   if(s.done){ stats.cups++; saveStats(); } return s.done;
 }
 function endDuel(D, win){
+  if(D.mode.type === "friend") return friendEnd(D, win);
   if(D.over) return;
   D.over = true; D.sel = D.pick = null; renderDuel(D);
   const m = D.mode, b = stats.beaten[D.ch.id] || {};
@@ -4538,6 +4566,250 @@ async function vsScreen(D){
   document.getElementById("duelScreen").appendChild(el); sfx("secret");
   await Promise.race([pause(D.mode.line ? 4200 : 2600), new Promise(r=> el.onclick = r)]);
   el.remove();
+}
+
+/* =====================================================================
+   DUEL ENTRE AMIS — en direct, chacun sur son téléphone.
+   Celui qui crée le salon fait tourner le duel ; l'autre reçoit le terrain
+   (sans la main ni les cartes cachées de l'hôte) et envoie ses actions.
+   ===================================================================== */
+let net = null, netPending = null, peerLib = null, friendState = { phase:"idle" };
+const ROOM_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const roomCode = ()=> Array.from({ length:4 }, ()=> ROOM_ABC[Math.floor(Math.random()*ROOM_ABC.length)]).join("");
+const peerId = code => "duelalbum-fr-" + code.toUpperCase();
+function loadPeer(){
+  return peerLib = peerLib || new Promise((res,rej)=>{
+    if(window.Peer) return res(window.Peer);
+    const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
+    sc.onload = ()=> res(window.Peer); sc.onerror = ()=>{ peerLib = null; rej(new Error("net")); };
+    document.head.appendChild(sc);
+  });
+}
+/* Relie les deux téléphones. h = { onReady, onMsg, onClose } */
+function openNet(code, host, h){
+  if(window.__fakeNet) return window.__fakeNet(code, host, h); // tests
+  return loadPeer().then(Peer=> new Promise((res,rej)=>{
+    let done = false, wired = false, peer;
+    const fail = e=>{ if(done) return; done = true; clearTimeout(timer); try{ peer.destroy(); }catch(_){} rej(e); };
+    const timer = setTimeout(()=> fail(new Error(host ? "net" : "notfound")), 15000);
+    netPending = { close:()=> fail(new Error("cancel")) };
+    peer = host ? new Peer(peerId(code)) : new Peer();
+    peer.on("error", e=> fail(new Error(e.type === "unavailable-id" ? "taken" : e.type === "peer-unavailable" ? "notfound" : "net")));
+    peer.on("open", ()=>{
+      if(host){ clearTimeout(timer); h.onReady && h.onReady(); }
+      else { const c = peer.connect(peerId(code), { reliable:true }); c.on("open", ()=> wire(c)); }
+    });
+    if(host) peer.on("connection", c=>{ if(wired){ c.close(); return; } c.on("open", ()=> wire(c)); });
+    function wire(c){
+      if(wired || (done && !host)) return;
+      wired = done = true; clearTimeout(timer); netPending = null;
+      let last = Date.now(), ended = false;
+      const end = ()=>{ if(ended) return; ended = true; clearInterval(hb); try{ peer.destroy(); }catch(_){} h.onClose(); };
+      const hb = setInterval(()=>{ try{ c.send({ ping:1 }); }catch(_){} if(Date.now() - last > 20000) end(); }, 4000);
+      c.on("data", m=>{ last = Date.now(); if(m && !m.ping) h.onMsg(m); });
+      c.on("close", end); c.on("error", end);
+      res({ send:m=>{ try{ if(c.open) c.send(m); }catch(_){} },
+            close:()=>{ ended = true; clearInterval(hb); try{ c.close(); }catch(_){} setTimeout(()=>{ try{ peer.destroy(); }catch(_){} }, 400); } });
+    }
+  }));
+}
+function closeNet(){
+  if(net){ net.close(); net = null; }
+  if(netPending){ netPending.close(); netPending = null; }
+}
+
+/* ----- Le salon ----- */
+function friendHTML(){
+  const f = friendState, day = friendDay();
+  const head = `<div class="modal-title">Duel entre amis</div><div class="modal-sub">Chacun sur son téléphone, en direct, avec le deck choisi au-dessus. 90 secondes par tour.<br>Victoire : +20 💎 (encore ${Math.max(0, 3-day.n)} fois aujourd'hui)</div>`;
+  const msg = f.msg ? `<div class="modal-sub" style="color:#ffb0a8;margin:8px 0 0;">${esc(f.msg)}</div>` : "";
+  if(f.phase === "host") return `<div class="panel-card" style="text-align:center;padding:18px 14px;">${head}
+      <div class="modal-sub" style="margin:14px 0 4px;">${f.ready ? "Donne ce code à ton ami" : "Création du salon…"}</div>
+      <div class="room-code" data-testid="room-code">${f.ready ? f.code : "····"}</div>
+      ${f.ready ? `<button class="modal-btn" onclick="shareRoom()">Envoyer le code</button><div class="modal-sub" style="margin:10px 0 0;">En attente de ton ami… Garde cet écran ouvert.</div>` : ""}
+      <button class="modal-btn alt" onclick="cancelRoom()">Annuler</button></div>`;
+  if(f.phase === "join") return `<div class="panel-card" style="text-align:center;padding:18px 14px;">${head}<div class="modal-sub" style="margin:14px 0;">Connexion au salon ${esc(f.code)}…</div><button class="modal-btn alt" onclick="cancelRoom()">Annuler</button></div>`;
+  return `<div class="panel-card" style="text-align:center;padding:18px 14px;">${head}
+    <button class="modal-btn" style="margin-top:14px;" data-testid="room-host" onclick="hostRoom()">Créer un salon</button>
+    <div class="modal-sub" style="margin:14px 0 6px;">ou rejoins celui de ton ami</div>
+    <input class="code-box" id="joinCode" maxlength="4" placeholder="CODE" aria-label="Code du salon" autocomplete="off" autocapitalize="characters" style="font-size:24px;letter-spacing:6px;">
+    <button class="modal-btn alt" data-testid="room-join" onclick="joinRoom()">Rejoindre</button>${msg}</div>`;
+}
+function setFriend(f){ friendState = f; if(duelTab === "friend" && document.getElementById("duelMenu").classList.contains("active")) renderDuelMenu(); }
+const NET_ERR = { notfound:"Salon introuvable : vérifie le code, et que ton ami est sur l'écran d'attente.", taken:"Code déjà pris, réessaie.", net:"Connexion impossible. Vérifie ta connexion internet et réessaie.", cancel:"" };
+function hostRoom(){
+  const mine = chosenDeck(); if(!mine) return;
+  closeNet();
+  const code = roomCode();
+  setFriend({ phase:"host", code });
+  openNet(code, true, {
+    onReady:()=>{ if(friendState.code === code) setFriend({ phase:"host", code, ready:true }); },
+    onMsg:m=> hostMsg(m), onClose:()=> netLost()
+  }).then(n=>{ net = n; }).catch(e=>{ if(e.message === "taken") return hostRoom(); setFriend({ phase:"idle", msg:NET_ERR[e.message] ?? NET_ERR.net }); });
+}
+function joinRoom(){
+  const code = (document.getElementById("joinCode").value || "").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(code.length !== 4){ toast("Le code fait 4 caractères"); return; }
+  const mine = chosenDeck(); if(!mine) return;
+  closeNet();
+  setFriend({ phase:"join", code });
+  openNet(code, false, { onMsg:m=> guestMsg(m), onClose:()=> netLost() })
+    .then(n=>{ net = n; n.send({ hello:{ v:1, name:profile.name, avatar:profile.avatar || 0, deck:mine.map(mini), extra:ownedCards().filter(isFusion).map(mini) } }); })
+    .catch(e=> setFriend({ phase:"idle", msg:NET_ERR[e.message] ?? NET_ERR.net }));
+}
+function cancelRoom(){ closeNet(); setFriend({ phase:"idle" }); }
+async function shareRoom(){
+  const text = `Viens m'affronter sur Duel Album ! Ouvre ${location.origin + location.pathname}, va dans Duel > Ami et entre le code ${friendState.code}`;
+  try{ if(navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast("Message copié"); } }catch(e){}
+}
+const tint = s => { let h = 0; for(const c of String(s)) h = (h*31 + c.charCodeAt(0)) >>> 0; return `hsl(${h%360} 55% 42%)`; };
+const mini = c => c && { id:Number(c.id), name:c.name, image:c.image, type:c.type, humanReadableCardType:c.humanReadableCardType, race:c.race, attribute:c.attribute, level:c.level, atk:c.atk, def:c.def };
+const hydrate = c => c && { ...(CARD_INDEX.get(Number(c.id)) || {}), ...c };
+
+/* ----- Hôte ----- */
+function hostMsg(m){
+  const D = duel;
+  if(m.hello){
+    if(D && D.mode.type === "friend" && !D.over) return;
+    const h = m.hello, mine = chosenDeck();
+    const theirs = (h.deck || []).map(hydrate).filter(c=> c && cardKind(c) !== "other").slice(0, 20);
+    if(!mine || theirs.length < 20){ net && net.send({ refuse:1 }); return; }
+    const ch = { id:"friend", name:String(h.name || "Ami").slice(0,14), color:tint(h.name), iconCardId:Number(h.avatar) || 46986414 };
+    net.send({ start:{ name:profile.name, avatar:profile.avatar || 0, color:tint(profile.name) } });
+    friendState = { phase:"idle" };
+    beginDuel(ch, mine, theirs, { type:"friend", host:true, lp:LP_MAX });
+    duel.op.extra = (h.extra || []).map(hydrate).filter(c=> c && isFusion(c));
+    renderDuel(duel);
+  } else if(m.act && D && D.mode.host && D.turn === "op") cmd(D, "op", m.act);
+  else if(m.quit && D && D.mode.type === "friend" && !D.over) friendEnd(D, true, "Ton ami a abandonné.");
+}
+function snapFor(D){
+  const find = u => { for(const s of ["me","op"]){ const i = D[s].field.indexOf(u); if(i >= 0) return [other(s), i]; } return null; };
+  const side = (X, own)=>({ lp:X.lp, max:X.max, deck:X.deck.length, hand: own ? X.hand.map(mini) : X.hand.length,
+    field:X.field.map(u=> u && { c: u.hidden && !own ? null : mini(u.c), atk:u.atk, def:u.def, base:u.base, tmp:u.tmp, pos:u.pos, hidden:u.hidden, acted:u.acted, moved:u.moved, saved:!!u.saved }),
+    traps:X.traps.map(c=> c ? (own ? mini(c) : 1) : null), gy:X.gy.map(mini), extra: own ? X.extra.map(mini) : [],
+    summons:X.summons, fusions:X.fusions, bound:X.bound, noDmg:X.noDmg });
+  return { me:side(D.op, true), op:side(D.me, false), turn: D.turn ? other(D.turn) : null, n:D.n, busy:D.busy, over:D.over,
+    log: D.logG ?? D.log, left: D.deadline ? D.deadline - Date.now() : null, fx:(D._fx || []).map(([s,i])=> [other(s), i]), hit: D._hit ? other(D._hit) : null, fresh: D._fresh ? find(D._fresh) : null };
+}
+const hostSend = m => { const D = duel; if(D && D.mode.host && net) net.send(m); };
+
+/* ----- Invité ----- */
+function guestMsg(m){
+  const V = duel;
+  if(m.start){
+    friendState = { phase:"idle" };
+    const ch = { id:"friend", name:String(m.start.name || "Ami").slice(0,14), color:m.start.color || "#d0463f", iconCardId:Number(m.start.avatar) || 46986414 };
+    const W = duel = { ch, mode:{ type:"friend", guest:true, lp:LP_MAX }, me:null, op:null, turn:undefined, n:0, over:false, busy:true, pick:null, sel:null, log:"", fx:[] };
+    W.pendingVs = true;
+    toastQueue.length = 0; document.getElementById("toast").classList.remove("show");
+    document.getElementById("duelScreen").className = "screen t-friend";
+    document.querySelectorAll("#duelScreen .d-row, #barOp, #barMe").forEach(e=> e.innerHTML = "");
+    goTo("duelScreen");
+    return;
+  }
+  if(m.refuse){ closeNet(); setFriend({ phase:"idle", msg:"Ton ami n'a pas pu lancer le duel : vérifie que vos decks ont 20 cartes jouables." }); return; }
+  if(!V || V.mode.type !== "friend" || !V.mode.guest) return;
+  if(m.st) applySnap(V, m.st);
+  else if(m.ev){
+    const e = m.ev;
+    if(e === "dmg") showDmg(m.s, m.n);
+    else if(e === "sfx") sfx(m.n, true);
+    else if(e === "lunge") lungeAt(m.s, m.z, m.tz);
+    else if(e === "cut") cutin(V, hydrate(m.c));
+  }
+  else if(m.end) friendEnd(V, m.end.win, m.end.why);
+  else if(m.quit && !V.over) friendEnd(V, true, "Ton ami a abandonné.");
+}
+function applySnap(V, st){
+  const card = c => c && hydrate(c);
+  const side = (x, own)=>({ lp:x.lp, max:x.max, deck:{ length:x.deck }, hand: own ? x.hand.map(card) : Array(x.hand).fill(null),
+    field:x.field.map(u=> u && { ...u, c: u.c ? card(u.c) : { id:0, name:"Monstre face cachée" } }),
+    traps:x.traps.map(c=> c == null ? null : c === 1 ? { id:0, name:"Carte posée" } : card(c)), gy:x.gy.map(card), extra:x.extra.map(card),
+    summons:x.summons, fusions:x.fusions, bound:x.bound, noDmg:x.noDmg });
+  const prev = V.turn;
+  Object.assign(V, { me:side(st.me, true), op:side(st.op, false), turn:st.turn, n:st.n, busy:st.busy, fx:st.fx || [], sel:null, pick:null });
+  V.deadline = st.left != null ? Date.now() + st.left : null;
+  V.hit = st.hit; V.fresh = st.fresh ? V[st.fresh[0]].field[st.fresh[1]] : null;
+  say(V, st.log || "");
+  renderDuel(V);
+  if(V.pendingVs){ V.pendingVs = false; vsScreen(V); }
+  else if(st.turn && prev !== undefined && st.turn !== prev) banner(st.turn === "me" ? "À TOI !" : V.ch.name.toUpperCase(), st.turn);
+}
+function showDmg(s, n){
+  buzz(40);
+  const el = document.createElement("div"); el.className = "dmg " + s; el.textContent = "−" + n;
+  document.getElementById("duelScreen").appendChild(el); setTimeout(()=> el.remove(), 1150);
+}
+
+/* ----- Actions du joueur : jouées ici, ou envoyées à l'hôte ----- */
+const zi = (D, s, u)=> D[s].field.indexOf(u);
+function act(D, a){
+  if(!myTurn(D)) return;
+  D.sel = D.pick = null;
+  if(D.mode.guest){ D.busy = true; renderDuel(D); if(net) net.send({ act:a }); return; }
+  return cmd(D, "me", a);
+}
+async function cmd(D, s, a){
+  if(!alive(D) || D.turn !== s || D.busy) return;
+  const S = D[s], O = D[other(s)], c = Number.isInteger(a.h) ? S.hand[a.h] : null;
+  D.busy = true; D.sel = D.pick = null;
+  if(a.t === "end") return nextTurn(D, other(s));
+  if(a.t === "summon" && c && cardKind(c) === "monster" && !canSummon(D, s, c)){ const u = summon(D, s, c, a.pos === "set" ? "set" : "atk"); await arrive(D, s, u); }
+  else if(a.t === "spell" && c && cardKind(c) === "spell" && !spellBlock(D, s, duelEffect(c).kind)) await playSpell(D, s, c, S.field[a.z] || units(S)[0]);
+  else if(a.t === "trap" && c && cardKind(c) === "trap"){ if(setTrap(D, s, c)) sfx("flip"); }
+  else if(a.t === "pos"){ const u = S.field[a.z]; if(u && !u.moved && !u.acted){ u.pos = u.pos === "atk" ? "def" : "atk"; u.hidden = false; u.moved = true; sfx("flip"); } }
+  else if(a.t === "attack"){
+    const u = S.field[a.z], t = a.tz == null ? null : O.field[a.tz];
+    if(u && canAttack(D, u) && (t || (a.tz == null && !units(O).length))) await attack(D, s, u, t);
+  }
+  else if(a.t === "fusion"){ const o = fusionOptions(D, s)[a.k]; if(o) await doFusion(D, s, o); }
+  release(D);
+}
+
+/* ----- Chrono : 90 secondes par tour, puis le tour passe tout seul ----- */
+const TURN_MS = 90000;
+setInterval(()=>{
+  const D = duel, el = document.getElementById("turnClock");
+  const on = D && D.mode && D.mode.type === "friend" && !D.over && D.deadline;
+  el.classList.toggle("hidden-el", !on); if(!on) return;
+  const left = Math.max(0, D.deadline - Date.now()), sec = Math.ceil(left/1000);
+  el.textContent = `${D.turn === "me" ? "Ton tour" : "Son tour"} · ${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`;
+  el.classList.toggle("low", sec <= 10); el.classList.toggle("mine", D.turn === "me");
+  if(D.mode.host && left <= 0 && !D.busy){ D.deadline = 0; say(D, "Temps écoulé !"); cmd(D, D.turn, { t:"end" }); }
+}, 500);
+
+/* ----- Fin du duel entre amis ----- */
+function friendDay(){
+  const t = new Date().toDateString(), f = stats.friend = stats.friend || { w:0, l:0 };
+  if(f.day !== t){ f.day = t; f.n = 0; }
+  return f;
+}
+function friendEnd(D, win, why){
+  if(D.over && D.ended) return;
+  D.over = D.ended = true; D.sel = D.pick = null;
+  if(D.mode.host) net && net.send({ end:{ win:!win, why: why === "Ton ami a abandonné." ? "" : why } });
+  renderDuel(D);
+  const f = friendDay(); let gems = 0;
+  if(win){ f.w++; if(f.n < 3){ f.n++; gems = 20; } } else f.l++;
+  saveStats(); if(gems) addGems(gems);
+  trackQuestEvent("duel", 1);
+  sfx(win ? "win" : "lose", true); buzz(win ? [40,60,120] : 200);
+  setTimeout(closeNet, 1500);
+  openSheet(`<div style="font-size:46px;">${win ? "🏆" : "💥"}</div><div class="modal-title">${win ? "Victoire !" : "Défaite"}</div>
+    <div class="modal-sub">${why ? esc(why) : win ? `Tu as battu ${esc(D.ch.name)}` : `${esc(D.ch.name)} l'emporte cette fois`}</div>
+    <div class="rewards-line">${gems ? `<span>+<b>${gems}</b> 💎</span>` : win ? `<span>Limite de 3 récompenses par jour atteinte</span>` : ""}</div>
+    <div class="modal-sub">Bilan entre amis : ${f.w} victoire${f.w>1?"s":""} · ${f.l} défaite${f.l>1?"s":""}</div>
+    <button class="modal-btn" style="margin-top:12px;" id="shM">Retour</button>`, true);
+  onSheet("shM", ()=> openDuelMenu("friend"));
+}
+function netLost(){
+  net = null;
+  const D = duel;
+  if(D && D.mode.type === "friend" && !D.over){ D.over = D.ended = true; renderDuel(D);
+    openSheet(`<div style="font-size:46px;">📡</div><div class="modal-title">Connexion perdue</div><div class="modal-sub">Le duel est annulé, sans victoire ni défaite.</div><button class="modal-btn" id="shM">Retour</button>`, true);
+    onSheet("shM", ()=> openDuelMenu("friend")); return; }
+  if(friendState.phase !== "idle") setFriend({ phase:"idle", msg:"La connexion a été coupée." });
 }
 
 /* ===== Init ===== */
