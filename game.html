@@ -4115,8 +4115,8 @@ const SCRIPT = {
   1710476:{ needField:1, malLock:1, noNormal:1, handSS:{ banishId:1546123, fromExtra:1, txt2:"s'invoque de ta main en bannissant 1 « Cyber Dragon Ultime » de ton Extra Deck" } },
   27564031:{ acts:[["fieldSpell",{ malWorld:1, up:[], n:0 }]] },
   /* Deck de Rafael (Gardiens) */
-  34022290:{ handSS:{ noGyMon:1, txt2:"s'invoque de ta main si tu n'as aucun monstre dans ton Cimetière" }, ign:{ acts:[["eatos",{ txt:"bannit jusqu'à 3 monstres du Cimetière adverse : +500 ATK par monstre jusqu'à la fin du tour" }]] } },
-  71799173:{ handSS:{ ctrlLight2:1, txt2:"s'invoque de ta main si tu contrôles 2 monstres LUMIÈRE ou plus" } },
+  34022290:{ handSS:{ noGyMon:1, txt2:"s'invoque de ta main si tu n'as aucun monstre dans ton Cimetière" }, ign:{ needEq:1, acts:[["eatos",{ txt:"bannit jusqu'à 3 monstres du Cimetière adverse : +500 ATK par monstre jusqu'à la fin du tour" }]] } },
+  71799173:{ uniq:{}, handSS:{ ctrlLight2:1, txt2:"s'invoque de ta main si tu contrôles 2 monstres LUMIÈRE ou plus" } },
   /* Deck de Sartorius (Forces Arcanes) */
   61175706:{ onNormal:[["coin"]], onSpecial:[["coin"]], onFlip:[["coin"]], aura:{ name:"force arcane", n:500, stat:"atk", coin:1, txt:"« Force Arcane »" }, coinTxt:"Pile : tes « Force Arcane » gagnent 500 ATK. Face : elles perdent 500 ATK." },
   34568403:{ onNormal:[["coin"]], onSpecial:[["coin"]], onFlip:[["coin"]], chariot:1, onKill:[["chariotSteal"]], coinTxt:"Pile : quand il détruit un monstre au combat, invoque ce monstre sur ton Terrain. Face : l'adversaire prend le contrôle de cette carte." },
@@ -4128,9 +4128,9 @@ const SCRIPT = {
   64898834:{ ign:{ acts:[["summonFrom",{ ids:[1315120,37300735,64910482], from:["hand"], txt:"invoque 1 Syntoniseur « T.G. » de Niveau 3 ou moins de ta main" }]] } },
   37300735:{ synMatBurn:500 }, 24943456:{ pierce:1, onDeath:[["draw",1]] }, 98558751:{ onSpecial:[["mst"]], onDeath:[["draw",1]] },
   /* Deck de Sylvio (Acteurs des Abysses) */
-  51391183:{ perNames:{ name:"acteur des abysses", n:100, txt:"« Acteur des Abysses »" }, onDeath:[["search",{ name:"acteur des abysses", txt:"ajoute 1 « Acteur des Abysses » de ton Deck à ta main" }]] },
+  51391183:{ perNames:{ name:"acteur des abysses", n:100, txt:"« Acteur des Abysses »" }, onDeath:[["search",{ name:"acteur des abysses", notId:51391183, txt:"ajoute 1 « Acteur des Abysses » de ton Deck à ta main" }]] },
   7279373:{ noBattleMine:1, thrice:1 }, 44179224:{ alone:1100 },
-  51028231:{ gyro:1, onDeath:[["summonFrom",{ from:["deck"], name:"acteur des abysses", maxLvl:4, txt:"invoque 1 « Acteur des Abysses » de Niveau 4 ou moins de ton Deck" }]] },
+  51028231:{ gyro:1, gyroAll:1, onDeath:[["summonFrom",{ from:["deck"], name:"acteur des abysses", maxLvl:4, notId:51028231, txt:"invoque 1 « Acteur des Abysses » de Niveau 4 ou moins de ton Deck" }]] },
   52240819:{ onNormal:[["debuffPer",{ name:"acteur des abysses", n:1000, txt:"1 monstre adverse perd 1000 ATK par « Acteur des Abysses » que tu contrôles" }]], onSpecial:[["debuffPer",{ name:"acteur des abysses", n:1000, txt:"1 monstre adverse perd 1000 ATK par « Acteur des Abysses » que tu contrôles" }]] },
   /* Deck d'Adrian (Nuagiens) */
   79703905:{ noBattle:1, cloudDie:1, onNormal:[["fogSelf",{ txt:"place 1 Compteur Brume sur cette carte par « Nuagien » sur le Terrain" }]], ign:{ fog:3, acts:[["discardRand",{ txt:"l'adversaire défausse 1 carte au hasard" }]] } },
@@ -4140,22 +4140,22 @@ const SCRIPT = {
   /* Deck de Revolver (Rokkettes) */
   67748760:{ handSS:{ ctrlName:"rokkette", txt:"Rokkette" }, onDeath:[["search",{ name:"rokkette", txt:"ajoute 1 monstre « Rokkette » de ton Deck à ta main" }]] },
   67127799:{ ign:{ cost:"self", acts:[["summonFrom",{ from:["hand"], attr:"DARK", race:"Dragon", txt:"invoque 1 Dragon TÉNÈBRES de ta main" }]] } },
-  48355999:{ onNormal:[["summonFrom",{ from:["gy"], attr:"DARK", race:"Dragon", minLvl:5, def:1, txt:"invoque 1 Dragon TÉNÈBRES de Niveau 5 ou plus de ton Cimetière en défense" }]] },
+  48355999:{ onNormal:[["summonFrom",{ from:["gy"], attr:"DARK", race:"Dragon", minLvl:5, def:1, neg:1, endKill:1, txt:"invoque 1 Dragon TÉNÈBRES de Niveau 5 ou plus de ton Cimetière en défense" }]] },
   /* Deck de Soulburner (Salamangrandes) */
   56003780:{ pierce:1 }, 94620082:{ onNormal:[["topSearch",{ name:"salamangrande", txt:"ajoute 1 « Salamangrande » parmi les 3 cartes du dessus de ton Deck à ta main" }]] },
   26889158:{ onNormal:[["toGy",{ name:"salamangrande", txt:"envoie 1 « Salamangrande » de ton Deck au Cimetière" }]], onSpecial:[["toGy",{ name:"salamangrande", txt:"envoie 1 « Salamangrande » de ton Deck au Cimetière" }]] },
   25166510:{ handSS:{ gyCount:{ name:"salamangrande", n:3 }, def:1, txt2:"s'invoque de ta main en défense si tu as 3 « Salamangrande » ou plus dans ton Cimetière" } },
   52155219:{ acts:[["search",{ name:"salamangrande", txt:"ajoute 1 monstre « Salamangrande » de ton Deck à ta main" }]] },
-  92345028:{ acts:[["summonFrom",{ from:["hand","gy"], name:"salamangrande", count:2, def:1, txt:"invoque jusqu'à 2 « Salamangrande » de ta main ou de ton Cimetière en défense" }]] },
+  92345028:{ acts:[["summonFrom",{ from:["hand","gy"], name:"salamangrande", count:2, def:1, neg:1, diffNames:1, txt:"invoque jusqu'à 2 « Salamangrande » de ta main ou de ton Cimetière en défense" }]] },
   83554231:{ acts:[["gyToHand2",{ name:"salamangrande", txt:"ajoute 2 « Salamangrande » de noms différents de ton Cimetière à ta main" }]] },
   /* Deck de Blue Angel (Farstars) */
-  61283655:{ onNormal:[["search",{ name:"farstar", txt:"ajoute 1 « Farstar » de ton Deck à ta main" }]] },
+  61283655:{ candina:1, onNormal:[["search",{ name:"farstar", txt:"ajoute 1 « Farstar » de ton Deck à ta main" }]] },
   98169343:{ handSS:{ allName:"farstar", txt2:"s'invoque de ta main si tu ne contrôles aucun monstre ou seulement des « Farstar »" } },
   98700941:{ direct:1, onHitDmg:[["gySearch",{ name:"farstar", txt:"ajoute 1 « Farstar » de ton Cimetière à ta main" }]] },
   62481203:{ acts:[["tokensN",{ tname:"Jeton Farstar", txt:"invoque 2 Jetons Farstar" }]] },
   /* Deck de Ghost Girl (Altergeists) */
-  25533642:{ direct:1, onHitDmg:[["oppCardGy",{ txt:"envoie 1 carte de l'adversaire au Cimetière" }]], onDeath:[["search",{ name:"altergeist", txt:"ajoute 1 monstre « Altergeist » de ton Deck à ta main" }]] },
-  42790071:{ onNormal:[["summonFrom",{ from:["deck"], name:"altergeist", def:1, txt:"invoque 1 autre « Altergeist » de ton Deck en défense" }]], onSpecial:[["summonFrom",{ from:["deck"], name:"altergeist", def:1, txt:"invoque 1 autre « Altergeist » de ton Deck en défense" }]] },
+  25533642:{ direct:1, onHitDmg:[["oppCardGy",{ txt:"envoie 1 carte de l'adversaire au Cimetière" }]], onDeath:[["search",{ name:"altergeist", notId:25533642, txt:"ajoute 1 monstre « Altergeist » de ton Deck à ta main" }]] },
+  42790071:{ onSpecial:[["summonFrom",{ from:["deck"], name:"altergeist", def:1, notId:42790071, txt:"invoque 1 autre « Altergeist » de ton Deck en défense" }]] },
   12977245:{ shieldName:"altergeist", shieldTxt:"Altergeist" },
   57769391:{ ign:{ cost:"self", acts:[["topSearch",{ name:"altergeist", millRest:1, txt:"révèle les 3 cartes du dessus : ajoute 1 « Altergeist » à ta main, le reste va au Cimetière" }]] } },
   /* Deck de Lulu (Lyrilusc) */
@@ -4168,15 +4168,15 @@ const SCRIPT = {
   /* Deck d'Harald (Nordiques) */
   2333365:{ tyr:1, shieldName:"nordique", shieldTxt:"Nordique" }, 88283496:{ afterBattle:[["garmr",{ txt:"renvoie dans la main le monstre de Niveau 4 ou moins combattu" }]] },
   15394083:{ onBattleDeath:[["tokens3",{ txt:"invoque 2 Jetons Bête Nordique" }]] },
-  65626958:{ onNormal:[["summonFrom",{ from:["hand"], name:"nordique", txt:"invoque 1 « Nordique » de ta main" }]], onSpecial:[["summonFrom",{ from:["hand"], name:"nordique", txt:"invoque 1 « Nordique » de ta main" }]] },
+  65626958:{ ign:{ acts:[["gySearch",{ name:"nordique", txt:"ajoute 1 autre « Nordique » de ton Cimetière à ta main" }]] }, onNormal:[["summonFrom",{ from:["hand"], name:"nordique", txt:"invoque 1 « Nordique » de ta main" }]], onSpecial:[["summonFrom",{ from:["hand"], name:"nordique", txt:"invoque 1 « Nordique » de ta main" }]] },
   40666140:{ onNormal:[["summonFrom",{ from:["hand"], name:"nordique", maxLvl:4, txt:"invoque 1 « Nordique » de Niveau 4 ou moins de ta main" }]] },
   77060848:{ onNormal:[["gySearch",{ name:"nordique", txt:"ajoute 1 « Nordique » de ton Cimetière à ta main" }]] },
   91011603:{ handSS:{ ctrlName:"nordique", txt:"Nordique" } },
   7320132:{ acts:[["summonFrom",{ from:["deck"], name:"nordique", txt:"invoque 1 « Nordique » de ton Deck" }]] },
   50433147:{ acts:[["fieldSpell",{ guard:"nordique", up:[], n:0 }]] },
   /* Deck de Brron (Monde Ténébreux) */
-  33731070:{ onDiscard:[["selfFromGy",{ txt:"elle s'invoque depuis le Cimetière" }]] }, 32619583:{ onDiscard:[["selfFromGy",{ txt:"elle s'invoque depuis le Cimetière" }]] }, 34968834:{ onDiscard:[["selfFromGy",{ txt:"elle s'invoque depuis le Cimetière" }]] }, 78004197:{ onDiscard:[["selfFromGy",{ txt:"elle s'invoque depuis le Cimetière" }]] },
-  79126789:{ onDiscard:[["draw",1]] }, 51232472:{ onDiscard:[["mst"]] }, 25847467:{ onDiscard:[["killBest"]] },
+  33731070:{ onDiscard:[["selfFromGy",{ txt:"elle s'invoque depuis le Cimetière" }]] }, 32619583:{ onDiscard:[["selfFromGy",{ txt:"elle s'invoque depuis le Cimetière" }]] }, 34968834:{ onDiscard:[["selfFromGy",{ txt:"elle s'invoque depuis le Cimetière" }]] },
+  79126789:{ onDiscard:[["draw",1]] }, 51232472:{ onDiscard:[["killFaceUpST",{ txt:"détruit 1 Magie/Piège face recto sur le Terrain" }]] }, 25847467:{ onDiscard:[["killBest"]] },
   6214884:{ onHitDmg:[["discard",1]] }, 5498296:{ onBattleDeath:[["search",{ name:"monde tenebreux", maxLvl:4, txt:"ajoute 1 « Monde Ténébreux » de Niveau 4 ou moins de ton Deck à ta main" }]] },
   93554166:{ acts:[["killFaceUp",{ txt:"détruit 1 carte face recto" }],["discard",1]] },
   85325774:{ acts:[["summonFrom",{ from:["gy"], race:"Fiend", maxLvl:4, txt:"invoque 1 Démon de Niveau 4 ou moins de ton Cimetière" }],["discardRace",{ race:"Fiend", txt:"puis défausse 1 Démon" }]] },
@@ -4185,8 +4185,8 @@ const SCRIPT = {
   33017655:{ acts:[["fieldSpell",{ up:["Fiend"], n:300 }]] },
   /* Deck de Primo (Meklords) */
   2137678:{ perOther:{ name:"meklord", n:100, all:1, txt:"« Meklord » sur le Terrain" }, onNormal:[["halveBest",{ txt:"divise par 2 l'ATK d'1 monstre adverse jusqu'à la fin du tour" }]] },
-  75733063:{ perOther:{ name:"meklord", n:200, txt:"« Meklord »" }, onBattleDeath:[["summonFrom",{ from:["deck"], name:"armee meklord", txt:"invoque 1 « Armée Meklord » de ton Deck" }]] },
-  39648965:{ perOther:{ name:"meklord", n:100, txt:"« Meklord »" }, pierceName:"meklord", pierceTxt:"Meklord" },
+  75733063:{ perOther:{ name:"meklord", n:200, all:1, txt:"« Meklord » sur le Terrain" }, onBattleDeath:[["summonFrom",{ from:["deck"], name:"armee meklord", txt:"invoque 1 « Armée Meklord » de ton Deck" }]] },
+  39648965:{ perOther:{ name:"meklord", n:100, all:1, txt:"« Meklord » sur le Terrain" }, pierceName:"meklord", pierceTxt:"Meklord" },
   3715284:{ ign:{ cost:"self", acts:[["summonFrom",{ from:["deck"], name:"armee meklord", count:2, def:1, txt:"invoque 2 « Armée Meklord » de ton Deck en défense" }]] } },
   12986778:{ acts:[["draw",2],["noBP",{ txt:"pas de Battle Phase ce tour" }]], cond:{ two:"meklord" } },
   /* Deck de Declan (D/D) */
@@ -4197,22 +4197,22 @@ const SCRIPT = {
   /* Deck de Lumis et Umbra (Bêtes Masquées) */
   94377247:{ acts:[["ritual",{ ids:[49064413] }]] }, 28933734:{ onFlip:[["gyTrap",{ txt:"ajoute 1 Piège de ton Cimetière à ta main" }]] },
   /* Deck de Dartz (Orichalque) */
-  48179391:{ acts:[["fieldSpell",{ own:500, up:[], n:0 }]] },
+  48179391:{ acts:[["sealSS",{ txt:"détruit tous tes monstres invoqués spécialement" }],["fieldSpell",{ own:500, up:[], n:0, seal:1 }]] },
   /* Deck de Dennis (Mageartistes) */
-  4081665:{ handSS:{ fieldEmpty:1, txt2:"s'invoque de ta main si le Terrain est vide" } },
+  4081665:{ handSS:{ fieldEmpty:1, noNS:1, txt2:"s'invoque de ta main si le Terrain est vide" } },
   67696066:{ onDeath:[["summonFrom",{ from:["gy"], name:"mageartiste", txt:"invoque 1 « Mageartiste » de ton Cimetière" }],["selfDmg",{ n:1000, txt:"puis tu subis 1000 points de dégâts" }]] },
   7563579:{ onDeath:[["summonFrom",{ from:["hand","deck"], name:"mageartiste", txt:"invoque 1 autre « Mageartiste » de ta main ou de ton Deck" }]] },
   31292357:{ handSS:{ field2:1, txt2:"s'invoque de ta main s'il y a 2 monstres ou plus sur le Terrain" } },
   4807253:{ onNormal:[["burnBoth",{ n:500, txt:"chaque joueur subit 500 points de dégâts" }]], onSpecial:[["burnBoth",{ n:500, txt:"chaque joueur subit 500 points de dégâts" }]] },
   /* Deck de Sora (Peluchimaux) */
-  39246582:{ onNormal:[["search",{ name:"peluchimal", txt:"ajoute 1 autre « Peluchimal » de ton Deck à ta main" }]] }, 66457138:{ atkAttack:500 },
+  39246582:{ onNormal:[["search",{ name:"peluchimal", notId:39246582, txt:"ajoute 1 autre « Peluchimal » de ton Deck à ta main" }]], onSpecial:[["search",{ name:"peluchimal", notId:39246582, txt:"ajoute 1 autre « Peluchimal » de ton Deck à ta main" }]] }, 66457138:{ atkAttack:500 },
   98280324:{ handSS:{ ctrlName:"peluchimal", txt:"Peluchimal" } }, 13241004:{ ign:{ acts:[["summonFrom",{ from:["hand"], name:"peluchimal", txt:"invoque 1 « Peluchimal » de ta main" }]] } },
   6142488:{ ign:{ acts:[["summonFrom",{ ids:[6142488], from:["deck"], count:2, txt:"invoque jusqu'à 2 « Souris Peluchimal » de ton Deck" }]] } },
-  87246309:{ onNormal:[["gySearch",{ name:"peluchimal", txt:"ajoute 1 « Peluchimal » de ton Cimetière à ta main" }]] },
+  87246309:{ onNormal:[["gySearch",{ name:"peluchimal", txt:"ajoute 1 « Peluchimal » de ton Cimetière à ta main" }]], onSpecial:[["gySearch",{ name:"peluchimal", txt:"ajoute 1 « Peluchimal » de ton Cimetière à ta main" }]] },
   /* Deck d'Ai (@Ignister) */
-  15808381:{ onNormal:[["search",{ name:"@ignister", maxLvl:4, txt:"ajoute 1 « @Ignister » de Niveau 4 ou moins de ton Deck à ta main" }]] },
-  42429678:{ onNormal:[["toGy",{ name:"@ignister", txt:"envoie 1 « @Ignister » de ton Deck au Cimetière" }]] },
-  88413677:{ onNormal:[["gySearch",{ name:"@ignister", txt:"ajoute 1 « @Ignister » de ton Cimetière à ta main" }]] },
+  15808381:{ onNormal:[["search",{ name:"@ignister", maxLvl:4, notId:15808381, txt:"ajoute 1 « @Ignister » de Niveau 4 ou moins de ton Deck à ta main" }]], onSpecial:[["search",{ name:"@ignister", maxLvl:4, notId:15808381, txt:"ajoute 1 « @Ignister » de Niveau 4 ou moins de ton Deck à ta main" }]] },
+  42429678:{ onNormal:[["toGy",{ name:"@ignister", txt:"envoie 1 « @Ignister » de ton Deck au Cimetière" }]], onSpecial:[["toGy",{ name:"@ignister", txt:"envoie 1 « @Ignister » de ton Deck au Cimetière" }]] },
+  88413677:{ onNormal:[["gySearch",{ name:"@ignister", txt:"ajoute 1 « @Ignister » de ton Cimetière à ta main" }]], onSpecial:[["gySearch",{ name:"@ignister", txt:"ajoute 1 « @Ignister » de ton Cimetière à ta main" }]] },
   41306080:{ handSS:{ ctrlName:"@ignister", txt:"@Ignister" } }, 78751195:{ handSS:{ ctrlName:"@ignister", txt:"@Ignister" } },
   /* Deck de Vector (Horreurs de l'Ombre) */
   70546737:{ onBattleDeath:[["killKiller",{ txt:"détruit le monstre qui l'a détruit" }]] },
@@ -4220,16 +4220,16 @@ const SCRIPT = {
   33551032:{ onBattleDeath:[["ifAttackerSummon",{ id:33551032, sf:{ from:["deck"], name:"horreur de l'ombre", count:2 }, txt:"s'il attaquait : invoque 2 « Horreur de l'Ombre » de ton Deck" }]] },
   /* Deck de Rio (Blizzard) */
   61802346:{ ign:{ acts:[["lockBest",{ txt:"1 monstre adverse ne peut ni attaquer ni changer de position jusqu'à la fin du prochain tour adverse" }]] } },
-  28348537:{ tribOneRace:"Spellcaster" },
+  28348537:{ tribOneRace:"Spellcaster", onNormal:[["oppNoST",{ txt:"l'adversaire ne peut pas activer de Magie ni de Piège ce tour" }]] },
   /* Deck de Noah (Shinato) */
   60365591:{ acts:[["ritual",{ ids:[86327225] }]] }, 86327225:{ onKill:[["burnDefAtk",{ txt:"s'il détruit un monstre en défense : inflige son ATK d'origine" }]] },
   /* Deck de Siegfried (Valkyries) */
-  3026686:{ perBan:200, onNormal:[["search",{ name:"valkyrie", notId:3026686, txt:"ajoute 1 autre « Valkyrie » de ton Deck à ta main" }]], onSpecial:[["search",{ name:"valkyrie", notId:3026686, txt:"ajoute 1 autre « Valkyrie » de ton Deck à ta main" }]] }, 30411385:{ onNormal:[["killBest"]], onSpecial:[["killBest"]] },
+  3026686:{ perBan:200, onNormal:[["search",{ name:"valkyrie", notId:3026686, txt:"ajoute 1 autre « Valkyrie » de ton Deck à ta main" }]], onSpecial:[["search",{ name:"valkyrie", notId:3026686, txt:"ajoute 1 autre « Valkyrie » de ton Deck à ta main" }]] }, 30411385:{ onNormal:[["killBest"]] },
   44163252:{ onSpecial:[["summonFrom",{ from:["deck"], name:"valkyrie", txt:"invoque 1 autre « Valkyrie » de ton Deck" }]], ign:{ acts:[["oppMill2",{ txt:"envoie les 2 cartes du dessus du Deck adverse au Cimetière" }]] } },
   81558967:{ onBattleDeath:[["summonFrom",{ from:["deck"], name:"valkyrie", txt:"invoque 1 « Valkyrie » de ton Deck" }]] }, 2204038:{ perOpp:500 },
   65687442:{ acts:[["valRide",{ txt:"invoque autant de « Valkyrie » de noms différents que possible de ta main ; à la End Phase, elles retournent dans le Deck" }]] },
   /* Deck de Jim (Fossiles) */
-  17706537:{ onKill:[["burn",400]] }, 84778110:{ onDeath:[["burn",500]] },
+  17706537:{ onKill:[["burn",400]] }, 84778110:{ ign:{ cost:"self", acts:[["burn",500]] } },
   /* Deck de Spectre (Solairgraines) */
   30013902:{ handSS:{ ctrlNormalPlant:1, txt2:"s'invoque de ta main si tu contrôles un monstre Plante Normal" } },
   /* Deck de Bastion */
@@ -4418,6 +4418,7 @@ function parseEffect(c){
       if(r.tribOneRace) b.push("peut être invoqué par sacrifice en sacrifiant 1 seul Magicien");
       if(r.perOpp) b.push(`gagne ${r.perOpp} ATK par monstre que contrôle l'adversaire`); if(r.perBan) b.push(`gagne ${r.perBan} ATK par monstre banni de l'adversaire`);
       if(r.killToDeck) b.push("les monstres qu'il détruit au combat vont en bas du Deck au lieu du Cimetière"); if(r.ccar) b.push("s'il est détruit par l'effet d'une autre carte : détruit toutes les cartes sur le Terrain");
+      if(r.candina) b.push("chaque fois que l'adversaire active une Magie : 200 points de dégâts"); if(r.gyroAll) b.push("la première fois qu'il devrait être détruit à chaque tour, il ne l'est pas");
       if(r.per) b.push(`gagne ${r.per.n} ATK par ${r.per.txt} que tu contrôles`); if(r.perMat) b.push(`gagne ${r.perMat} ATK par matériel Xyz`);
       if(r.fortune) b.push(`ATK/DEF = Niveau × ${r.fortune} ; à chacune de tes Standby Phases, son Niveau augmente de 1 (max 12)` + (r.fortuneBurn ? ` et inflige ${r.fortuneBurn} points de dégâts` : ""));
       if(r.noBDmg) b.push("tu ne subis aucun dégât de combat des combats impliquant cette carte"); if(r.reflectBDmg) b.push("les dégâts de combat que tu subirais des combats impliquant cette carte sont infligés à l'adversaire");
@@ -4674,7 +4675,7 @@ async function runActs(D, s, list, unit, auto){
     else if(k === "fogSelf"){ if(unit){ unit.fog = (unit.fog||0) + units(D.me).concat(units(D.op)).filter(v=>!v.hidden && normName(v.c.name).includes("nuagien")).length; out.push(unit.fog + " Compteur(s) Brume sur " + unit.c.name); } }
     else if(k === "discardRand"){ if(O.hand.length){ const c = O.hand.splice(Math.floor(Math.random()*O.hand.length),1)[0]; O.gy.push(c); out.push("l'adversaire défausse 1 carte au hasard"); } }
     else if(k === "tokens2"){ for(let i=0;i<2;i++){ const z = freeZone(S); if(z < 0) break; const t = makeUnit({ id:9999002, name:"Jeton Nuagien", type:"Token", race:"Fairy", attribute:"WATER", level:1, atk:0, def:0, desc:"" }, "set"); t.hidden = false; t.token = 1; S.field[z] = t; } out.push("2 Jetons Nuagien en défense"); }
-    else if(k === "debuffPer"){ const w = await pickTarget(D, s, "killBest", auto); if(w){ const v = n.n*units(S).filter(v=>!v.hidden && normName(v.c.name).includes(n.name)).length; w.atk -= v; out.push(w.c.name + " perd " + v + " ATK"); } }
+    else if(k === "debuffPer"){ const w = await pickTarget(D, s, "killBest", auto); if(w){ const v = n.n*units(S).filter(v=>!v.hidden && normName(v.c.name).includes(n.name)).length; w.tmp -= v; out.push(w.c.name + " perd " + v + " ATK"); } }
     else if(k === "topSearch"){ const top = S.deck.slice(0,3), c = top.find(x=>normName(x.name).includes(n.name)); if(c){ S.deck.splice(S.deck.indexOf(c),1); S.hand.push(c); out.push(c.name + " est ajouté à ta main"); } if(n.millRest){ for(const x of top.filter(x=>x !== c)){ S.deck.splice(S.deck.indexOf(x),1); S.gy.push(x); } } else S.deck = shuffle(S.deck); }
     else if(k === "gyToHand2"){ const seen = new Set(); for(const c of S.gy.filter(x=>cardKind(x)==="monster" && normName(x.name).includes(n.name)).reverse()){ if(seen.size >= 2 || seen.has(c.name)) continue; seen.add(c.name); S.gy.splice(S.gy.indexOf(c),1); S.hand.push(c); out.push(c.name + " revient dans ta main"); } }
     else if(k === "oppCardGy"){ const z = O.traps.findIndex(c=>c && !c.crystal); if(z >= 0){ out.push(O.traps[z].name + " est envoyé au Cimetière"); O.gy.push(O.traps[z]); O.traps[z] = null; } else { const w = units(O).sort((a,b)=>atkOf(b)-atkOf(a))[0]; if(w){ O.field[O.field.indexOf(w)] = null; if(!w.token) D[w.from||o].gy.push(w.c); out.push(w.c.name + " est envoyé au Cimetière"); } } }
@@ -4692,10 +4693,13 @@ async function runActs(D, s, list, unit, auto){
     else if(k === "lockBest"){ const w = await pickTarget(D, s, "killBest", auto); if(w){ w.lockUntil = D.n + 2; w.noPos = true; out.push(w.c.name + " ne peut ni attaquer ni changer de position jusqu'à la fin du prochain tour adverse"); } }
     else if(k === "burnDefAtk"){ const x = D._killed; if(x && x.pos === "def"){ damage(D, o, num(x.c.atk)); out.push(num(x.c.atk) + " points de dégâts"); } }
     else if(k === "oppMill2"){ for(let i=0;i<2 && O.deck.length;i++) O.gy.push(O.deck.shift()); out.push("les 2 cartes du dessus du Deck adverse vont au Cimetière"); }
-    else if(k === "valRide"){ const seen = new Set(units(S).map(u=>u.c.name)); for(const c of S.hand.filter(x=>cardKind(x)==="monster" && normName(x.name).includes("valkyrie"))){ const z = freeZone(S); if(z < 0 || seen.has(c.name)) continue; seen.add(c.name); S.hand.splice(S.hand.indexOf(c),1); const b = makeUnit(c,"atk"); b.ssTurn = D.n; b.ride = D.n; S.field[z] = b; out.push(c.name + " est invoqué"); } }
+    else if(k === "valRide"){ const seen = new Set(units(S).map(u=>u.c.name)); for(const c of S.hand.filter(x=>cardKind(x)==="monster" && normName(x.name).includes("valkyrie"))){ const z = freeZone(S); if(z < 0 || seen.has(c.name)) continue; seen.add(c.name); S.hand.splice(S.hand.indexOf(c),1); const b = makeUnit(c,"atk"); b.ssTurn = D.n; b.ride = D.n; S.field[z] = b; out.push(c.name + " est invoqué"); } if(units(S).filter(u=>u.ride === D.n).length >= 3){ S.rideNoDmg = D.n + 1; out.push("tu ne subis aucun dégât de combat jusqu'à la fin du prochain tour"); } S.rideTurn = D.n; }
     else if(k === "venomRevive"){ const me = S.gy.find(x=>Number(x.id) === 72677437), other = S.gy.find(x=>x !== me && cardKind(x)==="monster" && x.race === "Reptile"), z = freeZone(S); if(me && other && z >= 0){ S.gy.splice(S.gy.indexOf(other),1); (S.banished = S.banished || []).push(other); S.gy.splice(S.gy.indexOf(me),1); const b = makeUnit(me,"atk"); b.ssTurn = D.n; S.field[z] = b; out.push(other.name + " est banni : " + me.name + " revient"); } }
     else if(k === "attachName"){ const L = [S.hand, S.gy], c = L.flatMap(x=>x).find(x=>cardKind(x)==="monster" && normName(x.name).includes(n.name)); if(c && unit){ for(const X of L) if(X.includes(c)) X.splice(X.indexOf(c),1); (unit.under = unit.under || []).push(c); out.push(c.name + " devient un matériel Xyz"); } }
     else if(k === "doubleOther"){ const w = units(S).filter(v=>v !== unit && !v.hidden && normName(v.c.name).includes(n.name)).sort((a,b)=>num(b.c.atk)-num(a.c.atk))[0]; if(w){ w.tmp += 2*num(w.c.atk) - atkOf(w); out.push("l'ATK de " + w.c.name + " est doublée"); } }
+    else if(k === "killFaceUpST"){ for(const sd of [o, s]){ const X = D[sd], z = X.traps.findIndex((c,i)=>c && (c.crystal || ((i===0||i===4) && /Pendulum/.test(c.type||"")))); if(z >= 0){ out.push(X.traps[z].name + " est détruit"); X.gy.push(X.traps[z]); X.traps[z] = null; break; } } }
+    else if(k === "sealSS"){ units(S).filter(x=>x.ssTurn !== undefined).forEach(x=>destroy(D, s, x)); }
+    else if(k === "oppNoST"){ O.noST = D.n; }
     else if(k === "noBP"){ S.noAtk = D.n; }
     else if(k === "selfFromGy"){ const c = unit && unit.c, z = freeZone(S); if(c && S.gy.includes(c) && z >= 0){ S.gy.splice(S.gy.indexOf(c),1); const b = makeUnit(c,"atk"); b.ssTurn = D.n; S.field[z] = b; out.push(c.name + " est invoqué depuis le Cimetière"); } }
     else if(k === "eachDrawDiscard"){ for(const sd of [s, o]){ draw(D, sd); const X = D[sd]; if(X.hand.length){ const c = X.hand.slice().sort((a,b)=>(parseEffect(b).onDiscard?1:0)-(parseEffect(a).onDiscard?1:0) || (cardKind(a)==="monster"?num(a.atk):1200)-(cardKind(b)==="monster"?num(b.atk):1200))[0]; X.hand.splice(X.hand.indexOf(c),1); X.gy.push(c); await onDiscarded(D, sd, c, out); } } out.push("chaque joueur pioche 1 carte puis en défausse 1"); }
@@ -4813,12 +4817,13 @@ async function runActs(D, s, list, unit, auto){
     else if(k === "curtain") S.curtain = true;
     else if(k === "tribute"){ const u = units(S).find(u=>!u.hidden && idsOf(n.ids).includes(Number(u.c.id))); if(u){ S.field[S.field.indexOf(u)] = null; D[u.from||s].gy.push(u.c); } }
     else if(k === "summonFrom"){
-      const want = idsOf(n.ids), ok = x => want.length ? want.includes(Number(x.id)) && (!parseEffect(x).noSS || n.force) : cardKind(x)==="monster" && !isExtra(x) && (!n.race || x.race === n.race) && (!n.maxLvl || num(x.level) <= n.maxLvl) && (!n.minLvl || num(x.level) >= n.minLvl) && (!n.normalOnly || /Normal Monster/.test(x.type)) && (!n.attr || x.attribute === n.attr) && (!n.name || normName(x.name).includes(n.name)) && (!n.bw || isBW(x)) && (!n.speedTuner || (isSpeed(x) && isTuner(x))) && (n.maxAtk == null || num(x.atk) <= n.maxAtk) && !parseEffect(x).noNormal && (!parseEffect(x).noSS || n.force);
+      const want = idsOf(n.ids), ok = x => want.length ? want.includes(Number(x.id)) && (!parseEffect(x).noSS || n.force) : cardKind(x)==="monster" && !isExtra(x) && (!n.race || x.race === n.race) && (!n.maxLvl || num(x.level) <= n.maxLvl) && (!n.minLvl || num(x.level) >= n.minLvl) && (!n.normalOnly || /Normal Monster/.test(x.type)) && (!n.attr || x.attribute === n.attr) && (!n.name || normName(x.name).includes(n.name)) && (!n.notId || Number(x.id) !== n.notId) && (!n.bw || isBW(x)) && (!n.speedTuner || (isSpeed(x) && isTuner(x))) && (n.maxAtk == null || num(x.atk) <= n.maxAtk) && !parseEffect(x).noNormal && (!parseEffect(x).noSS || n.force);
+      const usedNames = new Set();
       for(let t=0; t<(n.count||1); t++){
         const z = freeZone(S); let c = null, from = null;
-        for(const f of n.from){ const pile = f === "hand" ? S.hand : f === "deck" ? S.deck : S.gy; c = pile.filter(x=>ok(x) && !(f === "gy" && parseEffect(x).noSSgy)).sort((a,b)=>num(b.atk)-num(a.atk))[0]; if(c){ from = pile; break; } }
-        if(!c || z < 0) break;
-        from.splice(from.indexOf(c),1); if(from === S.deck) S.deck = shuffle(S.deck); const b = makeUnit(c, n.def ? "set" : "atk"); if(n.def) b.hidden = false; if(n.neg) b.neg = 1; S.field[z] = b; D.fresh = b; out.push(c.name + " est invoqué"); if(!out.born) out.born = b;
+        for(const f of n.from){ const pile = f === "hand" ? S.hand : f === "deck" ? S.deck : S.gy; c = pile.filter(x=>ok(x) && !(f === "gy" && parseEffect(x).noSSgy) && !(n.diffNames && usedNames.has(x.name))).sort((a,b)=>num(b.atk)-num(a.atk))[0]; if(c){ from = pile; break; } }
+        if(!c || z < 0) break; usedNames.add(c.name);
+        from.splice(from.indexOf(c),1); if(from === S.deck) S.deck = shuffle(S.deck); const b = makeUnit(c, n.def ? "set" : "atk"); if(n.def) b.hidden = false; if(n.neg) b.neg = 1; if(n.endKill) b.endKill = D.n; S.field[z] = b; D.fresh = b; out.push(c.name + " est invoqué"); if(!out.born) out.born = b;
       }
     }
     else if(k === "ritual"){
@@ -5325,6 +5330,7 @@ function draw(D, s){
 const handEmpty = (D, u)=> !D[sideOf(u)].hand.length;
 function destroy(D, s, u){
   const S = D[s], i = S.field.indexOf(u); if(i < 0) return false;
+  if(!u.hidden && !D._bk && !D._sweep && effOf(u).gyroAll && u.gyro !== D.n){ u.gyro = D.n; return false; }
   if(!u.hidden && !D._sweep && (effOf(u).indestr || (effOf(u).indestrEmpty && handEmpty(D, u)))) return false;
   if(is(u, ID.STARDUST) && !u.saved && !u.hidden){ u.saved = true; return false; }
   if(u.under && u.under.length){ D[u.from||s].gy.push(...u.under); u.under = []; }
@@ -5354,7 +5360,8 @@ async function nextTurn(D, s){
     if(P.bondDmg){ damage(D, prev, P.bondDmg); P.bondDmg = 0; }
     for(let i = 0; i < (P.tgPending||0); i++){ const c = P.deck.find(x=>cardKind(x)==="monster" && normName(x.name).includes("t.g.")); if(c){ P.deck.splice(P.deck.indexOf(c),1); P.hand.push(c); say(D, c.name + " est ajouté à la main (effet T.G.)"); } } P.tgPending = 0;
     for(const u of units(P).filter(x=>!x.hidden && effOf(x).moon && x.coin === "F")){ const w = units(P).sort((a,b)=>atkOf(a)-atkOf(b))[0], O2 = D[other(prev)], z = freeZone(O2); if(w && z >= 0){ P.field[P.field.indexOf(w)] = null; w.from = w.from || prev; O2.field[z] = w; say(D, "La Lune (Face) : " + w.c.name + " passe sous le contrôle de l'adversaire"); } break; }
-    for(const u of units(P).filter(x=>x.ride === D.n)){ P.field[P.field.indexOf(u)] = null; P.deck.push(u.c); P.deck = shuffle(P.deck); say(D, u.c.name + " retourne dans le Deck (Chevauchée des Valkyries)"); }
+    for(const u of units(P).filter(x=>x.endKill === D.n)){ destroy(D, prev, u); say(D, u.c.name + " est détruit (fin du tour)"); }
+    for(const u of units(P).filter(x=>P.rideTurn === D.n)){ P.field[P.field.indexOf(u)] = null; P.deck.push(u.c); P.deck = shuffle(P.deck); say(D, u.c.name + " retourne dans le Deck (Chevauchée des Valkyries)"); }
     if(maraisOn(D)){ units(D.me).concat(units(D.op)).filter(x=>!x.hidden && !normName(x.c.name).includes("venin") && !effOf(x).swampImmune).forEach(x=>{ x.venom = (x.venom||0) + 1; }); say(D, "Marais Venin : 1 Compteur Venin sur chaque monstre non-« Venin »"); venomSweep(D); }
     for(const u of units(P).filter(x=>!x.hidden && effOf(x).lv5 && x.killedTurn === D.n)){ const c = P.hand.concat(P.deck).find(x=>Number(x.id)===73879377); if(!c) break; const z = P.field.indexOf(u); P.field[z] = null; P.gy.push(u.c); const pile = P.hand.includes(c) ? P.hand : P.deck; pile.splice(pile.indexOf(c),1); if(pile === P.deck) P.deck = shuffle(P.deck); const b = makeUnit(c,"atk"); P.field[z] = b; D.fresh = b; sayP(D, prev, "Le Dragon Armé LV5 évolue en LV7 !", n=> "Le Dragon Armé LV5 de " + n + " évolue en LV7 !"); renderDuel(D); await pause(700); }
     for(const side of (D.necroPend||[]).splice(0)){ const X = D[side], Y = D[other(side)], w = byAtk(Y).find(x=>!GODS.has(Number(x.c.id))); if(w && X.field.includes(null)){ Y.field[Y.field.indexOf(w)] = null; w.from = w.from || other(side); w.perm = 1; X.field[freeZone(X)] = w; sayP(D, side, "Necrofear des Ténèbres : tu prends le contrôle de " + w.c.name, n=> "Necrofear des Ténèbres : " + n + " prend le contrôle de " + w.c.name); renderDuel(D); await pause(800); } }
@@ -5421,7 +5428,7 @@ function damage(D, s, n){
 }
 /* Dégâts de combat : Kuriboh et Kuriboh Ailé peuvent les annuler */
 function battleDamage(D, s, n){
-  n = Math.floor(n); const S = D[s]; if(n <= 0 || S.noDmg) return "";
+  n = Math.floor(n); const S = D[s]; if(n <= 0 || S.noDmg || (S.rideNoDmg && S.rideNoDmg >= D.n)) return "";
   const B = D.curB;
   if(units(S).some(x=>!x.hidden && effOf(x).temper && x.coin === "P") || units(D[other(s)]).some(x=>!x.hidden && effOf(x).temper && x.coin === "F")) n = Math.floor(n/2);
   { const m = B && [B.u, B.t].find(x=>x && sideOf(x)===s && !x.hidden && (effOf(x).noBDmg || effOf(x).reflectBDmg));
@@ -5570,6 +5577,7 @@ function ignReady(D, s, u){
   if(ig.lp && S.lp > ig.lp) return false;
   if(ig.noAtk && u.acted) return false;
   if(ig.emptyHand && S.hand.length) return false;
+  if(ig.needEq && !u.eq) return false;
   if(ig.sumThisTurn && u.sumTurn !== D.n && u.ssTurn !== D.n) return false;
   if(ig.ctrlName && !units(S).some(x=>!x.hidden && normName(x.c.name).includes(ig.ctrlName))) return false;
   if(ig.cond && !units(S).some(x=>x!==u && !x.hidden && Number(x.c.id)===ig.cond)) return false;
@@ -5586,11 +5594,12 @@ async function useIgn(D, s, u){
   if(ig.cost === "detach2"){ S.gy.push(u.under.pop(), u.under.pop()); }
   if(ig.cost === "discardMon"){ const c = await pickTarget(D, s, "discardMon"); if(c){ S.hand.splice(S.hand.indexOf(c),1); S.gy.push(c); u._cost = num(c.atk); } }
   if(ig.noAtk) u.lockUntil = D.n + 1;
+  if(ig.needEq && u.eq){ D[u.eqFrom||s].gy.push(u.eq); u.eq = null; }
   const out = await runActs(D, s, ig.acts, u);
   sfx("trap"); sayP(D, s, `${u.c.name} : ${ig.acts.map(actText).join(", ")}${out.length ? " · " + out.join(", ") : ""}`, n=> `${n} active ${u.c.name}${out.length ? " · " + out.join(", ") : ""}`);
   if(out.born) await arrive(D, s, out.born); else renderDuel(D);
 }
-function hssTribute(D, s, c){ const S = D[s], h = parseEffect(c).handSS; if(h && h.noBP) S.noAtk = D.n;
+function hssTribute(D, s, c){ const S = D[s], h = parseEffect(c).handSS; if(h && h.noBP) S.noAtk = D.n; if(h && h.noNS) S.summons = 0;
   if(h && h.banishId){ for(const L of (h.fromExtra ? [S.extra] : [S.deck, S.hand])){ const x = L.find(y=>Number(y.id) === h.banishId); if(x){ L.splice(L.indexOf(x),1); (S.banished = S.banished || []).push(x); break; } } }
   if(h && h.banish3){ S.gy.filter(x=>cardKind(x)==="monster" && x.race === h.banish3).sort((a,b)=>num(a.atk)-num(b.atk)).slice(0,3).forEach(x=>{ S.gy.splice(S.gy.indexOf(x),1); (S.ban = S.ban || []).push(x); }); return; }
   if(h && h.trib3){ units(S).filter(u=>!u.hidden && u.c.race === h.trib3).sort((a,b)=>atkOf(a)-atkOf(b)).slice(0,3).forEach(x=>{ S.field[S.field.indexOf(x)] = null; D[x.from||s].gy.push(x.c); }); return; }
@@ -5612,6 +5621,7 @@ function venomSweep(D){ if(!maraisOn(D)) return; for(const sd of ["me","op"]) fo
 function cloudSweep(D){ for(const sd of ["me","op"]) for(const u of units(D[sd])) if(!u.hidden && u.pos === "def" && effOf(u).cloudDie){ D._sweep = 1; destroy(D, sd, u); D._sweep = 0; say(D, u.c.name + " est détruit : il est en position de défense face recto"); } }
 function tyrSweep(D){ for(const sd of ["me","op"]) for(const u of units(D[sd])) if(!u.hidden && effOf(u).tyr && !units(D.me).concat(units(D.op)).some(v=>v !== u && !v.hidden && normName(v.c.name).includes("nordique"))){ D._sweep = 1; destroy(D, sd, u); D._sweep = 0; say(D, u.c.name + " est détruit : aucun autre monstre « Nordique » sur le Terrain"); } }
 async function onDiscarded(D, s, c, out){ const l = parseEffect(c).onDiscard; if(!l) return; const r = await runActs(D, s, l, { c, discard:1 }, s !== "me" || D.autoMe); if(r.length) out.push(c.name + " : " + r.join(", ")); }
+function sealGuard(D, sd, t){ const X = D[sd]; if(!(X.fieldSpell||{}).seal) return false; const a = units(X).filter(x=>!x.hidden && x.pos === "atk"); if(a.length < 2) return false; const low = Math.min(...a.map(atkOf)); return t.pos === "atk" && !t.hidden && atkOf(t) === low && a.some(x=>atkOf(x) > low); }
 function ebiSweep(D){ for(const sd of ["me","op"]) for(const u of units(D[sd])) if(!u.hidden && effOf(u).needField && !D.me.fieldSpell && !D.op.fieldSpell){ D._sweep = 1; destroy(D, sd, u); D._sweep = 0; say(D, u.c.name + " est détruit : aucune Magie de Terrain face recto"); } }
 async function release(D){ if(alive(D)){ ebiSweep(D); venomSweep(D); cloudSweep(D); tyrSweep(D); } if(!alive(D) || checkEnd(D) || await exodiaWin(D)) return; D.busy = false; renderDuel(D); if(D.openXD){ D.openXD = false; openFusion(); } }
 
@@ -5621,7 +5631,7 @@ function spellBlock(D, s, kind, card){
   if(kind === "poly" || (kind === "acts" && card && duelEffect(card).acts[0][0] === "poly")){ S.fusions++; const n = extraList(D, s).filter(o=>o.k==="fusion" && o.mats).length; S.fusions--; return n ? "" : "Aucune Fusion possible avec ta main et ton terrain"; }
   if(kind === "acts" && card){
     const P0 = parseEffect(card);
-    if(P0.cond && P0.cond.two && !(units(S).filter(x=>!x.hidden).length === 2 && units(S).every(x=>!x.hidden && normName(x.c.name).includes(P0.cond.two)))) return "Il faut contrôler exactement 2 monstres « Meklord » face recto";
+    if(P0.cond && P0.cond.two && !((()=>{ const f = units(S).concat(units(D[other(s)])).filter(x=>!x.hidden); return f.length === 2 && f.every(x=>normName(x.c.name).includes(P0.cond.two)); })())) return "Les seuls monstres face recto sur le Terrain doivent être 2 « Meklord »";
     if(P0.cond && P0.cond.noMon && units(S).length) return "Il ne faut contrôler aucun monstre";
     if(P0.cond && P0.cond.emptyHand && S.hand.length > 1) return "Il ne faut avoir aucune autre carte en main";
     if(P0.cond && P0.cond.ctrl && !units(S).some(u=>!u.hidden && idsOf(P0.cond.ctrl).includes(Number(u.c.id)))) return "Il faut contrôler " + ctrlTxt(P0.cond.ctrl);
@@ -5662,6 +5672,7 @@ function spellBlock(D, s, kind, card){
 const bestDead = D => D.me.gy.concat(D.op.gy).filter(c=>cardKind(c)==="monster" && !GODS.has(Number(c.id)) && !parseEffect(c).noSS).sort((a,b)=>num(b.atk)-num(a.atk))[0];
 async function playSpell(D, s, card, unit){
   const S = D[s], o = other(s), O = D[o], e = duelEffect(card), k = e.kind;
+  setTimeout(()=>{ if(alive(D)) for(const v of units(O)) if(!v.hidden && effOf(v).candina){ damage(D, s, 200); say(D, v.c.name + " : 200 points de dégâts"); renderDuel(D); } }, 0);
   S.hand.splice(S.hand.indexOf(card), 1);
   sfx("coin"); let extra = "", born = null;
   if(k === "acts"){ const out = await runActs(D, s, e.acts, unit); if(out.length) extra = " : " + out.join(", "); born = out.born || null; }
@@ -5730,6 +5741,7 @@ async function attack(D, s, u, t){
   await pause(560); if(!alive(D)) return;
   if(t && !t.hidden && effOf(t).valley){ O.field[O.field.indexOf(t)] = null; (O.ban = O.ban || []).push(t.c); draw(D, o); D.phase = "main2"; sfx("trap"); say(D, `${t.c.name} est banni : 1 carte piochée, fin de la Battle Phase`); renderDuel(D); await pause(900); return; }
   if(t && !t.hidden && units(O).some(v=>v !== t && !v.hidden && effOf(v).shieldName && normName(t.c.name).includes(effOf(v).shieldName))){ say(D, t.c.name + " ne peut pas être attaqué"); renderDuel(D); await pause(500); return; }
+  if(t && sealGuard(D, o, t)){ say(D, "Le Sceau d'Orichalque protège " + t.c.name); renderDuel(D); await pause(500); return; }
   if(t && !t.hidden && effOf(t).noAtkTarget){ say(D, t.c.name + " ne peut pas être ciblé par une attaque"); renderDuel(D); await pause(500); return; }
   if(t && !t.hidden && effOf(t).fisher && umiOn(D)){ say(D, t.c.name + " ne peut pas être attaqué avec Umi en jeu"); renderDuel(D); await pause(500); return; }
   { const dc = units(O).find(x=>!x.hidden && effOf(x).decoy); if(dc && t && t !== dc && !t.hidden){ t = dc; say(D, `${dc.c.name} attire l'attaque`); renderDuel(D); await pause(400); if(!alive(D)) return; } }
@@ -5743,7 +5755,7 @@ async function attack(D, s, u, t){
   if(t && effOf(t).utopia && !(t.under||[]).length){ destroy(D, o, t); say(D, `${t.c.name} n'a plus de matériel : il est détruit`); renderDuel(D); await pause(800); return; }
   // Piège du défenseur (bloqué par Jinzo et inutile contre les Dieux)
   const heroUp = units(O).some(x=>!x.hidden && isHero(x.c));
-  const tLock = isPend(u.c) && pzCards(S).some(c=>c && parseEffect(c).trapLock);
+  const tLock = (isPend(u.c) && pzCards(S).some(c=>c && parseEffect(c).trapLock)) || O.noST === D.n;
   const z = tLock || effOf(u).agLock || (effOf(u).agEmpty && handEmpty(D, u)) ? -1 : O.traps.findIndex((c,i)=> c && cardKind(c)==="trap" && (O.trapSet||[])[i] < D.n && !["summon","battleLoss"].includes(duelEffect(c).trig) && (!parseEffect(c).condHero || heroUp) && (!parseEffect(c).directOnly || !t) && !(parseEffect(u.c).trapImmune && ["destroy","banish","bind","toDef","weaken"].includes(duelEffect(c).kind))), jinzo = units(D.me).concat(units(D.op)).some(x=>is(x,ID.JINZO) && !x.hidden);
   if(z >= 0 && !jinzo && !GODS.has(Number(u.c.id))){
     const c = O.traps[z], e = duelEffect(c); O.traps[z] = null; O.gy.push(c);
@@ -5912,7 +5924,7 @@ async function aiTurn(D, s){
     for(const u of byAtk(S)) while(S.field.includes(u) && u.pos === "atk" && u.acted < maxAttacks(u)){
       const targets = units(O); let t = null;
       if(targets.length && canDirect(D,u) && !targets.some(x=> x.pos==="atk" && atkOf(u) > seen(x))){ await attack(D, s, u, null); if(!alive(D)) return; continue; }
-      if(targets.length){ t = targets.filter(x=> atkOf(u) > seen(x) && !(!x.hidden && parseEffect(x.c).noAtkTarget) && !(!x.hidden && units(O).some(v=>v !== x && !v.hidden && effOf(v).shieldName && normName(x.c.name).includes(effOf(v).shieldName))) && !(!x.hidden && parseEffect(x.c).fisher && umiOn(D))).sort((a,b)=>(b.pos==="atk")-(a.pos==="atk") || seen(b)-seen(a))[0]; if(!t) break; }
+      if(targets.length){ t = targets.filter(x=> atkOf(u) > seen(x) && !(!x.hidden && parseEffect(x.c).noAtkTarget) && !sealGuard(D, sideOf(x), x) && !(!x.hidden && units(O).some(v=>v !== x && !v.hidden && effOf(v).shieldName && normName(x.c.name).includes(effOf(v).shieldName))) && !(!x.hidden && parseEffect(x.c).fisher && umiOn(D))).sort((a,b)=>(b.pos==="atk")-(a.pos==="atk") || seen(b)-seen(a))[0]; if(!t) break; }
       else if(atkOf(u) === 0) break;
       if(t && canDirect(D,u) && !(atkOf(u) > seen(t) && t.pos==="atk")) t = null;
       await attack(D, s, u, t);
