@@ -3663,19 +3663,19 @@ const CULT = {
   [ID.EXODIA]:"Si tu as les 5 morceaux d'Exodia en main, tu gagnes le duel !",
   70903634:"Morceau d'Exodia : réunis les 5 en main pour gagner.", 7902349:"Morceau d'Exodia : réunis les 5 en main pour gagner.",
   8124921:"Morceau d'Exodia : réunis les 5 en main pour gagner.", 44519536:"Morceau d'Exodia : réunis les 5 en main pour gagner.",
-  [ID.KURIBOH]:"Dans ta main : annule tout seul une attaque qui t'infligerait 1000 points ou plus.",
+  [ID.KURIBOH]:"Dans ta main : quand un monstre adverse attaque, il se défausse tout seul pour que tu ne subisses aucun dégât de ce combat (s'il t'infligerait 1000 points ou plus).",
   [ID.WKURIBOH]:"S'il est détruit, tu ne perds plus de LP au combat ce tour.",
   [ID.OBELISK]:"3 sacrifices. À l'invocation : détruit tous les monstres adverses. Insensible aux pièges.",
   [ID.RA]:"3 sacrifices, ne peut pas être invoqué spécialement. À son Invocation Normale : paie tes LP jusqu'à 100 pour gagner autant d'ATK et de DEF, ou paie 1000 LP pour détruire 1 monstre. Insensible aux pièges.",
   [ID.SLIFER]:"3 sacrifices. 1000 ATK et DEF par carte dans ta main. Insensible aux pièges.",
-  [ID.DMG]:"Gagne 300 ATK par Magicien Sombre dans les Cimetières.",
+  [ID.DMG]:"Gagne 300 ATK par « Magicien Sombre » ou « Magicien Sombre du Chaos » dans les Cimetières.",
   [ID.BUSTER]:"Gagne 500 ATK par Dragon adverse en jeu ou dans son Cimetière.",
   [ID.PALADIN]:"Gagne 500 ATK par Dragon en jeu ou dans les Cimetières.",
   [ID.CYEND]:"Inflige des dégâts perçants aux monstres en défense.",
   [ID.JINZO]:"Tant qu'il est en jeu, aucun piège ne se déclenche.",
   [ID.CYTWIN]:"Peut attaquer deux fois par tour.",
   [ID.WINGMAN]:"Quand il détruit un monstre au combat : inflige l'ATK de ce monstre.",
-  [ID.STARDUST]:"Résiste à la première destruction.",
+  [ID.STARDUST]:"Quand un effet devrait détruire des cartes de ton Terrain : il se sacrifie pour l'annuler, puis revient du Cimetière à la End Phase.",
   [ID.RDA]:"Après avoir attaqué un monstre en défense : détruit tous les monstres en défense adverses. En End Phase : détruit tes autres monstres qui n'ont pas attaqué ce tour.",
   [ID.BLACKROSE]:"À son Invocation Synchro : détruit toutes les cartes du terrain (lui compris). 1 fois par tour : bannis 1 Plante de ton Cimetière pour mettre 1 monstre adverse en défense en position d'attaque ; son ATK devient 0 ce tour.",
   [ID.ARMOR]:"Indestructible au combat, et tu ne perds pas de LP dans ses combats."
@@ -4232,6 +4232,8 @@ const SCRIPT = {
   17706537:{ onKill:[["burn",400]] }, 84778110:{ ign:{ cost:"self", acts:[["burn",500]] } },
   /* Deck de Spectre (Solairgraines) */
   30013902:{ handSS:{ ctrlNormalPlant:1, txt2:"s'invoque de ta main si tu contrôles un monstre Plante Normal" } },
+  32476603:{ rokketEP:1 }, 26655293:{ rokketEP:1 }, 32472237:{ rokketEP:1 }, 80250185:{ rokketEP:1 },
+  69610326:{ onNormal:[["search",{ ids:[96227613,22211622], txt:"ajoute 1 Pendule « Roi Suprême du Portail » de ton Deck à ta main" }]], onSpecial:[["search",{ ids:[96227613,22211622], txt:"ajoute 1 Pendule « Roi Suprême du Portail » de ton Deck à ta main" }]] },
   /* Deck de Bastion */
   58071123:{}, 85066822:{ noNormal:1, noSS:1, waterDragon:1, onDeath:[["h2oRevive"]] }, 45898858:{ acts:[["bondingH2O"]] }, 15981690:{ carbon:1 },
   /* Decks d'Ishizu et Kagemaru */
@@ -4422,6 +4424,7 @@ function parseEffect(c){
       if(r.bwd) b.push("les dégâts d'effet que tu subirais deviennent des Compteurs Plume Noire sur cette carte ; elle perd 700 ATK par compteur");
       if(r.tenaceTxt) b.push("si un autre « HÉROS de la Destinée » que tu contrôles est détruit au combat : invoque cette carte depuis ta main à ta prochaine Standby Phase");
       if(r.killBanish) b.push("les monstres détruits au combat avec cette carte sont bannis");
+      if(r.rokketEP) b.push("à la End Phase, s'il a été détruit ce tour : invoque 1 autre « Rokkette » de ton Deck");
       if(r.per) b.push(`gagne ${r.per.n} ATK par ${r.per.txt} que tu contrôles`); if(r.perMat) b.push(`gagne ${r.perMat} ATK par matériel Xyz`);
       if(r.fortune) b.push(`ATK/DEF = Niveau × ${r.fortune} ; à chacune de tes Standby Phases, son Niveau augmente de 1 (max 12)` + (r.fortuneBurn ? ` et inflige ${r.fortuneBurn} points de dégâts` : ""));
       if(r.noBDmg) b.push("tu ne subis aucun dégât de combat des combats impliquant cette carte"); if(r.reflectBDmg) b.push("les dégâts de combat que tu subirais des combats impliquant cette carte sont infligés à l'adversaire");
@@ -5278,7 +5281,7 @@ const dragons = S => units(S).filter(u=>!u.hidden && u.c.race==="Dragon").length
 function bonus(u){
   const D = duel, s = sideOf(u), id = Number(u.c.id);
   if(id === ID.SLIFER) return 1000*D[s].hand.length;
-  if(id === ID.DMG) return 300*D.me.gy.concat(D.op.gy).filter(c=>Number(c.id)===ID.DM).length;
+  if(id === ID.DMG) return 300*D.me.gy.concat(D.op.gy).filter(c=>[ID.DM, 40737112].includes(Number(c.id))).length;
   if(id === ID.BUSTER) return 500*dragons(D[other(s)]);
   let x = 0; const all = units(D.me).concat(units(D.op)).filter(v=>!v.hidden);
   if(u.cloakUntil >= D.n) x += 800;
@@ -5339,7 +5342,8 @@ function destroy(D, s, u){
   const S = D[s], i = S.field.indexOf(u); if(i < 0) return false;
   if(!u.hidden && !D._bk && !D._sweep && effOf(u).gyroAll && u.gyro !== D.n){ u.gyro = D.n; return false; }
   if(!u.hidden && !D._sweep && (effOf(u).indestr || (effOf(u).indestrEmpty && handEmpty(D, u)))) return false;
-  if(is(u, ID.STARDUST) && !u.saved && !u.hidden){ u.saved = true; return false; }
+  if(!D._bk && !D._sweep && D[s].sdBlock) return false;
+  if(!D._bk && !D._sweep){ const sd = units(S).find(x=>is(x, ID.STARDUST) && !x.hidden); if(sd && S.sdUsed !== D.n){ S.sdUsed = D.n; S.field[S.field.indexOf(sd)] = null; S.gy.push(sd.c); S.sdRevive = D.n; S.sdBlock = true; setTimeout(()=>{ S.sdBlock = false; }, 0); say(D, "Dragon Poussière d'Étoile se sacrifie et annule la destruction"); if(sd === u) return true; return false; } }
   if(u.under && u.under.length){ D[u.from||s].gy.push(...u.under); u.under = []; }
   if(u.eq){ D[u.eqFrom].gy.push(u.eq); u.eq = null; }
   if(effOf(u).cruiser && !u.hidden && !D._bk && D.turn && D.turn !== (u.from||s)){ const X = D[u.from||s]; let n2 = 0; for(const c of X.deck.filter(c=>cardKind(c)==="monster" && c.attribute === "WATER" && num(c.level) === 4).slice(0,2)){ const z = [2,1,3,0,4].find(i=>!X.field[i] && i !== X.field.indexOf(u)); if(z === undefined) break; X.deck.splice(X.deck.indexOf(c),1); X.field[z] = makeUnit(c,"atk"); n2++; } if(n2) X.deck = shuffle(X.deck); }
@@ -5352,6 +5356,7 @@ function destroy(D, s, u){
   if(D._bk && D.curB && [D.curB.u, D.curB.t].some(v=>v && v !== u && effOf(v).killBanish)){ const X = D[u.from||s]; if(X.gy.includes(u.c)){ X.gy.splice(X.gy.indexOf(u.c),1); (X.banished = X.banished || []).push(u.c); } }
   if(D._bk && D.curB && D.curB.u && D.curB.u !== u && effOf(D.curB.u).killToDeck){ const X = D[u.from||s]; if(X.gy.includes(u.c)){ X.gy.splice(X.gy.indexOf(u.c),1); X.deck.push(u.c); } }
   if(!u.hidden && normName(u.c.name).includes("amazonesse") && (S.fieldSpell||{}).amzVillage && S.villageTurn !== D.n){ const c = S.deck.find(x=>cardKind(x)==="monster" && normName(x.name).includes("amazonesse") && num(x.level) <= num(u.c.level)), z = freeZone(S); if(c && z >= 0){ S.villageTurn = D.n; S.deck.splice(S.deck.indexOf(c),1); const b = makeUnit(c,"atk"); b.ssTurn = D.n; S.field[z] = b; say(D, "Village Amazonesse : " + c.name + " est invoqué depuis le Deck"); } }
+  if(!u.hidden && effOf(u).rokketEP){ const X = D[u.from||s]; (X.rokketPend = X.rokketPend || []).push(Number(u.c.id)); }
   if(!u.hidden && effOf(u).ccar && !D._bk && !D._sweep && !D._ccar){ D._ccar = 1; for(const sd of ["me","op"]){ units(D[sd]).forEach(x=>destroy(D, sd, x)); D[sd].traps.forEach((c,j)=>{ if(c){ D[sd].gy.push(c); D[sd].traps[j] = null; } }); } D._ccar = 0; say(D, "Ccarayhua : toutes les cartes du Terrain sont détruites"); }
   if(!u.hidden && !CULT[Number(u.c.id)]){ const l = effOf(u).onDeath || []; if(l.length) runActs(D, u.from || s, l.filter(e=>!["equip","rush","field"].includes(e[0])), null, true); }
   if(is(u, ID.WKURIBOH)) S.noDmg = true;
@@ -5369,6 +5374,8 @@ async function nextTurn(D, s){
     for(let i = 0; i < (P.tgPending||0); i++){ const c = P.deck.find(x=>cardKind(x)==="monster" && normName(x.name).includes("t.g.")); if(c){ P.deck.splice(P.deck.indexOf(c),1); P.hand.push(c); say(D, c.name + " est ajouté à la main (effet T.G.)"); } } P.tgPending = 0;
     for(const u of units(P).filter(x=>!x.hidden && effOf(x).moon && x.coin === "F")){ const w = units(P).sort((a,b)=>atkOf(a)-atkOf(b))[0], O2 = D[other(prev)], z = freeZone(O2); if(w && z >= 0){ P.field[P.field.indexOf(w)] = null; w.from = w.from || prev; O2.field[z] = w; say(D, "La Lune (Face) : " + w.c.name + " passe sous le contrôle de l'adversaire"); } break; }
     { const H = D[other(prev)]; if(H.helpo === D.n && H.gy.some(c=>Number(c.id) === 76052811) && P.hand.length){ const c = P.hand.splice(Math.floor(Math.random()*P.hand.length),1)[0]; P.gy.push(c); say(D, "Helpoemer : " + c.name + " est défaussé au hasard"); } H.helpo = 0; }
+    for(const X of [D.me, D.op]) for(const id of (X.rokketPend||[]).splice(0)){ const c = X.deck.find(x=>cardKind(x)==="monster" && normName(x.name).includes("rokkette") && Number(x.id) !== id), z = freeZone(X); if(c && z >= 0){ X.deck.splice(X.deck.indexOf(c),1); X.deck = shuffle(X.deck); const b = makeUnit(c,"atk"); b.ssTurn = D.n; X.field[z] = b; say(D, "Rokkette : " + c.name + " est invoqué depuis le Deck"); } }
+    for(const X of [D.me, D.op]) if(X.sdRevive === D.n){ X.sdRevive = 0; const c = X.gy.find(x=>Number(x.id) === ID.STARDUST), z = freeZone(X); if(c && z >= 0){ X.gy.splice(X.gy.indexOf(c),1); const b = makeUnit(c,"atk"); b.ssTurn = D.n; X.field[z] = b; say(D, "Dragon Poussière d'Étoile revient sur le Terrain"); } }
     for(const u of units(P).filter(x=>x.dmoc === D.n)){ const c = P.gy.filter(x=>cardKind(x)==="spell").pop(); if(c){ P.gy.splice(P.gy.indexOf(c),1); P.hand.push(c); say(D, u.c.name + " : " + c.name + " revient dans la main"); } }
     for(const u of units(P).filter(x=>x.endKill === D.n)){ destroy(D, prev, u); say(D, u.c.name + " est détruit (fin du tour)"); }
     for(const u of units(P).filter(x=>P.rideTurn === D.n)){ P.field[P.field.indexOf(u)] = null; P.deck.push(u.c); P.deck = shuffle(P.deck); say(D, u.c.name + " retourne dans le Deck (Chevauchée des Valkyries)"); }
@@ -5447,7 +5454,7 @@ function battleDamage(D, s, n){
     if(m && effOf(m).reflectBDmg && !D._refl){ D._refl = 1; const r = battleDamage(D, other(s), n); D._refl = 0; return " (" + m.c.name + " renvoie les dégâts)" + r; }
     if(m && effOf(m).noBDmg) return " (aucun dégât grâce à " + m.c.name + ")"; } if(B && pzCards(S).some(c=>c && parseEffect(c).oddPZ) && S.oddUsed !== D.n && [B.u, B.t].some(x=>x && sideOf(x)===s && isPend(x.c))){ S.oddUsed = D.n; return " (0 dégât : Dragon Pendule aux Yeux Impairs)"; }
   const k = S.hand.findIndex(c=>Number(c.id)===ID.KURIBOH);
-  if(k >= 0 && (n >= 1000 || n >= S.lp)){ S.gy.push(S.hand.splice(k,1)[0]); sfx("trap"); return " Kuriboh annule les dégâts !"; }
+  if(k >= 0 && D.turn !== s && (n >= 1000 || n >= S.lp)){ S.gy.push(S.hand.splice(k,1)[0]); sfx("trap"); return " Kuriboh annule les dégâts !"; }
   D._battleDmg = 1; damage(D, s, n); D._battleDmg = 0; return ` (−${n} LP)`;
 }
 function checkEnd(D){
