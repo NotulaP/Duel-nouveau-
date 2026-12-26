@@ -4137,6 +4137,27 @@ const SCRIPT = {
   17810268:{ noBattle:1, cloudDie:1, onNormal:[["fogSelf",{ txt:"place 1 Compteur Brume sur cette carte par « Nuagien » sur le Terrain" }]], ign:{ fog:2, acts:[["mst"]] } }, 43318266:{ noBattle:1, cloudDie:1, onNormal:[["fogSelf",{ txt:"place 1 Compteur Brume sur cette carte par « Nuagien » sur le Terrain" }]], ign:{ fog:2, acts:[["killBest"]] } },
   16197610:{ noBattle:1, cloudDie:1, onNormal:[["fogSelf",{ txt:"place 1 Compteur Brume sur cette carte par « Nuagien » sur le Terrain" }]], ign:{ fog:1, acts:[["summonFrom",{ ids:[80825553], from:["deck","gy"], txt:"invoque 1 « Nuagien - Boule de Fumée » de ton Deck ou Cimetière" }]] } },
   20003527:{ noBattle:1, perFog:500 }, 56597272:{ onBattleDeath:[["tokens2",{ txt:"invoque 2 Jetons Nuagien en défense" }]] },
+  /* Deck de Revolver (Rokkettes) */
+  67748760:{ handSS:{ ctrlName:"rokkette", txt:"Rokkette" }, onDeath:[["search",{ name:"rokkette", txt:"ajoute 1 monstre « Rokkette » de ton Deck à ta main" }]] },
+  67127799:{ ign:{ cost:"self", acts:[["summonFrom",{ from:["hand"], attr:"DARK", race:"Dragon", txt:"invoque 1 Dragon TÉNÈBRES de ta main" }]] } },
+  48355999:{ onNormal:[["summonFrom",{ from:["gy"], attr:"DARK", race:"Dragon", minLvl:5, def:1, txt:"invoque 1 Dragon TÉNÈBRES de Niveau 5 ou plus de ton Cimetière en défense" }]] },
+  /* Deck de Soulburner (Salamangrandes) */
+  56003780:{ pierce:1 }, 94620082:{ onNormal:[["topSearch",{ name:"salamangrande", txt:"ajoute 1 « Salamangrande » parmi les 3 cartes du dessus de ton Deck à ta main" }]] },
+  26889158:{ onNormal:[["toGy",{ name:"salamangrande", txt:"envoie 1 « Salamangrande » de ton Deck au Cimetière" }]], onSpecial:[["toGy",{ name:"salamangrande", txt:"envoie 1 « Salamangrande » de ton Deck au Cimetière" }]] },
+  25166510:{ handSS:{ gyCount:{ name:"salamangrande", n:3 }, def:1, txt2:"s'invoque de ta main en défense si tu as 3 « Salamangrande » ou plus dans ton Cimetière" } },
+  52155219:{ acts:[["search",{ name:"salamangrande", txt:"ajoute 1 monstre « Salamangrande » de ton Deck à ta main" }]] },
+  92345028:{ acts:[["summonFrom",{ from:["hand","gy"], name:"salamangrande", count:2, def:1, txt:"invoque jusqu'à 2 « Salamangrande » de ta main ou de ton Cimetière en défense" }]] },
+  83554231:{ acts:[["gyToHand2",{ name:"salamangrande", txt:"ajoute 2 « Salamangrande » de noms différents de ton Cimetière à ta main" }]] },
+  /* Deck de Blue Angel (Farstars) */
+  61283655:{ onNormal:[["search",{ name:"farstar", txt:"ajoute 1 « Farstar » de ton Deck à ta main" }]] },
+  98169343:{ handSS:{ allName:"farstar", txt2:"s'invoque de ta main si tu ne contrôles aucun monstre ou seulement des « Farstar »" } },
+  98700941:{ direct:1, onHitDmg:[["gySearch",{ name:"farstar", txt:"ajoute 1 « Farstar » de ton Cimetière à ta main" }]] },
+  62481203:{ acts:[["tokensN",{ tname:"Jeton Farstar", txt:"invoque 2 Jetons Farstar" }]] },
+  /* Deck de Ghost Girl (Altergeists) */
+  25533642:{ direct:1, onHitDmg:[["oppCardGy",{ txt:"envoie 1 carte de l'adversaire au Cimetière" }]], onDeath:[["search",{ name:"altergeist", txt:"ajoute 1 monstre « Altergeist » de ton Deck à ta main" }]] },
+  42790071:{ onNormal:[["summonFrom",{ from:["deck"], name:"altergeist", def:1, txt:"invoque 1 autre « Altergeist » de ton Deck en défense" }]], onSpecial:[["summonFrom",{ from:["deck"], name:"altergeist", def:1, txt:"invoque 1 autre « Altergeist » de ton Deck en défense" }]] },
+  12977245:{ shieldName:"altergeist", shieldTxt:"Altergeist" },
+  57769391:{ ign:{ cost:"self", acts:[["topSearch",{ name:"altergeist", millRest:1, txt:"révèle les 3 cartes du dessus : ajoute 1 « Altergeist » à ta main, le reste va au Cimetière" }]] } },
   /* Deck de Bastion */
   58071123:{}, 85066822:{ noNormal:1, noSS:1, waterDragon:1, onDeath:[["h2oRevive"]] }, 45898858:{ acts:[["bondingH2O"]] }, 15981690:{ carbon:1 },
   /* Decks d'Ishizu et Kagemaru */
@@ -4316,6 +4337,7 @@ function parseEffect(c){
       if(r.thrice) b.push("peut attaquer jusqu'à 3 fois par Battle Phase"); if(r.noBattleMine) b.push("ne peut pas être détruit au combat pendant ton tour");
       if(r.cloudDie) b.push("ne peut pas être détruit au combat ; détruit s'il est en position de défense face recto"); if(r.perFog) b.push(`gagne ${r.perFog} ATK par Compteur Brume sur le Terrain`);
       if(r.ign && r.ign.fog) b.push(`(coût : retire ${r.ign.fog} Compteur(s) Brume du Terrain)`);
+      if(r.shieldName) b.push(`l'adversaire ne peut pas attaquer tes autres « ${r.shieldTxt} »`); if(r.handSS && r.handSS.gyCount) b.push(r.handSS.txt2);
       if(r.per) b.push(`gagne ${r.per.n} ATK par ${r.per.txt} que tu contrôles`); if(r.perMat) b.push(`gagne ${r.perMat} ATK par matériel Xyz`);
       if(r.fortune) b.push(`ATK/DEF = Niveau × ${r.fortune} ; à chacune de tes Standby Phases, son Niveau augmente de 1 (max 12)` + (r.fortuneBurn ? ` et inflige ${r.fortuneBurn} points de dégâts` : ""));
       if(r.noBDmg) b.push("tu ne subis aucun dégât de combat des combats impliquant cette carte"); if(r.reflectBDmg) b.push("les dégâts de combat que tu subirais des combats impliquant cette carte sont infligés à l'adversaire");
@@ -4573,6 +4595,11 @@ async function runActs(D, s, list, unit, auto){
     else if(k === "discardRand"){ if(O.hand.length){ const c = O.hand.splice(Math.floor(Math.random()*O.hand.length),1)[0]; O.gy.push(c); out.push("l'adversaire défausse 1 carte au hasard"); } }
     else if(k === "tokens2"){ for(let i=0;i<2;i++){ const z = freeZone(S); if(z < 0) break; const t = makeUnit({ id:9999002, name:"Jeton Nuagien", type:"Token", race:"Fairy", attribute:"WATER", level:1, atk:0, def:0, desc:"" }, "set"); t.hidden = false; t.token = 1; S.field[z] = t; } out.push("2 Jetons Nuagien en défense"); }
     else if(k === "debuffPer"){ const w = await pickTarget(D, s, "killBest", auto); if(w){ const v = n.n*units(S).filter(v=>!v.hidden && normName(v.c.name).includes(n.name)).length; w.atk -= v; out.push(w.c.name + " perd " + v + " ATK"); } }
+    else if(k === "topSearch"){ const top = S.deck.slice(0,3), c = top.find(x=>normName(x.name).includes(n.name)); if(c){ S.deck.splice(S.deck.indexOf(c),1); S.hand.push(c); out.push(c.name + " est ajouté à ta main"); } if(n.millRest){ for(const x of top.filter(x=>x !== c)){ S.deck.splice(S.deck.indexOf(x),1); S.gy.push(x); } } else S.deck = shuffle(S.deck); }
+    else if(k === "gyToHand2"){ const seen = new Set(); for(const c of S.gy.filter(x=>cardKind(x)==="monster" && normName(x.name).includes(n.name)).reverse()){ if(seen.size >= 2 || seen.has(c.name)) continue; seen.add(c.name); S.gy.splice(S.gy.indexOf(c),1); S.hand.push(c); out.push(c.name + " revient dans ta main"); } }
+    else if(k === "oppCardGy"){ const z = O.traps.findIndex(c=>c && !c.crystal); if(z >= 0){ out.push(O.traps[z].name + " est envoyé au Cimetière"); O.gy.push(O.traps[z]); O.traps[z] = null; } else { const w = units(O).sort((a,b)=>atkOf(b)-atkOf(a))[0]; if(w){ O.field[O.field.indexOf(w)] = null; if(!w.token) D[w.from||o].gy.push(w.c); out.push(w.c.name + " est envoyé au Cimetière"); } } }
+    else if(k === "gySearch"){ const c = S.gy.filter(x=>cardKind(x)==="monster" && normName(x.name).includes(n.name)).pop(); if(c){ S.gy.splice(S.gy.indexOf(c),1); S.hand.push(c); out.push(c.name + " revient dans ta main"); } }
+    else if(k === "tokensN"){ for(let i=0;i<2;i++){ const z = freeZone(S); if(z < 0) break; const t = makeUnit({ id:9999003, name:n.tname, type:"Token", race:"Fairy", attribute:"LIGHT", level:1, atk:0, def:0, desc:"" }, "set"); t.hidden = false; t.token = 1; S.field[z] = t; } out.push("2 " + n.tname + "s en défense"); }
     else if(k === "mill"){ for(let i=0;i<n && S.deck.length;i++) S.gy.push(S.deck.shift()); out.push(n + " carte(s) du dessus du Deck au Cimetière"); }
     else if(k === "burnPerGy"){ const v = n.n*S.gy.filter(x=>cardKind(x)==="monster" && normName(x.name).includes(n.name)).length; damage(D, o, v); out.push(v + " points de dégâts"); }
     else if(k === "drawIfName"){ if(units(S).some(v=>v !== unit && !v.hidden && normName(v.c.name).includes(n.name))){ for(let i=0;i<n.n;i++) draw(D,s); out.push("pioche " + n.n + " cartes"); } }
@@ -4684,7 +4711,7 @@ async function runActs(D, s, list, unit, auto){
     else if(k === "curtain") S.curtain = true;
     else if(k === "tribute"){ const u = units(S).find(u=>!u.hidden && idsOf(n.ids).includes(Number(u.c.id))); if(u){ S.field[S.field.indexOf(u)] = null; D[u.from||s].gy.push(u.c); } }
     else if(k === "summonFrom"){
-      const want = idsOf(n.ids), ok = x => want.length ? want.includes(Number(x.id)) && (!parseEffect(x).noSS || n.force) : cardKind(x)==="monster" && !isExtra(x) && (!n.race || x.race === n.race) && (!n.maxLvl || num(x.level) <= n.maxLvl) && (!n.normalOnly || /Normal Monster/.test(x.type)) && (!n.attr || x.attribute === n.attr) && (!n.name || normName(x.name).includes(n.name)) && (!n.bw || isBW(x)) && (!n.speedTuner || (isSpeed(x) && isTuner(x))) && (n.maxAtk == null || num(x.atk) <= n.maxAtk) && !parseEffect(x).noNormal && (!parseEffect(x).noSS || n.force);
+      const want = idsOf(n.ids), ok = x => want.length ? want.includes(Number(x.id)) && (!parseEffect(x).noSS || n.force) : cardKind(x)==="monster" && !isExtra(x) && (!n.race || x.race === n.race) && (!n.maxLvl || num(x.level) <= n.maxLvl) && (!n.minLvl || num(x.level) >= n.minLvl) && (!n.normalOnly || /Normal Monster/.test(x.type)) && (!n.attr || x.attribute === n.attr) && (!n.name || normName(x.name).includes(n.name)) && (!n.bw || isBW(x)) && (!n.speedTuner || (isSpeed(x) && isTuner(x))) && (n.maxAtk == null || num(x.atk) <= n.maxAtk) && !parseEffect(x).noNormal && (!parseEffect(x).noSS || n.force);
       for(let t=0; t<(n.count||1); t++){
         const z = freeZone(S); let c = null, from = null;
         for(const f of n.from){ const pile = f === "hand" ? S.hand : f === "deck" ? S.deck : S.gy; c = pile.filter(ok).sort((a,b)=>num(b.atk)-num(a.atk))[0]; if(c){ from = pile; break; } }
@@ -4969,6 +4996,10 @@ const CURATED = {
   bruno:{ main:[1315120,1315120,1315120,48633301,48633301,48633301,36687247,36687247,36687247,64898834,64898834,64898834,37300735,37300735,37300735,64910482,64910482,26202165,78010363,40640057,46130346,46130346,55144522,83764718,5318639,70368879,79571449,72302403,53129443,66788016,19613556,14087893,14315573,12607053,56120475,4206964,97077563,44095762,62279055,43250041], extra:[24943456,24943456,98558751,98558751] },
   sylvio:{ main:[51391183,51391183,51391183,7279373,7279373,7279373,44179224,44179224,44179224,51028231,51028231,51028231,52240819,52240819,26202165,78010363,40640057,13039848,91152256,97590747,46130346,46130346,55144522,83764718,5318639,70368879,79571449,72302403,53129443,66788016,19613556,14087893,14315573,12607053,56120475,4206964,97077563,44095762,62279055,43250041], extra:[] },
   adrian:{ main:[79703905,79703905,79703905,17810268,17810268,17810268,43318266,43318266,43318266,16197610,16197610,16197610,80825553,80825553,80825553,20003527,20003527,56597272,56597272,26202165,46130346,46130346,55144522,83764718,5318639,70368879,79571449,72302403,53129443,66788016,19613556,14087893,14315573,12607053,56120475,4206964,97077563,44095762,62279055,43250041], extra:[] },
+  revolver:{ main:[67748760,67748760,67748760,67127799,67127799,67127799,32476603,32476603,32476603,26655293,26655293,26655293,32472237,32472237,32472237,80250185,80250185,48355999,26202165,78010363,46130346,46130346,55144522,83764718,5318639,70368879,79571449,72302403,53129443,66788016,19613556,14087893,14315573,12607053,56120475,4206964,97077563,44095762,62279055,43250041], extra:[84013237] },
+  soulburner:{ main:[56003780,56003780,56003780,94620082,94620082,94620082,26889158,26889158,26889158,25166510,25166510,71861848,71861848,71861848,13173832,13173832,13173832,26202165,78010363,40640057,52155219,52155219,52155219,92345028,92345028,83554231,83554231,55144522,83764718,5318639,70368879,53129443,14315573,12607053,56120475,4206964,97077563,44095762,62279055,43250041], extra:[] },
+  blueangel:{ main:[61283655,61283655,61283655,98169343,98169343,98169343,98700941,98700941,98700941,82108372,82108372,15025844,15025844,31560081,31560081,26202165,78010363,40640057,13039848,91152256,62481203,62481203,55144522,83764718,5318639,70368879,79571449,72302403,53129443,66788016,19613556,14087893,14315573,12607053,56120475,4206964,97077563,44095762,62279055,43250041], extra:[] },
+  ghostgirl:{ main:[25533642,25533642,25533642,42790071,42790071,42790071,12977245,12977245,12977245,57769391,57769391,57769391,26202165,78010363,40640057,13039848,91152256,5053103,97590747,14898066,46130346,46130346,55144522,83764718,5318639,70368879,79571449,72302403,53129443,66788016,19613556,14087893,14315573,12607053,56120475,4206964,97077563,44095762,62279055,43250041], extra:[] },
   bastion:{ main:[22587018,22587018,22587018,58071123,58071123,58071123,85066822,15981690,15981690,48305365,48305365,91152256,5053103,14898066,97590747,26202165,78010363,11549357,99785935,39256679,
     45898858,45898858,55144522,83764718,5318639,70368879,79571449,72302403,14087893,70046172,53129443,55713623,
     14315573,12607053,56120475,4206964,97077563,44095762,62279055,43250041], extra:[84013237,48739166] },
@@ -5359,6 +5390,7 @@ function hssReady(D, s, c){
   if(h.ctrlName) return units(S).some(u=>!u.hidden && normName(u.c.name).includes(h.ctrlName));
   if(h.trib2k) return units(S).filter(u=>!u.hidden && atkOf(u) >= 2000).length >= 2;
   if(h.banishId){ if(units(S).some(u=>!u.hidden && normName(u.c.name).includes("corrompu"))) return false; return (h.fromExtra ? S.extra : S.deck.concat(S.hand)).some(x=>Number(x.id) === h.banishId); }
+  if(h.gyCount) return S.gy.filter(x=>normName(x.name).includes(h.gyCount.name)).length >= h.gyCount.n;
   if(h.noGyMon) return !S.gy.some(x=>cardKind(x)==="monster");
   if(h.ctrlLight2) return units(S).filter(u=>!u.hidden && u.c.attribute === "LIGHT").length >= 2;
   if(h.noMonOpp) return !units(S).length && !S.traps.some(Boolean) && (units(D[other(s)]).length > 0 || D[other(s)].traps.some(Boolean));
@@ -5557,6 +5589,7 @@ async function attack(D, s, u, t){
   renderDuel(D); lunge(s, u, t);
   await pause(560); if(!alive(D)) return;
   if(t && !t.hidden && effOf(t).valley){ O.field[O.field.indexOf(t)] = null; (O.ban = O.ban || []).push(t.c); draw(D, o); D.phase = "main2"; sfx("trap"); say(D, `${t.c.name} est banni : 1 carte piochée, fin de la Battle Phase`); renderDuel(D); await pause(900); return; }
+  if(t && !t.hidden && units(O).some(v=>v !== t && !v.hidden && effOf(v).shieldName && normName(t.c.name).includes(effOf(v).shieldName))){ say(D, t.c.name + " ne peut pas être attaqué"); renderDuel(D); await pause(500); return; }
   if(t && !t.hidden && effOf(t).noAtkTarget){ say(D, t.c.name + " ne peut pas être ciblé par une attaque"); renderDuel(D); await pause(500); return; }
   if(t && !t.hidden && effOf(t).fisher && umiOn(D)){ say(D, t.c.name + " ne peut pas être attaqué avec Umi en jeu"); renderDuel(D); await pause(500); return; }
   { const dc = units(O).find(x=>!x.hidden && effOf(x).decoy); if(dc && t && t !== dc && !t.hidden){ t = dc; say(D, `${dc.c.name} attire l'attaque`); renderDuel(D); await pause(400); if(!alive(D)) return; } }
@@ -5739,7 +5772,7 @@ async function aiTurn(D, s){
     for(const u of byAtk(S)) while(S.field.includes(u) && u.pos === "atk" && u.acted < maxAttacks(u)){
       const targets = units(O); let t = null;
       if(targets.length && canDirect(D,u) && !targets.some(x=> x.pos==="atk" && atkOf(u) > seen(x))){ await attack(D, s, u, null); if(!alive(D)) return; continue; }
-      if(targets.length){ t = targets.filter(x=> atkOf(u) > seen(x) && !(!x.hidden && parseEffect(x.c).noAtkTarget) && !(!x.hidden && parseEffect(x.c).fisher && umiOn(D))).sort((a,b)=>(b.pos==="atk")-(a.pos==="atk") || seen(b)-seen(a))[0]; if(!t) break; }
+      if(targets.length){ t = targets.filter(x=> atkOf(u) > seen(x) && !(!x.hidden && parseEffect(x.c).noAtkTarget) && !(!x.hidden && units(O).some(v=>v !== x && !v.hidden && effOf(v).shieldName && normName(x.c.name).includes(effOf(v).shieldName))) && !(!x.hidden && parseEffect(x.c).fisher && umiOn(D))).sort((a,b)=>(b.pos==="atk")-(a.pos==="atk") || seen(b)-seen(a))[0]; if(!t) break; }
       else if(atkOf(u) === 0) break;
       if(t && canDirect(D,u) && !(atkOf(u) > seen(t) && t.pos==="atk")) t = null;
       await attack(D, s, u, t);
