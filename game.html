@@ -4214,6 +4214,13 @@ const SCRIPT = {
   42429678:{ onNormal:[["toGy",{ name:"@ignister", txt:"envoie 1 « @Ignister » de ton Deck au Cimetière" }]] },
   88413677:{ onNormal:[["gySearch",{ name:"@ignister", txt:"ajoute 1 « @Ignister » de ton Cimetière à ta main" }]] },
   41306080:{ handSS:{ ctrlName:"@ignister", txt:"@Ignister" } }, 78751195:{ handSS:{ ctrlName:"@ignister", txt:"@Ignister" } },
+  /* Deck de Vector (Horreurs de l'Ombre) */
+  70546737:{ onBattleDeath:[["killKiller",{ txt:"détruit le monstre qui l'a détruit" }]] },
+  7152333:{ ign:{ acts:[["selfAtk0",{ txt:"son ATK devient 0" }],["summonFrom",{ ids:[70546737,33551032,59708927], from:["hand"], txt:"invoque 1 « Horreur de l'Ombre » de 0 ATK de ta main" }]] } },
+  33551032:{ onBattleDeath:[["ifAttackerSummon",{ id:33551032, sf:{ from:["deck"], name:"horreur de l'ombre", count:2 }, txt:"s'il attaquait : invoque 2 « Horreur de l'Ombre » de ton Deck" }]] },
+  /* Deck de Rio (Blizzard) */
+  61802346:{ ign:{ acts:[["lockBest",{ txt:"1 monstre adverse ne peut ni attaquer ni changer de position jusqu'à la fin du prochain tour adverse" }]] } },
+  28348537:{ tribOneRace:"Spellcaster" },
   /* Deck de Bastion */
   58071123:{}, 85066822:{ noNormal:1, noSS:1, waterDragon:1, onDeath:[["h2oRevive"]] }, 45898858:{ acts:[["bondingH2O"]] }, 15981690:{ carbon:1 },
   /* Decks d'Ishizu et Kagemaru */
@@ -4397,6 +4404,7 @@ function parseEffect(c){
       if(r.tyr) b.push("détruit s'il n'y a aucun autre monstre « Nordique » sur le Terrain");
       if(r.onDiscard) b.push("si cette carte est défaussée par un effet : " + r.onDiscard.map(actText).join(", ")); if(r.perOther) b.push(`gagne ${r.perOther.n} ATK par autre ${r.perOther.txt} que tu contrôles`);
       if(r.needAlly) b.push(`ne peut pas attaquer si tu ne contrôles pas un autre « ${r.needAllyTxt} »`);
+      if(r.tribOneRace) b.push("peut être invoqué par sacrifice en sacrifiant 1 seul Magicien");
       if(r.per) b.push(`gagne ${r.per.n} ATK par ${r.per.txt} que tu contrôles`); if(r.perMat) b.push(`gagne ${r.perMat} ATK par matériel Xyz`);
       if(r.fortune) b.push(`ATK/DEF = Niveau × ${r.fortune} ; à chacune de tes Standby Phases, son Niveau augmente de 1 (max 12)` + (r.fortuneBurn ? ` et inflige ${r.fortuneBurn} points de dégâts` : ""));
       if(r.noBDmg) b.push("tu ne subis aucun dégât de combat des combats impliquant cette carte"); if(r.reflectBDmg) b.push("les dégâts de combat que tu subirais des combats impliquant cette carte sont infligés à l'adversaire");
@@ -4665,6 +4673,10 @@ async function runActs(D, s, list, unit, auto){
     else if(k === "burnBoth"){ damage(D, o, n.n); damage(D, s, n.n); out.push("chaque joueur subit " + n.n + " points de dégâts"); }
     else if(k === "selfDmg"){ damage(D, s, n.n); out.push("tu subis " + n.n + " points de dégâts"); }
     else if(k === "gyTrap"){ const c = S.gy.filter(x=>cardKind(x)==="trap").pop(); if(c){ S.gy.splice(S.gy.indexOf(c),1); S.hand.push(c); out.push(c.name + " revient dans ta main"); } }
+    else if(k === "killKiller"){ const B = D.curB, f = B && (B.u && sideOf(B.u) === o ? B.u : B.t && sideOf(B.t) === o ? B.t : null); if(f && n.atkPos !== false && destroy(D, o, f)) out.push(f.c.name + " est détruit"); }
+    else if(k === "ifAttackerSummon"){ const B = D.curB; if(B && B.u && Number(B.u.c.id) === n.id) out.push(...await runActs(D, s, [["summonFrom", n.sf]], null, auto)); }
+    else if(k === "selfAtk0"){ if(unit){ unit.atk -= atkOf(unit); out.push("l'ATK de " + unit.c.name + " devient 0"); } }
+    else if(k === "lockBest"){ const w = await pickTarget(D, s, "killBest", auto); if(w){ w.lockUntil = D.n + 2; w.noPos = true; out.push(w.c.name + " ne peut ni attaquer ni changer de position jusqu'à la fin du prochain tour adverse"); } }
     else if(k === "noBP"){ S.noAtk = D.n; }
     else if(k === "selfFromGy"){ const c = unit && unit.c, z = freeZone(S); if(c && S.gy.includes(c) && z >= 0){ S.gy.splice(S.gy.indexOf(c),1); const b = makeUnit(c,"atk"); b.ssTurn = D.n; S.field[z] = b; out.push(c.name + " est invoqué depuis le Cimetière"); } }
     else if(k === "eachDrawDiscard"){ for(const sd of [s, o]){ draw(D, sd); const X = D[sd]; if(X.hand.length){ const c = X.hand.slice().sort((a,b)=>(parseEffect(b).onDiscard?1:0)-(parseEffect(a).onDiscard?1:0) || (cardKind(a)==="monster"?num(a.atk):1200)-(cardKind(b)==="monster"?num(b.atk):1200))[0]; X.hand.splice(X.hand.indexOf(c),1); X.gy.push(c); await onDiscarded(D, sd, c, out); } } out.push("chaque joueur pioche 1 carte puis en défausse 1"); }
@@ -5082,6 +5094,8 @@ const CURATED = {
   sora:{ main:[39246582,39246582,39246582,66457138,66457138,66457138,98280324,98280324,98280324,13241004,13241004,13241004,6142488,6142488,6142488,87246309,87246309,87246309,26202165,40640057,46130346,46130346,55144522,83764718,5318639,70368879,79571449,72302403,53129443,66788016,19613556,14087893,14315573,12607053,56120475,4206964,97077563,44095762,62279055,43250041], extra:[] },
   ai:{ main:[15808381,15808381,15808381,42429678,42429678,42429678,88413677,88413677,88413677,41306080,41306080,41306080,78751195,78751195,26202165,78010363,40640057,13039848,91152256,5053103,46130346,46130346,55144522,83764718,5318639,70368879,79571449,72302403,53129443,66788016,19613556,14087893,14315573,12607053,56120475,4206964,97077563,44095762,62279055,43250041], extra:[] },
   zarc:{ main:[69610326,69610326,69610326,96227613,96227613,22211622,22211622,16178681,16178681,16178681,74677422,74677422,26202165,78010363,40640057,13039848,13039848,91152256,5053103,97590747,46130346,46130346,55144522,83764718,5318639,70368879,79571449,72302403,53129443,66788016,19613556,14087893,14315573,12607053,56120475,4206964,97077563,44095762,62279055,43250041], extra:[] },
+  vector:{ main:[70546737,70546737,70546737,7152333,7152333,7152333,33551032,33551032,33551032,97590747,97590747,5053103,26202165,78010363,40640057,13039848,13039848,91152256,31709826,14898066,46130346,46130346,55144522,83764718,5318639,70368879,79571449,72302403,53129443,66788016,19613556,14087893,14315573,12607053,56120475,4206964,97077563,44095762,62279055,43250041], extra:[84013237] },
+  rio:{ main:[61802346,61802346,61802346,28348537,28348537,15025844,15025844,15025844,31560081,31560081,78010363,26202165,40640057,13039848,13039848,91152256,5053103,97590747,14898066,71625222,46130346,46130346,55144522,83764718,5318639,70368879,79571449,72302403,53129443,66788016,19613556,14087893,14315573,12607053,56120475,4206964,97077563,44095762,62279055,43250041], extra:[] },
   bastion:{ main:[22587018,22587018,22587018,58071123,58071123,58071123,85066822,15981690,15981690,48305365,48305365,91152256,5053103,14898066,97590747,26202165,78010363,11549357,99785935,39256679,
     45898858,45898858,55144522,83764718,5318639,70368879,79571449,72302403,14087893,70046172,53129443,55713623,
     14315573,12607053,56120475,4206964,97077563,44095762,62279055,43250041], extra:[84013237,48739166] },
@@ -5394,6 +5408,7 @@ function checkEnd(D){
   return false;
 }
 function tributesNow(D, s, c){
+  if(parseEffect(c).tribOneRace && units(D[s]).some(u=>u.c.race === parseEffect(c).tribOneRace)) return 1;
   if(parseEffect(c).noTribName && units(D[s]).every(u=>!u.hidden && normName(u.c.name).includes(parseEffect(c).noTribName))) return 0;
   if(parseEffect(c).noTribNoMon && !units(D[s]).length) return 0;
   if(parseEffect(c).noTrib && !units(D[s]).length && units(D[other(s)]).length) return 0;
